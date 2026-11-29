@@ -625,8 +625,8 @@
               </div>
 
               <div>
-                <label class="block text-xs sm:text-sm font-bold text-forest mb-1.5" data-i18n="field_email">البريد الإلكتروني (اختياري)</label>
-                <input type="email" id="regEmail" dir="ltr" placeholder="name@example.com" class="w-full px-4 py-3 rounded-xl border border-gold/40 bg-cream-light focus:bg-white focus:border-forest focus:ring-2 focus:ring-forest/15 outline-none transition-all text-sm text-start" />
+                <label class="block text-xs sm:text-sm font-bold text-forest mb-1.5" data-i18n="field_email">البريد الإلكتروني *</label>
+                <input type="email" id="regEmail" required dir="ltr" placeholder="name@example.com" class="w-full px-4 py-3 rounded-xl border border-gold/40 bg-cream-light focus:bg-white focus:border-forest focus:ring-2 focus:ring-forest/15 outline-none transition-all text-sm text-start" />
               </div>
 
               <div>
@@ -674,9 +674,9 @@
             </div>
 
             <div class="rounded-2xl border border-gold/40 bg-cream-light p-4">
-              <label class="block text-xs sm:text-sm font-bold text-forest mb-1.5">🎓 أنشئ حسابك للحصول على لوحة خاصة بك (اختياري)</label>
-              <input type="password" id="regPassword" minlength="6" maxlength="100" autocomplete="new-password" dir="ltr" placeholder="كلمة مرور (٦ أحرف على الأقل)" class="w-full px-4 py-3 rounded-xl border border-gold/40 bg-cream-light focus:bg-white focus:border-forest focus:ring-2 focus:ring-forest/15 outline-none transition-all text-sm">
-              <p class="text-[11px] text-charcoal/60 mt-1.5">يلزم كتابة بريدك الإلكتروني أعلاه. تدخل لاحقاً من زر «بوابة الطلاب والمعلمين» أعلى الموقع.</p>
+              <label class="block text-xs sm:text-sm font-bold text-forest mb-1.5">🎓 أنشئ حسابك للحصول على لوحة خاصة بك *</label>
+              <input type="password" id="regPassword" required minlength="6" maxlength="100" autocomplete="new-password" dir="ltr" placeholder="كلمة مرور (٦ أحرف على الأقل)" class="w-full px-4 py-3 rounded-xl border border-gold/40 bg-cream-light focus:bg-white focus:border-forest focus:ring-2 focus:ring-forest/15 outline-none transition-all text-sm">
+              <p class="text-[11px] text-charcoal/60 mt-1.5">بريدك الإلكتروني أعلاه هو اسم المستخدم لحسابك. تدخل لاحقاً من زر «بوابة الطلاب والمعلمين» أعلى الموقع.</p>
             </div>
 
             <div>
@@ -802,6 +802,15 @@
         <div>
           <label class="block text-xs font-bold text-forest mb-1" data-i18n="trial_field_program">البرنامج التعليمي المهتم به *</label>
           <select id="trialCourse" required class="w-full px-4 py-2.5 rounded-xl border border-gold/40 bg-cream-light text-sm outline-none focus:border-forest"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-forest mb-1" data-i18n="field_email">البريد الإلكتروني *</label>
+          <input type="email" id="trialEmail" required dir="ltr" placeholder="name@example.com" class="w-full px-4 py-2.5 rounded-xl border border-gold/40 bg-cream-light text-sm text-start outline-none focus:border-forest" />
+        </div>
+        <div class="rounded-2xl border border-gold/40 bg-cream-light p-3.5">
+          <label class="block text-xs font-bold text-forest mb-1">🎓 كلمة مرور لحسابك (٦ أحرف على الأقل) *</label>
+          <input type="password" id="trialPassword" required minlength="6" maxlength="100" autocomplete="new-password" dir="ltr" class="w-full px-4 py-2.5 rounded-xl border border-gold/40 bg-white text-sm outline-none focus:border-forest" />
+          <p class="text-[11px] text-charcoal/60 mt-1.5">تدخل بها لاحقاً من زر «دخول» أعلى الموقع لمتابعة حصصك.</p>
         </div>
         <div>
           <label class="block text-xs font-bold text-forest mb-1" data-i18n="trial_field_time">الوقت المناسب للحصة (اختياري)</label>
@@ -1270,7 +1279,9 @@
         </div>
 
         <div id="adminTab_students" class="admin-tab-panel hidden space-y-4">
-          <p class="text-xs text-charcoal/70">طلاب أنشأوا حسابات. فعّل الاشتراك وحدّد المعلم ليظهر في لوحة الطالب.</p>
+          <p class="text-sm text-charcoal/70">اختر المعلم من القائمة داخل بطاقة الطالب. لنقله لمعلم آخر اختر المعلم الجديد، وسيختفي من قائمة المعلم القديم فوراً.</p>
+          <input type="search" id="adminStudentsSearch" oninput="admStuSearch(this.value)" placeholder="ابحث باسم الطالب أو بريده" class="w-full sm:max-w-sm px-4 py-3 rounded-xl border border-gold/40 bg-white text-sm focus:border-forest outline-none">
+          <div id="adminStudentsFilters" class="flex flex-wrap gap-2"></div>
           <div id="adminStudentsList" class="space-y-3"></div>
         </div>
 
@@ -1660,7 +1671,7 @@
         reg_trial_note: 'متاح حصة تجريبية مجانية 30 دقيقة لكافة البرامج التعليمية',
         trial_book_now: 'احجزها الآن',
         trial_modal_title: '🎁 احجز حصتك التجريبية المجانية',
-        trial_modal_desc: '30 دقيقة مجاناً بدون أي التزام، سجّل بياناتك وسنتواصل معك لتحديد الموعد.',
+        trial_modal_desc: '30 دقيقة مجاناً بدون أي التزام، سجّل بياناتك وأنشئ حسابك وسنتواصل معك لتحديد الموعد.',
         trial_field_country: 'الدولة *',
         trial_field_program: 'البرنامج التعليمي المهتم به *',
         trial_field_time: 'الوقت المناسب للحصة (اختياري)',
@@ -1697,7 +1708,7 @@
         reg_subtitle: 'املأ النموذج التالي وسيتواصل معك فريق الأكاديمية لتأكيد الموعد المناسب لك',
         field_name: 'الاسم الكامل *',
         field_phone: 'رقم الواتساب (مع كود الدولة) *',
-        field_email: 'البريد الإلكتروني (اختياري)',
+        field_email: 'البريد الإلكتروني *',
         field_category: 'الفئة العمرية *',
         opt_child: 'طفل (أقل من 15 سنة)',
         opt_adult: 'كبير (15 سنة فأكثر)',
@@ -1793,7 +1804,7 @@
         reg_trial_note: 'A free 30-minute trial session is available in all educational programs',
         trial_book_now: 'Book now',
         trial_modal_title: '🎁 Book Your Free Trial Session',
-        trial_modal_desc: '30 minutes free with no commitment. Share your details and we will contact you to set the time.',
+        trial_modal_desc: '30 minutes free with no commitment. Share your details, create your account, and we will contact you to set the time.',
         trial_field_country: 'Country *',
         trial_field_program: 'Educational Program of Interest *',
         trial_field_time: 'Preferred time (optional)',
@@ -1830,7 +1841,7 @@
         reg_subtitle: 'Fill out the form below and our academy team will contact you shortly',
         field_name: 'Full Name *',
         field_phone: 'WhatsApp Number (with country code) *',
-        field_email: 'Email Address (Optional)',
+        field_email: 'Email Address *',
         field_category: 'Age Group *',
         opt_child: 'Child (Under 15)',
         opt_adult: 'Adult (15+)',
@@ -2497,6 +2508,35 @@
       showToast(currentLang === 'ar' ? 'تم اختيار المعلم في نموذج التسجيل.' : 'Teacher selected in the registration form.', 'info');
     };
 
+    // Creates the student's account + profile, or signs in when the email already has an account
+    // (e.g. a trial student who later registers for a course). Returns the uid, or null after showing an error.
+    async function ensureStudentAccount(leadData, pw, studentDoc) {
+      if (!leadData.email) { showToast(sx('اكتب بريدك الإلكتروني لإنشاء الحساب.', 'Enter your email to create an account.'), 'error'); return null; }
+      if (!auth || !createUserWithEmailAndPassword) { showToast(sx('خدمة الحسابات لم تُحمَّل بعد، أعد تحميل الصفحة.', 'Account service not loaded yet. Reload the page.'), 'error'); return null; }
+      signupInFlight = true;
+      try {
+        let uid, created = false;
+        try {
+          const cred = await createUserWithEmailAndPassword(auth, leadData.email, pw);
+          uid = cred.user.uid; created = true;
+        } catch (e) {
+          if (e && e.code === 'auth/email-already-in-use' && signInWithEmailAndPassword) {
+            const cred = await signInWithEmailAndPassword(auth, leadData.email, pw);
+            uid = cred.user.uid;
+          } else throw e;
+        }
+        if (created) {
+          await setDoc(doc(db, 'users', uid), { role: 'student', name: leadData.name, email: leadData.email, createdAtMs: Date.now() });
+          await setDoc(doc(db, 'students', uid), studentDoc);
+        }
+        return uid;
+      } catch (aerr) {
+        console.warn('Student account error:', aerr);
+        showToast(signupErrorMessage(aerr), 'error');
+        return null;
+      } finally { signupInFlight = false; }
+    }
+
     window.handleRegistrationSubmit = async function(e) {
       e.preventDefault();
       const submitBtn = document.getElementById('regSubmitBtn');
@@ -2533,36 +2573,20 @@
       try {
         if (!(isFirebaseConnected && db)) throw new Error('Database offline');
 
-        // Optional student account (own dashboard)
-        let accountUid = null;
+        // Student account (required): own dashboard, visible to teachers and the owner
         const regPw = document.getElementById('regPassword')?.value || '';
-        if (regPw) {
-          if (!leadData.email) { showToast(sx('اكتب بريدك الإلكتروني لإنشاء الحساب.', 'Enter your email to create an account.'), 'error'); return; }
-          if (!auth || !createUserWithEmailAndPassword) { showToast(sx('خدمة الحسابات لم تُحمَّل بعد، أعد تحميل الصفحة.', 'Account service not loaded yet. Reload the page.'), 'error'); return; }
-          signupInFlight = true;
-          try {
-            const cred = await createUserWithEmailAndPassword(auth, leadData.email, regPw);
-            accountUid = cred.user.uid;
-            await setDoc(doc(db, 'users', accountUid), { role: 'student', name: leadData.name, email: leadData.email, createdAtMs: Date.now() });
-            await setDoc(doc(db, 'students', accountUid), {
-              name: leadData.name, email: leadData.email, phone: leadData.phone,
-              country: leadData.country, timezone: leadData.timezone,
-              category: leadData.category, background: leadData.background,
-              courseId: leadData.courseId, courseName: leadData.courseName,
-              packageId: leadData.packageId, packageLabel: leadData.packageLabel,
-              preferredTeacherId: leadData.teacherId, preferredTeacherName: leadData.teacherName,
-              notes: leadData.notes, status: 'pending',
-              createdAtMs: Date.now(), updatedAtMs: Date.now()
-            });
-          } catch (aerr) {
-            console.warn('Student account error:', aerr);
-            signupInFlight = false;
-            showToast(signupErrorMessage(aerr), 'error');
-            return;
-          }
-          signupInFlight = false;
-          portalRole = 'student';
-        }
+        const accountUid = await ensureStudentAccount(leadData, regPw, {
+          name: leadData.name, email: leadData.email, phone: leadData.phone,
+          country: leadData.country, timezone: leadData.timezone,
+          category: leadData.category, background: leadData.background,
+          courseId: leadData.courseId, courseName: leadData.courseName,
+          packageId: leadData.packageId, packageLabel: leadData.packageLabel,
+          preferredTeacherId: leadData.teacherId, preferredTeacherName: leadData.teacherName,
+          notes: leadData.notes, status: 'pending',
+          createdAtMs: Date.now(), updatedAtMs: Date.now()
+        });
+        if (!accountUid) return;
+        portalRole = 'student';
 
         await addDoc(collection(db, 'registrations'), {
           ...leadData,
@@ -2638,7 +2662,7 @@
         type: 'trial',
         name: document.getElementById('trialName').value.trim(),
         phone: document.getElementById('trialPhone').value.trim(),
-        email: '',
+        email: document.getElementById('trialEmail').value.trim(),
         country: document.getElementById('trialCountry').value.trim(),
         category: document.getElementById('trialCategory').value,
         background: '',
@@ -2648,22 +2672,33 @@
         packageLabel: 'حصة تجريبية مجانية (30 دقيقة)',
         teacherId: '',
         teacherName: 'أي معلم متاح',
+        timezone: detectTz(),
         notes: preferredTime ? `الوقت المناسب: ${preferredTime}` : '',
         status: 'new',
         createdAtMs: Date.now()
       };
 
       try {
-        if (isFirebaseConnected && db) {
-          await addDoc(collection(db, 'registrations'), { ...leadData, createdAt: serverTimestamp() });
-        } else {
-          throw new Error('Database offline');
-        }
+        if (!(isFirebaseConnected && db)) throw new Error('Database offline');
+        const accountUid = await ensureStudentAccount(leadData, document.getElementById('trialPassword')?.value || '', {
+          name: leadData.name, email: leadData.email, phone: leadData.phone,
+          country: leadData.country, timezone: leadData.timezone,
+          category: leadData.category, background: '',
+          courseId: leadData.courseId, courseName: leadData.courseName,
+          packageId: 'trial', packageLabel: leadData.packageLabel,
+          preferredTeacherId: '', preferredTeacherName: leadData.teacherName,
+          notes: leadData.notes, status: 'pending',
+          createdAtMs: Date.now(), updatedAtMs: Date.now()
+        });
+        if (!accountUid) return;
+        portalRole = 'student';
+        await addDoc(collection(db, 'registrations'), { ...leadData, uid: accountUid, createdAt: serverTimestamp() });
 
         document.getElementById('trialSuccessSummary').textContent = currentLang === 'ar'
           ? `أهلاً بك يا ${leadData.name}! تم استلام طلب حصتك التجريبية المجانية، وسيتواصل معك فريق الأكاديمية عبر واتساب لتحديد الموعد. وبعد التجربة يمكنك اختيار الدورة المناسبة والتسجيل فيها.`
           : `Welcome ${leadData.name}! Your free trial session request has been received. Our team will contact you on WhatsApp to set the time. After the trial you can pick the course that suits you and register.`;
 
+        document.getElementById('trialSuccessSummary').textContent += sx(' تم إنشاء حسابك، وتدخل لوحتك من زر «دخول».', ' Your account is ready. Open your dashboard from the "Sign in" button.');
         const waNum = (state.settings.whatsapp && state.settings.whatsapp !== '201000000000')
           ? state.settings.whatsapp.replace(/\D/g, '')
           : '201018301386';
@@ -2850,6 +2885,7 @@
     function signupErrorMessage(err) {
       const c = (err && err.code) || '';
       if (c === 'auth/email-already-in-use') return sx('هذا البريد مسجّل من قبل. ادخل من «بوابة الطلاب والمعلمين».', 'This email is already registered. Sign in from the Students & Teachers portal.');
+      if (c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/invalid-login-credentials') return sx('هذا البريد له حساب بالفعل. اكتب كلمة مرور حسابك الحالية للمتابعة.', 'This email already has an account. Enter your existing account password to continue.');
       if (c === 'auth/weak-password') return sx('كلمة المرور ضعيفة (٦ أحرف على الأقل).', 'Password is too weak (at least 6 characters).');
       if (c === 'auth/invalid-email') return sx('صيغة البريد الإلكتروني غير صحيحة.', 'Invalid email address.');
       if (c === 'auth/network-request-failed') return sx('تعذر الاتصال بالإنترنت.', 'Network error.');
@@ -3052,34 +3088,62 @@
       unsubStudents = onSnapshot(collection(db, 'students'), (snap) => {
         state.students = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
         renderAdminStudents();
+        if (typeof renderAdminLeads === 'function') renderAdminLeads();
       }, (err) => console.warn('Students listener error:', err));
     }
+    let admStuFilter = 'all', admStuQuery = '';
+    window.admStuSearch = function(v) { admStuQuery = String(v || '').trim().toLowerCase(); renderAdminStudents(); };
+    window.admStuSetFilter = function(f) { admStuFilter = f; renderAdminStudents(); };
     function renderAdminStudents() {
       const list = document.getElementById('adminStudentsList');
       if (!list) return;
-      const arr = state.students || [];
+      const all = state.students || [];
       const badge = document.getElementById('adminStudentsCountBadge');
-      if (badge) { const n = arr.filter(s => s.status === 'pending').length; badge.textContent = n; badge.classList.toggle('hidden', !n); }
-      if (!arr.length) { list.innerHTML = '<p class="text-sm text-charcoal/60 py-6 text-center">لا يوجد طلاب بحسابات بعد.</p>'; return; }
-      const sel = 'px-3 py-2 rounded-xl border border-gold/40 bg-white text-xs font-bold';
+      if (badge) { const n = all.filter(s => s.status === 'pending').length; badge.textContent = n; badge.classList.toggle('hidden', !n); }
+
+      // Filter chips
+      const chipsEl = document.getElementById('adminStudentsFilters');
+      if (chipsEl) {
+        const chips = [
+          ['all', 'الكل', all.length],
+          ['none', 'بدون معلم', all.filter(s => !s.teacherId).length],
+          ['pending', 'بانتظار التفعيل', all.filter(s => s.status === 'pending').length],
+          ...state.teachers.map(tc => ['t:' + tc.id, tc.nameAr || '', all.filter(s => s.teacherId === tc.id).length])
+        ];
+        chipsEl.innerHTML = chips.map(([k, l, n]) => `<button type="button" onclick="admStuSetFilter('${escapeHtml(k)}')" class="px-4 py-2.5 rounded-full text-sm font-bold border transition-colors ${admStuFilter === k ? 'bg-forest text-white border-forest' : 'bg-white text-forest border-gold/40 hover:bg-forest-50'}">${escapeHtml(l)} <span class="opacity-70">(${n})</span></button>`).join('');
+      }
+
+      if (!all.length) { list.innerHTML = '<p class="text-sm text-charcoal/60 py-6 text-center">لا يوجد طلاب بحسابات بعد. الطالب يظهر هنا بعد ما ينشئ حسابه من نموذج التسجيل (بكلمة مرور).</p>'; return; }
+
+      const arr = all.filter(s => {
+        if (admStuFilter === 'none' && s.teacherId) return false;
+        if (admStuFilter === 'pending' && s.status !== 'pending') return false;
+        if (admStuFilter.startsWith('t:') && s.teacherId !== admStuFilter.slice(2)) return false;
+        if (admStuQuery && !((s.name || '') + ' ' + (s.email || '')).toLowerCase().includes(admStuQuery)) return false;
+        return true;
+      });
+      if (!arr.length) { list.innerHTML = '<p class="text-sm text-charcoal/60 py-6 text-center">لا يوجد طلاب في هذا التصنيف.</p>'; return; }
+
+      const sel = 'w-full px-3 py-3 rounded-xl border border-gold/40 bg-white text-sm font-bold text-forest focus:border-forest outline-none';
+      const stLabel = { pending: ['بانتظار التفعيل', 'bg-amber-100 text-amber-800'], active: ['مفعّل', 'bg-emerald-100 text-emerald-800'], paused: ['موقوف', 'bg-red-100 text-red-700'] };
       list.innerHTML = arr.map(s => {
         const id = escapeHtml(s.id);
         const tz = validTz(s.timezone) ? s.timezone : 'UTC';
+        const st = stLabel[s.status] || stLabel.pending;
         const stOpts = [['pending', 'بانتظار التفعيل'], ['active', 'مفعّل'], ['paused', 'موقوف']]
           .map(([v, l]) => `<option value="${v}" ${s.status === v ? 'selected' : ''}>${l}</option>`).join('');
         const tOpts = '<option value="">— بدون معلم —</option>' + state.teachers
           .map(tc => `<option value="${escapeHtml(tc.id)}" ${tc.id === s.teacherId ? 'selected' : ''}>${escapeHtml(tc.nameAr)}</option>`).join('');
-        return `<div class="rounded-2xl border border-gold/30 bg-white p-4 space-y-2">
+        return `<div class="rounded-2xl border border-gold/30 bg-white p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="font-bold text-forest">${escapeHtml(s.name || '')}</div>
-            <div class="text-[11px] text-charcoal/60" dir="ltr">${escapeHtml(s.email || '')} · ${escapeHtml(s.phone || '')}</div>
+            <div class="flex items-center gap-2"><span class="font-bold text-forest text-base">${escapeHtml(s.name || '')}</span><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${st[1]}">${st[0]}</span></div>
+            <div class="text-xs text-charcoal/60" dir="ltr">${escapeHtml(s.email || '')} · ${escapeHtml(s.phone || '')}</div>
           </div>
-          <div class="text-xs text-charcoal/70">${escapeHtml(s.courseName || '—')} — ${escapeHtml(s.packageLabel || '')}</div>
-          <div class="text-xs text-charcoal/70">${escapeHtml(s.country || '')} · <span dir="ltr">${escapeHtml(tz)}</span> · ${escapeHtml(fmtInTz(Date.now(), tz, false))}</div>
-          ${s.preferredTeacherName ? `<div class="text-[11px] text-gold-dark">المعلم المفضل: ${escapeHtml(s.preferredTeacherName)}</div>` : ''}
-          <div class="flex flex-wrap gap-2 pt-1">
-            <select class="${sel}" onchange="adminUpdateStudent('${id}','status',this.value)">${stOpts}</select>
-            <select class="${sel}" onchange="adminUpdateStudent('${id}','teacherId',this.value)">${tOpts}</select>
+          <div class="text-xs text-charcoal/70">${escapeHtml(s.courseName || '—')} — ${escapeHtml(s.packageLabel || '')} · ${escapeHtml(s.country || '')} · <span dir="ltr">${escapeHtml(tz)}</span></div>
+          ${s.preferredTeacherName && s.preferredTeacherName !== 'أي معلم متاح' ? `<div class="text-xs text-gold-dark font-bold">المعلم الذي اختاره الطالب: ${escapeHtml(s.preferredTeacherName)}</div>` : ''}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <label class="block text-xs font-bold text-forest">المعلم المسؤول<select class="${sel} mt-1" onchange="adminUpdateStudent('${id}','teacherId',this.value)">${tOpts}</select></label>
+            <label class="block text-xs font-bold text-forest">حالة الاشتراك<select class="${sel} mt-1" onchange="adminUpdateStudent('${id}','status',this.value)">${stOpts}</select></label>
           </div>
         </div>`;
       }).join('');
@@ -3088,7 +3152,12 @@
       if (!isAdminUnlocked || !['status', 'teacherId'].includes(field)) return;
       const upd = { [field]: value, updatedAtMs: Date.now() };
       if (field === 'teacherId') { const tc = state.teachers.find(x => x.id === value); upd.teacherName = tc ? tc.nameAr : ''; }
-      try { await updateDoc(doc(db, 'students', id), upd); showToast('تم التحديث'); }
+      try {
+        const stu = (state.students || []).find(x => x.id === id);
+        await updateDoc(doc(db, 'students', id), upd);
+        if (field === 'teacherId') showToast(upd.teacherName ? `تم نقل ${stu ? stu.name : 'الطالب'} إلى ${upd.teacherName}` : `تمت إزالة المعلم عن ${stu ? stu.name : 'الطالب'}`);
+        else showToast('تم تحديث الحالة');
+      }
       catch (e) { console.warn(e); showToast('تعذر التحديث', 'error'); }
     };
 
@@ -3499,6 +3568,28 @@
       const heroItem = (label, val, extra) => `<div class="adm-hero-item"><div class="adm-hero-lbl">${label}</div><div class="adm-hero-val">${val}</div><div>${extra || ''}</div></div>`;
       const tile = (icon, tone, val, label) => `<div class="adm-card adm-tile"><div class="adm-chip ${tone}">${ico(icon)}</div><div><div class="adm-tile-val">${val}</div><div class="adm-tile-lbl">${label}</div></div></div>`;
 
+      // All-time totals (trial sessions booked, paying subscribers, conversion)
+      const trials = regs.filter(l => l.type === 'trial');
+      const keyOf = l => l.uid || String(l.email || '').toLowerCase() || l.id;
+      const subKeys = new Set(regs.filter(l => l.type !== 'trial' && l.status === 'enrolled').map(keyOf));
+      const converted = trials.filter(l => subKeys.has(keyOf(l))).length;
+      const convRate = trials.length ? Math.round(converted / trials.length * 100) + '%' : '—';
+      const I2 = {
+        gift: 'M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7',
+        ok: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+        up: 'M13 7h8m0 0v8m0-8l-8 8-4-4-6 6',
+        inbox: 'M3 13h5l1 3h6l1-3h5M5 13l2-8h10l2 8v6a2 2 0 01-2 2H7a2 2 0 01-2-2v-6z'
+      };
+      const totalsHtml = `<div>
+          <h4 class="text-sm font-extrabold text-forest mb-3">الإجمالي منذ بداية الأكاديمية</h4>
+          <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
+            ${tile(I2.gift, 't-gold', trials.length, 'حجزوا حصة تجريبية')}
+            ${tile(I2.ok, 't-green', subKeys.size, 'مشتركون فعلياً')}
+            ${tile(I2.up, 't-forest', convRate, 'نسبة التحويل من التجريبية')}
+            ${tile(I2.inbox, 't-red', regs.filter(l => l.status === 'new').length, 'طلبات جديدة بانتظارك')}
+          </div>
+        </div>`;
+
       // Registrations for the last 6 months
       const months = [5, 4, 3, 2, 1, 0].map(i => shiftMonth(cur, -i));
       const counts = months.map(leadsIn);
@@ -3583,6 +3674,8 @@
               ${heroItem('نسبة الحضور', rate === null ? '—' : rate + '%', `<span class="text-[12px] text-white/70">${ma.length ? 'من ' + ma.length + ' تسجيل حضور' : 'لا يوجد حضور مسجّل'}</span>`)}
             </div>
           </div>
+
+          ${totalsHtml}
 
           <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
             ${tile(I.clock, 't-gold', pending, 'بانتظار التفعيل')}
@@ -3838,6 +3931,7 @@
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-bold text-forest text-base">${escapeHtml(lead.name)}</span>
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${st.cls}">${st.text}</span>
+                ${lead.uid ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-forest-50 text-forest">له حساب</span>' : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cream-dark text-charcoal/70">بدون حساب</span>'}
                 ${lead.type === 'trial' ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gold text-forest-dark">🎁 حصة تجريبية</span>' : ''}
                 <span class="text-[11px] text-charcoal/50">${escapeHtml(dateStr)}</span>
               </div>
@@ -3853,6 +3947,13 @@
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
               <a href="https://wa.me/${cleanPhone}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">واتساب</a>
+              <label class="flex items-center gap-1.5 text-xs font-bold text-forest">المعلم
+                <select onchange="assignLeadTeacher('${lead.id}', this.value)" class="px-2.5 py-2 rounded-xl border border-gold/40 bg-white text-xs font-bold text-forest">${(() => {
+                  const stu = lead.uid ? (state.students || []).find(x => x.id === lead.uid) : null;
+                  const cur = stu ? (stu.teacherId || '') : (lead.assignedTeacherId || '');
+                  return '<option value="">— بدون معلم —</option>' + state.teachers.map(tc => `<option value="${escapeHtml(tc.id)}" ${tc.id === cur ? 'selected' : ''}>${escapeHtml(tc.nameAr)}</option>`).join('');
+                })()}</select>
+              </label>
               <select onchange="updateLeadStatus('${lead.id}', this.value)" class="px-2.5 py-2 rounded-xl border border-gold/40 bg-cream-light text-xs font-bold text-forest">
                 <option value="new" ${lead.status === 'new' ? 'selected' : ''}>جديد</option>
                 <option value="contacted" ${lead.status === 'contacted' ? 'selected' : ''}>تم التواصل</option>
@@ -3865,10 +3966,34 @@
       }).join('');
     }
 
+    window.assignLeadTeacher = async function(leadId, teacherId) {
+      if (!isAdminUnlocked || !db) return;
+      const lead = state.registrations.find(l => l.id === leadId);
+      if (!lead) return;
+      const tc = state.teachers.find(x => x.id === teacherId);
+      const tname = tc ? tc.nameAr : '';
+      try {
+        await updateDoc(doc(db, 'registrations', leadId), { assignedTeacherId: teacherId, assignedTeacherName: tname });
+        if (lead.uid) {
+          await updateDoc(doc(db, 'students', lead.uid), { teacherId, teacherName: tname, updatedAtMs: Date.now() });
+          showToast(tc ? `تم تعيين ${lead.name} للمعلم ${tname}` : `تمت إزالة المعلم عن ${lead.name}`);
+        } else {
+          showToast('تم الحفظ. هذا العميل بدون حساب، فسيظهر عند المعلم بعد ما ينشئ حسابه.', 'info');
+        }
+      } catch (e) { console.warn(e); showToast('تعذر تعيين المعلم', 'error'); }
+    };
+
     window.updateLeadStatus = async function(id, status) {
       try {
         if (isFirebaseConnected && db) {
           await updateDoc(doc(db, 'registrations', id), { status });
+          // "Enrolled" also activates the student's account, so the owner does not repeat the step.
+          const lead = state.registrations.find(l => l.id === id);
+          if (status === 'enrolled' && lead && lead.uid) {
+            const upd = { status: 'active', updatedAtMs: Date.now() };
+            if (lead.type !== 'trial') Object.assign(upd, { courseId: lead.courseId || '', courseName: lead.courseName || '', packageId: lead.packageId || '', packageLabel: lead.packageLabel || '' });
+            await updateDoc(doc(db, 'students', lead.uid), upd);
+          }
         } else {
           const item = state.registrations.find(l => l.id === id);
           if (item) item.status = status;
