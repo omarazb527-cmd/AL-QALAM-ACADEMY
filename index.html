@@ -3246,11 +3246,37 @@
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gold/15">
             <span class="text-[11px] text-charcoal/60">تاريخ التسجيل: ${s.createdAtMs ? new Date(s.createdAtMs).toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}</span>
-            <button type="button" onclick="openStudentLifetimeReport('${id}')" class="px-3.5 py-2 rounded-xl bg-forest-50 hover:bg-forest text-forest hover:text-white border border-forest/20 text-xs font-bold transition-colors">🖨️ تقرير الطالب الشامل (من الاشتراك لآخر يوم)</button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openStudentLifetimeReport('${id}')" class="px-3.5 py-2 rounded-xl bg-forest-50 hover:bg-forest text-forest hover:text-white border border-forest/20 text-xs font-bold transition-colors">🖨️ تقرير الطالب الشامل (من الاشتراك لآخر يوم)</button>
+              <button type="button" onclick="adminDeleteStudent('${id}')" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 text-xs font-bold transition-colors">🗑️ حذف الطالب وبياناته</button>
+            </div>
           </div>
         </div>`;
       }).join('');
     }
+    // Deletes a student's records: sessions, attendance, student profile and (student-role) user doc.
+    // NOTE: the Firebase Authentication login itself can't be deleted from the browser (Console > Authentication).
+    window.adminDeleteStudent = async function(id) {
+      if (!isAdminUnlocked || !db) return;
+      const stu = (state.students || []).find(x => x.id === id);
+      const nm = stu ? stu.name : 'الطالب';
+      const typed = prompt(`⚠️ سيتم حذف «${nm}» نهائياً مع كل حصصه وسجل حضوره، ولا يمكن التراجع.\n\nللتأكيد اكتب اسم الطالب بالظبط:\n${nm}`);
+      if (typed === null) return;
+      if (typed.trim() !== String(nm).trim()) { showToast('الاسم غير مطابق، لم يتم الحذف.', 'error'); return; }
+      try {
+        const [seSn, atSn] = await Promise.all([
+          getDocs(query(collection(db, 'sessions'), where('studentIds', 'array-contains', id))),
+          getDocs(query(collection(db, 'attendance'), where('studentId', '==', id)))
+        ]);
+        await Promise.all([...seSn.docs, ...atSn.docs].map(d => deleteDoc(d.ref)));
+        await deleteDoc(doc(db, 'students', id));
+        try {
+          const u = await getDoc(doc(db, 'users', id));
+          if (u.exists() && u.data().role === 'student') await deleteDoc(doc(db, 'users', id));
+        } catch (e) { console.warn(e); }
+        showToast(`تم حذف ${nm} (${seSn.size} حصة، ${atSn.size} سجل حضور)`);
+      } catch (e) { console.warn(e); showToast('تعذر الحذف', 'error'); }
+    };
     window.adminUpdateStudent = async function(id, field, value) {
       if (!isAdminUnlocked || !['status', 'teacherId', 'customPrice'].includes(field)) return;
       const upd = { updatedAtMs: Date.now() };
