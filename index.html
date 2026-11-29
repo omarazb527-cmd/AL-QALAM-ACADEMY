@@ -248,6 +248,40 @@
     .adm-table th { text-align: start; font-size: 12.5px; font-weight: 800; color: rgba(30,41,35,.6); padding: 8px 10px; border-bottom: 1px solid rgba(197,160,89,.3); white-space: nowrap; }
     .adm-table td { padding: 12px 10px; border-bottom: 1px solid rgba(197,160,89,.15); font-weight: 700; color: #1E2923; white-space: nowrap; }
     .adm-table tr:last-child td { border-bottom: 0; }
+
+    /* ===== Printable Reports (A4) ===== */
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      html, body { background: #fff !important; color: #111 !important; margin: 0 !important; padding: 0 !important; }
+      body > *:not(#reportPreviewModal) { display: none !important; }
+      #reportPreviewModal {
+        position: static !important;
+        inset: auto !important;
+        display: block !important;
+        background: #fff !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      #reportPreviewModal > div {
+        max-width: 100% !important;
+        width: 100% !important;
+        max-height: none !important;
+        box-shadow: none !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      .no-print { display: none !important; }
+      .rep-sheet { box-shadow: none !important; border: 0 !important; padding: 0 !important; }
+      .rep-head, .rep-badge, .rep-kpi { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .rep-table { page-break-inside: auto; }
+      .rep-table tr { break-inside: avoid; page-break-inside: avoid; }
+    }
+    .rep-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .rep-table th { background: #EDF5F1; color: #143B2B; font-weight: 800; padding: 8px 10px; border: 1px solid #D4E7DE; text-align: start; }
+    .rep-table td { padding: 7px 10px; border: 1px solid #E5DFD0; color: #1E2923; }
+    .rep-table tr:nth-child(even) td { background: #FCFBF7; }
   </style>
 </head>
 <body class="bg-cream text-charcoal antialiased selection:bg-gold/30 selection:text-forest">
@@ -1087,7 +1121,9 @@
               <select id="pkgCourseId" required class="px-3.5 py-2.5 rounded-xl border border-gold/40 text-sm bg-cream-light"></select>
               <input type="number" id="pkgSessions" required min="1" placeholder="عدد الحصص شهرياً (مثلاً 8) *" class="px-3.5 py-2.5 rounded-xl border border-gold/40 text-sm bg-cream-light focus:bg-white focus:border-forest outline-none" />
               <input type="number" id="pkgDuration" required min="15" value="45" placeholder="مدة الحصة بالدقائق (مثلاً 45) *" class="px-3.5 py-2.5 rounded-xl border border-gold/40 text-sm bg-cream-light focus:bg-white focus:border-forest outline-none" />
-              <input type="number" id="pkgPrice" min="0" step="any" placeholder="السعر الشهري (اختياري لو هتخفيه)" class="px-3.5 py-2.5 rounded-xl border border-gold/40 text-sm bg-cream-light focus:bg-white focus:border-forest outline-none" />
+              <input type="number" id="pkgPrice" min="0" step="any" placeholder="السعر الأصلي (مثلاً 40)" class="px-3.5 py-2.5 rounded-xl border border-gold/40 text-sm bg-cream-light focus:bg-white focus:border-forest outline-none" />
+              <input type="number" id="pkgDiscountPrice" min="0" step="any" placeholder="سعر الخصم الحالي (اختياري - مثلاً 20)" class="px-3.5 py-2.5 rounded-xl border border-red-300 text-sm bg-red-50/40 focus:bg-white focus:border-forest outline-none" />
+              <input type="text" id="pkgDiscountLabel" maxlength="40" placeholder="عبارة الخصم (اختياري - مثلاً لفترة محدودة)" class="px-3.5 py-2.5 rounded-xl border border-gold/40 text-sm bg-cream-light focus:bg-white focus:border-forest outline-none" />
               <label class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-gold/30 bg-cream-light text-xs font-bold text-forest cursor-pointer"><input type="checkbox" id="pkgHidePrice" class="w-4 h-4 accent-forest" /><span>إخفاء السعر عن الزوار</span></label>
               <label class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-gold/30 bg-cream-light text-xs font-bold text-forest cursor-pointer">
                 <input type="checkbox" id="pkgPopular" class="w-4 h-4 accent-forest" />
@@ -1413,6 +1449,21 @@
       <button type="button" onclick="closeModal('qrModal')" class="text-xs font-bold text-charcoal/60 hover:text-forest">✕</button>
     </div>
   </div>
+
+  <!-- Report Preview & Print Modal -->
+  <div id="reportPreviewModal" class="hidden fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm flex items-start justify-center p-2 sm:p-5 overflow-y-auto" onclick="if(event.target===this)closeModal('reportPreviewModal')">
+    <div class="bg-white rounded-3xl max-w-4xl w-full p-4 sm:p-8 shadow-2xl border border-gold/40 my-4 space-y-4">
+      <div class="no-print flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gold/25">
+        <span class="font-bold text-forest text-sm sm:text-base">📄 معاينة التقرير (جاهز للطباعة أو الحفظ كـ PDF)</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-forest hover:bg-forest-light text-white text-xs sm:text-sm font-bold shadow-sm">🖨️ طباعة / حفظ PDF</button>
+          <button type="button" onclick="closeModal('reportPreviewModal')" class="px-3.5 py-2 rounded-xl bg-cream hover:bg-cream-dark text-forest text-xs sm:text-sm font-bold">إغلاق ✕</button>
+        </div>
+      </div>
+      <div id="reportPreviewContent" class="rep-sheet space-y-5"></div>
+    </div>
+  </div>
+
 
   <!-- Toast Notification Container -->
   <div id="toastContainer" class="fixed bottom-5 left-5 right-5 sm:left-auto sm:right-5 sm:w-96 z-[80] space-y-2 pointer-events-none"></div>
@@ -2140,6 +2191,15 @@
       container.innerHTML = pills.join('');
     }
 
+    function getPackagePricing(p) {
+      const orig = Number(p && p.price) || 0;
+      const disc = Number(p && p.discountPrice) || 0;
+      const hasDiscount = !(p && p.hidePrice) && disc > 0 && orig > 0 && disc < orig;
+      const effectivePrice = hasDiscount ? disc : orig;
+      const pctOff = hasDiscount ? Math.round(((orig - disc) / orig) * 100) : 0;
+      return { orig, disc, hasDiscount, effectivePrice, pctOff };
+    }
+
     function renderPackages() {
       const grid = document.getElementById('packagesGrid');
       if (!grid) return;
@@ -2156,9 +2216,34 @@
       grid.innerHTML = filtered.map(p => {
         const course = state.courses.find(c => c.id === p.courseId);
         const courseName = course ? (currentLang === 'ar' ? course.titleAr : course.titleEn) : '';
+        const pr = getPackagePricing(p);
+        const topBadge = pr.hasDiscount
+          ? `<span class="absolute -top-3 inset-x-0 mx-auto w-max px-3.5 py-1 rounded-full bg-red-600 text-white text-[11px] font-extrabold shadow-sm">🔥 ${currentLang === 'ar' ? `خصم ${pr.pctOff}%` : `${pr.pctOff}% OFF`}${p.discountLabel ? ` • ${escapeHtml(p.discountLabel)}` : ''}</span>`
+          : (p.popular ? `<span class="absolute -top-3 inset-x-0 mx-auto w-max px-3.5 py-1 rounded-full bg-gold text-forest-dark text-[11px] font-extrabold shadow-sm">${t('popular_badge')}</span>` : '');
+
+        let priceHtml = '';
+        if (!p.hidePrice) {
+          if (pr.hasDiscount) {
+            priceHtml = `
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-charcoal/60">${currentLang === 'ar' ? 'بدل' : 'Was'}</span>
+                  <span class="text-base sm:text-lg font-extrabold text-charcoal/50 line-through decoration-red-600 decoration-2 font-jakarta">${pr.orig} ${curr}</span>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                  <span class="text-3xl sm:text-4xl font-extrabold text-red-600 font-jakarta">${pr.disc}</span>
+                  <span class="text-sm font-bold text-forest">${curr}</span>
+                  <span class="text-xs text-charcoal/65">${t('per_month')}</span>
+                </div>
+              </div>`;
+          } else {
+            priceHtml = `<div class="flex items-baseline gap-1"><span class="text-3xl font-extrabold text-forest font-jakarta">${pr.orig}</span><span class="text-sm font-bold text-gold-dark">${curr}</span><span class="text-xs text-charcoal/60">${t('per_month')}</span></div>`;
+          }
+        }
+
         return `
-          <div class="relative bg-white rounded-3xl p-6 border-2 ${p.popular ? 'border-gold shadow-gold' : 'border-gold/25 shadow-card'} flex flex-col justify-between transition-transform hover:-translate-y-1">
-            ${p.popular ? `<span class="absolute -top-3 inset-x-0 mx-auto w-max px-3.5 py-1 rounded-full bg-gold text-forest-dark text-[11px] font-extrabold shadow-sm">${t('popular_badge')}</span>` : ''}
+          <div class="relative bg-white rounded-3xl p-6 border-2 ${pr.hasDiscount ? 'border-red-400 shadow-lg' : (p.popular ? 'border-gold shadow-gold' : 'border-gold/25 shadow-card')} flex flex-col justify-between transition-transform hover:-translate-y-1">
+            ${topBadge}
             <div>
               <div class="text-xs font-bold text-gold-dark mb-1">${escapeHtml(courseName)}</div>
               <div class="flex items-baseline gap-1.5 mb-1">
@@ -2168,11 +2253,11 @@
               <div class="text-xs text-charcoal/65 mb-5">${p.duration || 45} ${t('minutes_label')}</div>
 
               <div class="${p.hidePrice ? 'my-4 border-t' : 'py-4 my-4 border-y'} border-gold/20">
-                ${p.hidePrice ? '' : `<div class="flex items-baseline gap-1"><span class="text-3xl font-extrabold text-forest font-jakarta">${p.price}</span><span class="text-sm font-bold text-gold-dark">${curr}</span><span class="text-xs text-charcoal/60">${t('per_month')}</span></div>`}
+                ${priceHtml}
               </div>
             </div>
 
-            <button onclick="selectPackageForRegistration('${p.courseId}', '${p.id}')" class="w-full py-3 rounded-2xl font-bold text-sm transition-all ${p.popular ? 'bg-forest hover:bg-forest-light text-white shadow-md' : 'bg-cream hover:bg-forest hover:text-white text-forest border border-gold/40'}">
+            <button onclick="selectPackageForRegistration('${p.courseId}', '${p.id}')" class="w-full py-3 rounded-2xl font-bold text-sm transition-all ${pr.hasDiscount ? 'bg-red-600 hover:bg-red-700 text-white shadow-md' : (p.popular ? 'bg-forest hover:bg-forest-light text-white shadow-md' : 'bg-cream hover:bg-forest hover:text-white text-forest border border-gold/40')}">
               ${t('choose_pkg')}
             </button>
           </div>
@@ -2417,9 +2502,13 @@
       let matching = state.packages.filter(p => p.courseId === courseId);
       if (!matching.length) matching = state.packages;
 
-      pkgSelect.innerHTML = matching.map(p =>
-        `<option value="${p.id}">${p.sessions} ${sessionsLabel(p.sessions)} (${p.duration || 45} ${t('minutes_label')})${p.hidePrice ? '' : ` — ${p.price} ${curr}`}</option>`
-      ).join('');
+      pkgSelect.innerHTML = matching.map(p => {
+        const pr = getPackagePricing(p);
+        const priceTxt = p.hidePrice ? '' : (pr.hasDiscount
+          ? ` — ${pr.disc} ${curr} (${currentLang === 'ar' ? `بدل ${pr.orig} ${curr} • خصم ${pr.pctOff}%` : `was ${pr.orig} ${curr} • ${pr.pctOff}% OFF`})`
+          : ` — ${pr.orig} ${curr}`);
+        return `<option value="${p.id}">${p.sessions} ${sessionsLabel(p.sessions)} (${p.duration || 45} ${t('minutes_label')})${priceTxt}</option>`;
+      }).join('');
     };
 
     function renderAll() {
@@ -2562,7 +2651,14 @@
         courseId,
         courseName: courseObj ? courseObj.titleAr : courseId,
         packageId: pkgId,
-        packageLabel: pkgObj ? `${pkgObj.sessions} ${sessionsWord(pkgObj.sessions)}${pkgObj.hidePrice ? '' : ` (${pkgObj.price} ${curr})`}` : pkgId,
+        packageLabel: (() => {
+          if (!pkgObj) return pkgId;
+          if (pkgObj.hidePrice) return `${pkgObj.sessions} ${sessionsWord(pkgObj.sessions)}`;
+          const pr = getPackagePricing(pkgObj);
+          return pr.hasDiscount
+            ? `${pkgObj.sessions} ${sessionsWord(pkgObj.sessions)} (${pr.disc} ${curr} بدل ${pr.orig} ${curr})`
+            : `${pkgObj.sessions} ${sessionsWord(pkgObj.sessions)} (${pr.orig} ${curr})`;
+        })(),
         teacherId: teacherId || '',
         teacherName: teacherObj ? teacherObj.nameAr : 'أي معلم متاح',
         notes: document.getElementById('regNotes').value.trim(),
@@ -3143,21 +3239,33 @@
           </div>
           <div class="text-xs text-charcoal/70">${escapeHtml(s.courseName || '—')} — ${escapeHtml(s.packageLabel || '')} · ${escapeHtml(s.country || '')} · <span dir="ltr">${escapeHtml(tz)}</span></div>
           ${s.preferredTeacherName && s.preferredTeacherName !== 'أي معلم متاح' ? `<div class="text-xs text-gold-dark font-bold">المعلم الذي اختاره الطالب: ${escapeHtml(s.preferredTeacherName)}</div>` : ''}
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 items-end">
             <label class="block text-xs font-bold text-forest">المعلم المسؤول<select class="${sel} mt-1" onchange="adminUpdateStudent('${id}','teacherId',this.value)">${tOpts}</select></label>
             <label class="block text-xs font-bold text-forest">حالة الاشتراك<select class="${sel} mt-1" onchange="adminUpdateStudent('${id}','status',this.value)">${stOpts}</select></label>
+            <label class="block text-xs font-bold text-forest">قيمة الاشتراك الفعلي (${escapeHtml(getCurrencyLabel())})<input type="number" min="0" step="any" placeholder="تلقائي من الباقة" value="${s.customPrice !== undefined && s.customPrice !== null && s.customPrice !== '' ? escapeHtml(s.customPrice) : ''}" onchange="adminUpdateStudent('${id}','customPrice',this.value)" class="${sel} mt-1 font-jakarta" /></label>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gold/15">
+            <span class="text-[11px] text-charcoal/60">تاريخ التسجيل: ${s.createdAtMs ? new Date(s.createdAtMs).toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' }) : '—'}</span>
+            <button type="button" onclick="openStudentLifetimeReport('${id}')" class="px-3.5 py-2 rounded-xl bg-forest-50 hover:bg-forest text-forest hover:text-white border border-forest/20 text-xs font-bold transition-colors">🖨️ تقرير الطالب الشامل (من الاشتراك لآخر يوم)</button>
           </div>
         </div>`;
       }).join('');
     }
     window.adminUpdateStudent = async function(id, field, value) {
-      if (!isAdminUnlocked || !['status', 'teacherId'].includes(field)) return;
-      const upd = { [field]: value, updatedAtMs: Date.now() };
+      if (!isAdminUnlocked || !['status', 'teacherId', 'customPrice'].includes(field)) return;
+      const upd = { updatedAtMs: Date.now() };
+      if (field === 'customPrice') {
+        const clean = String(value || '').trim();
+        upd.customPrice = clean === '' ? deleteField() : Math.max(0, Number(clean) || 0);
+      } else {
+        upd[field] = value;
+      }
       if (field === 'teacherId') { const tc = state.teachers.find(x => x.id === value); upd.teacherName = tc ? tc.nameAr : ''; }
       try {
         const stu = (state.students || []).find(x => x.id === id);
         await updateDoc(doc(db, 'students', id), upd);
         if (field === 'teacherId') showToast(upd.teacherName ? `تم نقل ${stu ? stu.name : 'الطالب'} إلى ${upd.teacherName}` : `تمت إزالة المعلم عن ${stu ? stu.name : 'الطالب'}`);
+        else if (field === 'customPrice') showToast('تم تحديث قيمة الاشتراك الفعلي للطالب');
         else showToast('تم تحديث الحالة');
       }
       catch (e) { console.warn(e); showToast('تعذر التحديث', 'error'); }
@@ -3236,6 +3344,152 @@
       }
     }
 
+    // =========================================================================
+    // TEACHER PAYROLL ENGINE (65% SHARE + 1-TIME MONTHLY EXCUSED ALLOWANCE + LATE APOLOGY PENALTY)
+    // =========================================================================
+    const TEACHER_SHARE = 0.65;
+    let tdCancelOpen = null;
+    let tdCompensatingSessionId = null;
+
+    function fmtMoney(n) {
+      const v = Math.round((Number(n) || 0) * 100) / 100;
+      return Number.isInteger(v) ? v.toLocaleString('en-US') : v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function isSessionPenalized(s) {
+      if (!s || s.status !== 'cancelled') return false;
+      if (s.penaltyPardoned === true) return false;
+      if (s.penaltyForce === true) return true;
+      if (s.lateCancel === true) return true;
+      if (s.lateCancel === undefined && s.cancelledAtMs && s.startMs) {
+        return (Number(s.startMs) - Number(s.cancelledAtMs)) < 3 * 3600000;
+      }
+      return false;
+    }
+    function getStudentSubInfo(stu) {
+      if (!stu) return { subPrice: 0, pkgSessions: 8, perSessionGross: 0, perSessionTeacher: 0, targetSalary: 0 };
+      const pkg = state.packages.find(p => p.id === stu.packageId);
+      let pkgSessions = pkg && Number(pkg.sessions) > 0 ? Number(pkg.sessions) : 0;
+      if (!pkgSessions && stu.packageLabel) {
+        const mSess = String(stu.packageLabel).match(/(\d+)/);
+        if (mSess) pkgSessions = Number(mSess[1]);
+      }
+      if (!pkgSessions) pkgSessions = 8;
+
+      let subPrice = 0;
+      if (stu.customPrice !== undefined && stu.customPrice !== null && stu.customPrice !== '' && !isNaN(Number(stu.customPrice))) {
+        subPrice = Math.max(0, Number(stu.customPrice));
+      } else if (stu.packageId === 'trial') {
+        subPrice = 0;
+      } else if (stu.packageLabel && /\((\d+(?:\.\d+)?)/.test(String(stu.packageLabel))) {
+        const mPrice = String(stu.packageLabel).match(/\((\d+(?:\.\d+)?)/);
+        if (mPrice) subPrice = Number(mPrice[1]);
+      } else if (pkg) {
+        subPrice = getPackagePricing(pkg).effectivePrice;
+      }
+
+      const perSessionGross = pkgSessions > 0 ? (subPrice / pkgSessions) : 0;
+      const perSessionTeacher = perSessionGross * TEACHER_SHARE;
+      const targetSalary = (stu.status === 'active' && subPrice > 0) ? (subPrice * TEACHER_SHARE) : 0;
+      return { subPrice, pkgSessions, perSessionGross, perSessionTeacher, targetSalary };
+    }
+
+    function calcTeacherPayroll(teacherId, studentsList, sessionsList, attList) {
+      const map = new Map();
+      (studentsList || []).filter(s => s.teacherId === teacherId).forEach(s => map.set(s.id, s));
+      (sessionsList || []).filter(s => s.teacherId === teacherId).forEach(s => {
+        (s.studentIds || (s.studentId ? [s.studentId] : [])).forEach(sid => {
+          if (!map.has(sid)) {
+            const found = (studentsList || []).find(x => x.id === sid);
+            map.set(sid, found || { id: sid, name: 'طالب', status: 'paused', packageLabel: '' });
+          }
+        });
+      });
+      (attList || []).filter(a => a.teacherId === teacherId).forEach(a => {
+        if (a.studentId && !map.has(a.studentId)) {
+          const found = (studentsList || []).find(x => x.id === a.studentId);
+          map.set(a.studentId, found || { id: a.studentId, name: 'طالب', status: 'paused', packageLabel: '' });
+        }
+      });
+
+      const rows = [];
+      let totalTarget = 0, totalGrossEarned = 0, totalDeductions = 0, totalEarned = 0;
+      let totalCounted = 0, totalPresent = 0, totalAbsent = 0, totalExcused = 0, totalExcusedBillable = 0;
+      let totalPenalizedCancels = 0, totalPardonedCancels = 0, totalUncompensated = 0;
+
+      map.forEach(stu => {
+        const info = getStudentSubInfo(stu);
+        const mineAtt = (attList || []).filter(a => a.teacherId === teacherId && a.studentId === stu.id);
+        const presentCount = mineAtt.filter(a => a.status === 'present').length;
+        const absentCount = mineAtt.filter(a => a.status === 'absent').length;
+        const excusedTotal = mineAtt.filter(a => a.status === 'excused').length;
+        const excusedAllowanceUsed = Math.min(1, excusedTotal);
+        const excusedBillable = Math.max(0, excusedTotal - 1);
+        const countedSessions = presentCount + absentCount + excusedBillable;
+        const grossEarned = countedSessions * info.perSessionTeacher;
+
+        const mineCancelled = (sessionsList || []).filter(s =>
+          s.teacherId === teacherId &&
+          s.status === 'cancelled' &&
+          (s.studentId === stu.id || (Array.isArray(s.studentIds) && s.studentIds.includes(stu.id)))
+        );
+        const penalizedCancels = mineCancelled.filter(s => isSessionPenalized(s)).length;
+        const pardonedCancels = mineCancelled.filter(s => s.penaltyPardoned === true).length;
+        const uncompensatedCount = mineCancelled.filter(s => !s.compensated).length;
+        const deductionAmount = penalizedCancels * info.perSessionTeacher;
+        const earnedSalary = Math.max(0, grossEarned - deductionAmount);
+
+        totalTarget += info.targetSalary;
+        totalGrossEarned += grossEarned;
+        totalDeductions += deductionAmount;
+        totalEarned += earnedSalary;
+        totalCounted += countedSessions;
+        totalPresent += presentCount;
+        totalAbsent += absentCount;
+        totalExcused += excusedTotal;
+        totalExcusedBillable += excusedBillable;
+        totalPenalizedCancels += penalizedCancels;
+        totalPardonedCancels += pardonedCancels;
+        totalUncompensated += uncompensatedCount;
+
+        rows.push({
+          student: stu,
+          ...info,
+          presentCount,
+          absentCount,
+          excusedTotal,
+          excusedAllowanceUsed,
+          excusedBillable,
+          countedSessions,
+          grossEarned,
+          penalizedCancels,
+          pardonedCancels,
+          uncompensatedCount,
+          deductionAmount,
+          earnedSalary
+        });
+      });
+
+      const remainingToTarget = Math.max(0, totalTarget - totalEarned);
+      const progressPct = totalTarget > 0 ? Math.min(100, Math.round((totalEarned / totalTarget) * 100)) : (totalEarned > 0 ? 100 : 0);
+      return {
+        rows,
+        totalTarget,
+        totalGrossEarned,
+        totalDeductions,
+        totalEarned,
+        totalCounted,
+        totalPresent,
+        totalAbsent,
+        totalExcused,
+        totalExcusedBillable,
+        totalPenalizedCancels,
+        totalPardonedCancels,
+        totalUncompensated,
+        remainingToTarget,
+        progressPct
+      };
+    }
+
     function renderTeacherShell() {
       const box = byId('spTeacherBody');
       const inp = 'w-full px-3 py-2.5 rounded-xl border border-gold/40 bg-cream-light text-sm focus:bg-white focus:border-forest outline-none';
@@ -3256,9 +3510,14 @@
           </div>
         </div>
         <div id="tdStats" class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5"></div>
+        <div id="tdPayrollBox" class="mb-5"></div>
 
-        <details class="rounded-2xl border border-gold/30 bg-cream-light p-4 mb-5">
+        <details id="tdScheduleDetails" class="rounded-2xl border border-gold/30 bg-cream-light p-4 mb-5">
           <summary class="cursor-pointer text-sm font-bold text-forest">➕ جدولة حصة جديدة</summary>
+          <div id="tdCompBanner" class="hidden mt-3 p-2.5 rounded-xl bg-amber-100 border border-amber-300 text-xs font-bold text-amber-900 flex items-center justify-between gap-2">
+            <span id="tdCompBannerText"></span>
+            <button type="button" onclick="tdClearCompMode()" class="underline">إلغاء الربط</button>
+          </div>
           <form id="tdForm" onsubmit="tdCreateSession(event)" class="mt-4 space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div><label class="${lbl}">عنوان الحصة (اختياري)</label><input type="text" id="tdTitle" maxlength="120" class="${inp}"></div>
@@ -3285,8 +3544,10 @@
         </div>
 
         <div id="tdAttPanel"></div>
+        <div id="tdCancelPanel"></div>
         <h4 class="text-sm font-bold text-forest mb-2">الحصص القادمة</h4>
         <div id="tdUpcoming" class="space-y-2 mb-5"></div>
+        <div id="tdCancelledWrap" class="mb-5"></div>
         <h4 class="text-sm font-bold text-forest mb-2">حصص الشهر المنتهية</h4>
         <div id="tdPast" class="space-y-2 mb-5"></div>
         <h4 class="text-sm font-bold text-forest mb-2">طلابي</h4>
@@ -3313,7 +3574,7 @@
           ${url ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="${btn} bg-forest text-white">ابدأ الحصة (Meet)</a>` : `<span class="${btn} bg-cream text-charcoal/60">لا يوجد رابط</span>`}
           <button type="button" onclick="tdOpenAttendance('${escapeHtml(s.id)}')" class="${btn} border border-forest/30 text-forest">الحضور</button>
           <button type="button" onclick="tdSetLink('${escapeHtml(s.id)}')" class="${btn} border border-gold/40 text-gold-dark">تغيير الرابط</button>
-          ${past ? '' : `<button type="button" onclick="tdCancelSession('${escapeHtml(s.id)}')" class="${btn} border border-red-300 text-red-600">إلغاء</button>`}
+          ${past ? '' : `<button type="button" onclick="tdOpenCancelPanel('${escapeHtml(s.id)}')" class="${btn} border border-red-300 text-red-600">اعتذار / إلغاء</button>`}
         </div>
       </div>`;
     }
@@ -3328,6 +3589,7 @@
       const done = monthSessions.filter(s => s.status === 'completed').length;
       const upcoming = tdata.sessions.filter(s => s.status === 'scheduled' && tdSessionEnd(s) > now).sort((a, b) => a.startMs - b.startMs);
       const past = monthSessions.filter(s => s.status !== 'cancelled' && (s.status === 'completed' || tdSessionEnd(s) <= now)).sort((a, b) => b.startMs - a.startMs);
+      const cancelledMonth = monthSessions.filter(s => s.status === 'cancelled').sort((a, b) => b.startMs - a.startMs);
       const stat = (n, label, cls) => `<div class="rounded-2xl ${cls} p-3 text-center"><div class="text-2xl font-bold">${n}</div><div class="text-[11px] font-bold mt-0.5">${label}</div></div>`;
       byId('tdStats').innerHTML =
         stat(tdata.students.length, 'عدد طلابي', 'bg-forest-50 text-forest') +
@@ -3337,19 +3599,124 @@
         stat(cnt('absent') + cnt('excused'), 'غيابات', 'bg-red-50 text-red-700');
       byId('tdUpcoming').innerHTML = upcoming.length ? upcoming.map(s => tdSessionCard(s, false)).join('') : '<p class="text-xs text-charcoal/60">لا توجد حصص قادمة.</p>';
       byId('tdPast').innerHTML = past.length ? past.map(s => tdSessionCard(s, true)).join('') : '<p class="text-xs text-charcoal/60">لا توجد حصص منتهية في هذا الشهر.</p>';
+
       const tz = tdTz();
+      const curr = getCurrencyLabel();
+      // Cancelled sessions & mandatory compensation section
+      const cWrap = byId('tdCancelledWrap');
+      if (cWrap) {
+        if (!cancelledMonth.length) {
+          cWrap.innerHTML = '';
+        } else {
+          const cards = cancelledMonth.map(s => {
+            const names = (s.studentIds || []).map(tdStudentName).join('، ');
+            const pen = isSessionPenalized(s);
+            const penBadge = pen
+              ? '<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[10px] font-bold">خصم قيمة الحصة (< 3 ساعات)</span>'
+              : (s.penaltyPardoned
+                ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">✓ معفو عن الخصم من الإدارة</span>'
+                : '<span class="px-2 py-0.5 rounded-full bg-gray-100 text-charcoal/70 text-[10px] font-bold">اعتذار مبكر (بدون خصم)</span>');
+            const compBadge = s.compensated
+              ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">✓ تم تعويض الحصة</span>'
+              : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">⏳ يلزم تعويض الحصة</span>';
+            return `<div class="rounded-2xl border ${s.compensated ? 'border-gold/30 bg-white' : 'border-amber-300 bg-amber-50/40'} p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-sm font-bold text-forest">${escapeHtml(s.title || 'حصة')} — ${escapeHtml(names)}</div>
+                  <div class="text-xs text-charcoal/70">${escapeHtml(fmtInTz(s.startMs, tz))}</div>
+                  ${s.cancelReason ? `<div class="text-[11px] text-charcoal/70 mt-0.5">السبب: ${escapeHtml(s.cancelReason)}${s.cancelEmergency ? ' (ظرف قهري)' : ''}</div>` : ''}
+                </div>
+                <div class="flex flex-wrap gap-1.5">${penBadge}${compBadge}</div>
+              </div>
+              ${s.compensated ? '' : `<div class="flex flex-wrap gap-2">
+                <button type="button" onclick="tdScheduleMakeup('${escapeHtml(s.id)}')" class="px-3 py-1.5 rounded-lg bg-forest text-white text-[11px] font-bold">➕ جدولة حصة تعويضية الآن</button>
+                <button type="button" onclick="tdMarkCompensated('${escapeHtml(s.id)}')" class="px-3 py-1.5 rounded-lg border border-emerald-400 text-emerald-800 text-[11px] font-bold">✓ تم التعويض</button>
+              </div>`}
+            </div>`;
+          }).join('');
+          cWrap.innerHTML = `<h4 class="text-sm font-bold text-amber-800 mb-2">⚠️ حصص معتذر عنها هذا الشهر (${cancelledMonth.length})</h4><div class="space-y-2">${cards}</div>`;
+        }
+      }
+
+      // Render Teacher 65% Salary & Monthly Target Card
+      const pay = calcTeacherPayroll(portalUser.teacherId, tdata.students, monthSessions, monthAtt);
+      const payBox = byId('tdPayrollBox');
+      if (payBox) {
+        const payRows = pay.rows.map(r => {
+          const exNote = r.excusedTotal === 0
+            ? '<span class="text-charcoal/50">0</span>'
+            : (r.excusedBillable > 0
+              ? `<span class="text-amber-700 font-bold">${r.excusedTotal} (1 سماح + ${r.excusedBillable} محتسبة)</span>`
+              : `<span class="text-emerald-700 font-bold">1 (سماح)</span>`);
+          const dedNote = r.deductionAmount > 0
+            ? `<span class="text-red-600 font-bold">-${fmtMoney(r.deductionAmount)} ${curr} (${r.penalizedCancels})</span>`
+            : (r.pardonedCancels > 0 ? '<span class="text-emerald-700 text-[11px]">معفو عنه</span>' : '<span class="text-charcoal/50">0</span>');
+          return `<tr>
+            <td>${escapeHtml(r.student.name || '')}</td>
+            <td>${escapeHtml(r.student.packageLabel || '—')}</td>
+            <td>${fmtMoney(r.targetSalary)} ${curr}</td>
+            <td>${r.countedSessions} / ${r.pkgSessions}</td>
+            <td>${exNote}</td>
+            <td>${dedNote}</td>
+            <td class="text-emerald-700 font-extrabold">${fmtMoney(r.earnedSalary)} ${curr}</td>
+          </tr>`;
+        }).join('');
+        payBox.innerHTML = `
+          <div class="rounded-3xl border-2 border-gold/50 bg-gradient-to-br from-forest to-forest-dark text-white p-5 shadow-md space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-xs text-gold-light font-bold">💰 مستحقاتي وتارجت الراتب الشهري (نسبة المعلم 65%)</div>
+                <div class="text-[11px] text-white/70 mt-0.5">يُحتسب تلقائياً من الحصص المنفذة والغياب بدون عذر، مع سماح مرة واحدة للطالب، وخصم الاعتذار المتأخر (&lt; 3 ساعات).</div>
+              </div>
+              <button type="button" onclick="openTeacherPayrollReport('${escapeHtml(portalUser.teacherId)}','${escapeHtml(tdMonth)}',true)" class="px-3.5 py-2 rounded-xl bg-gold hover:bg-gold-light text-forest-dark text-xs font-extrabold shadow-sm">🖨️ طباعة كشف الراتب</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="rounded-2xl bg-white/10 border border-gold/40 p-3.5">
+                <div class="text-[11px] text-gold-light font-bold">صافي المستحق للتحويل حتى الآن</div>
+                <div class="text-2xl sm:text-3xl font-extrabold text-white mt-1 font-jakarta">${fmtMoney(pay.totalEarned)} <span class="text-sm text-gold-light">${curr}</span></div>
+                <div class="text-[11px] text-white/75 mt-0.5">${pay.totalCounted} حصة محتسبة${pay.totalDeductions > 0 ? ` · خصم اعتذار: -${fmtMoney(pay.totalDeductions)} ${curr}` : ''}</div>
+              </div>
+              <div class="rounded-2xl bg-white/10 border border-white/15 p-3.5">
+                <div class="text-[11px] text-white/75 font-bold">المستهدف الشهري الكامل (التارجت 65%)</div>
+                <div class="text-2xl sm:text-3xl font-extrabold text-gold-light mt-1 font-jakarta">${fmtMoney(pay.totalTarget)} <span class="text-sm">${curr}</span></div>
+                <div class="text-[11px] text-white/70 mt-0.5">عند إتمام باقات طلابك المفعّلين</div>
+              </div>
+              <div class="rounded-2xl bg-white/10 border border-white/15 p-3.5">
+                <div class="text-[11px] text-white/75 font-bold">نسبة إنجاز التارجت المالي</div>
+                <div class="text-2xl sm:text-3xl font-extrabold text-emerald-300 mt-1 font-jakarta">${pay.progressPct}%</div>
+                <div class="text-[11px] text-white/70 mt-0.5">المتبقي للتارجت: ${fmtMoney(pay.remainingToTarget)} ${curr}</div>
+              </div>
+            </div>
+            <div class="h-2.5 w-full rounded-full bg-white/15 overflow-hidden">
+              <div class="h-full bg-gold transition-all duration-300" style="width:${pay.progressPct}%"></div>
+            </div>
+            ${payRows ? `
+            <details class="rounded-2xl bg-white text-charcoal p-3">
+              <summary class="cursor-pointer text-xs font-extrabold text-forest">📋 عرض تفاصيل حسبة كل طالب (${pay.rows.length})</summary>
+              <div class="overflow-x-auto mt-3">
+                <table class="adm-table text-xs">
+                  <thead><tr><th>الطالب</th><th>الباقة</th><th>تارجت 65%</th><th>الحصص المحتسبة</th><th>غياب بعذر</th><th>خصم اعتذار</th><th>صافي المستحق</th></tr></thead>
+                  <tbody>${payRows}</tbody>
+                </table>
+              </div>
+            </details>` : ''}
+          </div>`;
+      }
+
       byId('tdStudents').innerHTML = tdata.students.length ? tdata.students.map(s => {
         const mine = monthAtt.filter(a => a.studentId === s.id);
         const c = k => mine.filter(a => a.status === k).length;
         const stz = validTz(s.timezone) ? s.timezone : 'UTC';
+        const exC = c('excused');
         return `<div class="rounded-2xl border border-gold/30 bg-white p-3 flex flex-wrap items-center justify-between gap-2">
           <div><div class="text-sm font-bold text-forest">${escapeHtml(s.name || '')}</div>
           <div class="text-[11px] text-charcoal/60">${escapeHtml(s.courseName || '')} · ${escapeHtml(s.packageLabel || '')}</div>
           <div class="text-[11px] text-charcoal/60"><span dir="ltr">${escapeHtml(stz)}</span> · الآن عنده ${escapeHtml(fmtInTz(now, stz, false))}</div></div>
-          <div class="text-[11px] font-bold"><span class="text-emerald-700">حضور ${c('present')}</span> · <span class="text-red-600">غياب ${c('absent')}</span> · <span class="text-gold-dark">بإذن ${c('excused')}</span></div>
+          <div class="text-[11px] font-bold"><span class="text-emerald-700">حضور ${c('present')}</span> · <span class="text-red-600">غياب ${c('absent')}</span> · <span class="text-gold-dark">بإذن ${exC}${exC >= 1 ? ' (استنفد السماح)' : ''}</span></div>
         </div>`;
       }).join('') : '<p class="text-xs text-charcoal/60">لا يوجد طلاب مسندون إليك بعد.</p>';
       renderTeacherAttendancePanel();
+      renderTeacherCancelPanel();
     }
 
     function renderTeacherAttendancePanel() {
@@ -3358,9 +3725,13 @@
       if (!s) { el.innerHTML = ''; return; }
       const rows = (s.studentIds || []).map(sid => {
         const rec = tdata.att.find(a => a.sessionId === s.id && a.studentId === sid);
+        const monthExcusedOther = tdata.att.filter(a => a.monthKey === s.monthKey && a.studentId === sid && a.status === 'excused' && a.sessionId !== s.id).length;
+        const hint = monthExcusedOther >= 1
+          ? '<div class="text-[11px] text-amber-700 font-bold mt-0.5">⚠️ استنفد مرة السماح الوحيدة هذا الشهر (أي غياب بعذر إضافي يُحتسب حصة)</div>'
+          : '<div class="text-[11px] text-emerald-700 mt-0.5">متاح له 1 سماح غياب بعذر قهري هذا الشهر</div>';
         const b = (st, cls) => `<button type="button" onclick="tdMark('${escapeHtml(s.id)}','${escapeHtml(sid)}','${st}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold border ${rec && rec.status === st ? cls : 'border-gold/40 text-charcoal/70 bg-white'}">${ATT_LABEL[st]}</button>`;
         return `<div class="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-gold/20 last:border-0">
-          <span class="text-sm font-bold text-forest">${escapeHtml(tdStudentName(sid))}</span>
+          <div><span class="text-sm font-bold text-forest">${escapeHtml(tdStudentName(sid))}</span>${hint}</div>
           <span class="flex gap-1.5">${b('present', 'bg-emerald-600 text-white border-emerald-600')}${b('absent', 'bg-red-600 text-white border-red-600')}${b('excused', 'bg-gold text-forest-dark border-gold')}</span>
         </div>`;
       }).join('');
@@ -3369,8 +3740,41 @@
         <button type="button" onclick="tdOpenAttendance(null)" class="text-xs font-bold text-forest">إغلاق ✕</button></div>${rows}</div>`;
     }
 
-    window.tdMonthNav = function(delta) { tdMonth = shiftMonth(tdMonth || monthKeyOf(Date.now()), delta); tdAttOpen = null; loadTeacherDashboard(); };
-    window.tdOpenAttendance = function(id) { tdAttOpen = id; renderTeacherAttendancePanel(); if (id) byId('tdAttPanel').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+    function renderTeacherCancelPanel() {
+      const el = byId('tdCancelPanel'); if (!el) return;
+      const s = tdCancelOpen && tdata.sessions.find(x => x.id === tdCancelOpen);
+      if (!s) { el.innerHTML = ''; return; }
+      const hrsLeft = (Number(s.startMs) - Date.now()) / 3600000;
+      const isLate = hrsLeft < 3;
+      const names = (s.studentIds || []).map(tdStudentName).join('، ');
+      const notice = isLate
+        ? `<div class="p-3 rounded-xl bg-red-50 border border-red-300 text-xs text-red-800 font-bold leading-relaxed">⚠️ تنبيه هام: الإبلاغ قبل موعد الحصة بأقل من 3 ساعات (${hrsLeft <= 0 ? 'موعد الحصة حان أو مضى' : `متبقي ${hrsLeft.toFixed(1)} ساعة`}). سيُخصم قيمة الحصة (65%) من مستحقاتك ويلزم تعويضها للطالب، إلا في حال وجود ظرف قهري يقبله صاحب الأكاديمية ويعفو عن الخصم.</div>`
+        : `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-800 font-bold leading-relaxed">ℹ️ إبلاغ مبكر (متبقي ${hrsLeft.toFixed(1)} ساعة — أكثر من 3 ساعات): لن يتم خصم قيمة الحصة، ولكن يلزم جدولة حصة تعويضية للطالب.</div>`;
+      el.innerHTML = `<div class="rounded-2xl border-2 border-red-400 bg-white p-4 mb-5 space-y-3 shadow-md">
+        <div class="flex items-center justify-between">
+          <h4 class="text-sm font-extrabold text-red-700">اعتذار عن حصة — ${escapeHtml(s.title || 'حصة')} (${escapeHtml(names)})</h4>
+          <button type="button" onclick="tdOpenCancelPanel(null)" class="text-xs font-bold text-charcoal/70 hover:text-forest">إغلاق ✕</button>
+        </div>
+        <div class="text-xs text-charcoal/70">الموعد: ${escapeHtml(fmtInTz(s.startMs, tdTz()))}</div>
+        ${notice}
+        <label class="flex items-center gap-2 text-xs font-bold text-forest cursor-pointer">
+          <input type="checkbox" id="tdCancelEmergency" class="w-4 h-4 accent-forest">
+          <span>الاعتذار بسبب ظرف قهري طارئ (يُعرض على صاحب الأكاديمية للنظر في العفو والسماح)</span>
+        </label>
+        <div>
+          <label class="block text-xs font-bold text-forest mb-1">سبب الاعتذار (يظهر لإدارة الأكاديمية)</label>
+          <input type="text" id="tdCancelReason" maxlength="280" placeholder="اكتب سبب الاعتذار أو الظرف القهري باختصار..." class="w-full px-3 py-2.5 rounded-xl border border-gold/40 bg-cream-light text-sm focus:bg-white focus:border-forest outline-none">
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="tdConfirmCancel('${escapeHtml(s.id)}')" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">تأكيد الاعتذار عن الحصة</button>
+          <button type="button" onclick="tdOpenCancelPanel(null)" class="px-4 py-2.5 rounded-xl bg-cream text-forest text-xs font-bold">تراجع</button>
+        </div>
+      </div>`;
+    }
+
+    window.tdMonthNav = function(delta) { tdMonth = shiftMonth(tdMonth || monthKeyOf(Date.now()), delta); tdAttOpen = null; tdCancelOpen = null; loadTeacherDashboard(); };
+    window.tdOpenAttendance = function(id) { tdAttOpen = id; tdCancelOpen = null; renderTeacherAttendancePanel(); renderTeacherCancelPanel(); if (id) byId('tdAttPanel').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+    window.tdOpenCancelPanel = function(id) { tdCancelOpen = id; tdAttOpen = null; renderTeacherCancelPanel(); renderTeacherAttendancePanel(); if (id) byId('tdCancelPanel').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
 
     window.tdMark = async function(sessionId, studentId, status) {
       const s = tdata.sessions.find(x => x.id === sessionId); if (!s) return;
@@ -3385,13 +3789,64 @@
       } catch (e) { console.warn(e); showToast('تعذر حفظ الحضور', 'error'); }
     };
 
-    window.tdCancelSession = async function(id) {
-      if (!confirm('إلغاء هذه الحصة؟')) return;
+    window.tdConfirmCancel = async function(id) {
+      const s = tdata.sessions.find(x => x.id === id); if (!s) return;
+      const now = Date.now();
+      const lateCancel = (Number(s.startMs) - now) < 3 * 3600000;
+      const cancelEmergency = !!byId('tdCancelEmergency')?.checked;
+      const cancelReason = (byId('tdCancelReason')?.value || '').trim().slice(0, 280);
+      const fullPayload = { status: 'cancelled', cancelledAtMs: now, cancelReason, cancelEmergency, lateCancel, compensated: false };
       try {
-        await updateDoc(doc(db, 'sessions', id), { status: 'cancelled' });
-        const s = tdata.sessions.find(x => x.id === id); if (s) s.status = 'cancelled';
-        renderTeacherParts(); showToast('تم إلغاء الحصة');
-      } catch (e) { showToast('تعذر الإلغاء', 'error'); }
+        try {
+          await updateDoc(doc(db, 'sessions', id), fullPayload);
+        } catch (err) {
+          if (err && err.code === 'permission-denied') {
+            await updateDoc(doc(db, 'sessions', id), { status: 'cancelled' });
+          } else {
+            throw err;
+          }
+        }
+        Object.assign(s, fullPayload);
+        tdCancelOpen = null;
+        renderTeacherParts();
+        showToast(lateCancel ? 'تم تسجيل الاعتذار (أقل من 3 ساعات — يُخصم قيمة الحصة ويلزم تعويضها ما لم يعفُ المدير).' : 'تم تسجيل الاعتذار. يُرجى جدولة حصة تعويضية للطالب.', 'info');
+      } catch (e) { console.warn(e); showToast('تعذر تسجيل الاعتذار', 'error'); }
+    };
+
+    window.tdScheduleMakeup = function(cancelledSessionId) {
+      const s = tdata.sessions.find(x => x.id === cancelledSessionId); if (!s) return;
+      tdCompensatingSessionId = cancelledSessionId;
+      const det = byId('tdScheduleDetails');
+      if (det) det.open = true;
+      const banner = byId('tdCompBanner'), bText = byId('tdCompBannerText');
+      if (banner && bText) {
+        bText.textContent = `🔄 جدولة حصة تعويضية عن حصة ${fmtInTz(s.startMs, tdTz())}`;
+        banner.classList.remove('hidden');
+      }
+      const titleEl = byId('tdTitle');
+      if (titleEl) titleEl.value = `حصة تعويضية — ${s.title || 'حصة'}`.slice(0, 120);
+      const repEl = byId('tdRepeat');
+      if (repEl) repEl.value = '1';
+      const targetIds = new Set(s.studentIds || (s.studentId ? [s.studentId] : []));
+      document.querySelectorAll('#tdStuChecks input[type="checkbox"]').forEach(cb => {
+        cb.checked = targetIds.has(cb.value);
+      });
+      det?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    window.tdClearCompMode = function() {
+      tdCompensatingSessionId = null;
+      byId('tdCompBanner')?.classList.add('hidden');
+    };
+
+    window.tdMarkCompensated = async function(id) {
+      const s = tdata.sessions.find(x => x.id === id); if (!s) return;
+      try {
+        await updateDoc(doc(db, 'sessions', id), { compensated: true });
+        s.compensated = true;
+        renderTeacherParts();
+        showToast('تم تأكيد تعويض الحصة.');
+      } catch (e) { showToast('تعذر التحديث — يمكن للإدارة تأكيد التعويض من لوحتها.', 'error'); }
     };
 
     window.tdSetLink = async function(id) {
@@ -3446,6 +3901,10 @@
           status: 'scheduled', monthKey: monthKeyOf(startMs), createdAtMs: Date.now()
         })));
         await Promise.all(writes);
+        if (tdCompensatingSessionId) {
+          try { await updateDoc(doc(db, 'sessions', tdCompensatingSessionId), { compensated: true }); } catch (e) {}
+          tdCompensatingSessionId = null;
+        }
         showToast(reps > 1 ? `تمت جدولة ${reps} مواعيد لكل طالب مختار` : 'تمت جدولة الحصة لكل طالب مختار');
         tdMonth = monthKeyOf(starts[0]);
         loadTeacherDashboard();
@@ -3516,11 +3975,17 @@
     };
 
     // ---------------------------- admin: overview & targets ----------------------------
+    let ovMonth = null;
+    window.ovMonthNav = function(delta) {
+      ovMonth = shiftMonth(ovMonth || monthKeyOf(Date.now()), delta);
+      subscribeOverview(true);
+    };
     function subscribeOverview(on) {
       [unsubOvSessions, unsubOvAtt, unsubOvTarget].forEach(u => { if (u) u(); });
       unsubOvSessions = unsubOvAtt = unsubOvTarget = null;
       if (!on || !db) return;
-      const cur = monthKeyOf(Date.now());
+      if (!ovMonth) ovMonth = monthKeyOf(Date.now());
+      const cur = ovMonth;
       const months = [shiftMonth(cur, -1), cur, shiftMonth(cur, 1)];
       unsubOvSessions = onSnapshot(query(collection(db, 'sessions'), where('monthKey', 'in', months)), (s) => { ov.sessions = s.docs.map(d => ({ id: d.id, ...d.data() })); renderAdminOverview(); }, (e) => console.warn('ov sessions:', e));
       unsubOvAtt = onSnapshot(query(collection(db, 'attendance'), where('monthKey', 'in', months)), (s) => { ov.att = s.docs.map(d => d.data()); renderAdminOverview(); }, (e) => console.warn('ov attendance:', e));
@@ -3529,7 +3994,7 @@
     window.adminSaveTargets = async function(e) {
       e.preventDefault();
       if (!isAdminUnlocked) return;
-      const cur = monthKeyOf(Date.now());
+      const cur = ovMonth || monthKeyOf(Date.now());
       const n = id => Math.max(0, Math.floor(Number(byId(id).value) || 0));
       try { await setDoc(doc(db, 'targets', cur), { monthKey: cur, students: n('tgStudents'), sessions: n('tgSessions'), updatedAtMs: Date.now() }); showToast('تم حفظ التارجت'); }
       catch (err) { showToast('تعذر الحفظ', 'error'); }
@@ -3537,7 +4002,8 @@
     function renderAdminOverview() {
       const box = byId('adminOverview'); if (!box) return;
       const now = Date.now();
-      const cur = monthKeyOf(now), prev = shiftMonth(cur, -1);
+      if (!ovMonth) ovMonth = monthKeyOf(now);
+      const cur = ovMonth, prev = shiftMonth(cur, -1);
       const stu = state.students || [];
       const regs = state.registrations || [];
       const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
@@ -3637,24 +4103,91 @@
         </div>`;
       };
 
-      // Teachers table
+      // Teachers KPIs & 65% Payroll table
+      const curr = getCurrencyLabel();
+      let allTeachersTarget = 0, allTeachersDeductions = 0, allTeachersEarned = 0;
       const teacherRows = state.teachers.map(tc => {
         const mine = stu.filter(s => s.teacherId === tc.id);
         const ts = ms.filter(s => s.teacherId === tc.id && s.status === 'completed').length;
         const ta = ma.filter(a => a.teacherId === tc.id);
         const tAbs = ta.filter(a => a.status !== 'present').length;
         const tRate = ta.length ? Math.round((ta.length - tAbs) / ta.length * 100) : null;
+        const pay = calcTeacherPayroll(tc.id, stu, ms, ma);
+        allTeachersTarget += pay.totalTarget;
+        allTeachersDeductions += pay.totalDeductions;
+        allTeachersEarned += pay.totalEarned;
         return `<tr>
           <td>${escapeHtml(tc.nameAr || '')}</td>
           <td>${mine.length}</td>
           <td class="text-emerald-700">${ts}</td>
           <td class="${tAbs ? 'text-red-600' : ''}">${tAbs}</td>
-          <td><div class="flex items-center gap-2"><div class="h-2 w-24 rounded-full bg-cream-dark overflow-hidden"><div class="h-full bg-gold" style="width:${tRate || 0}%"></div></div><span class="text-xs">${tRate === null ? '—' : tRate + '%'}</span></div></td>
+          <td><div class="flex items-center gap-2"><div class="h-2 w-20 rounded-full bg-cream-dark overflow-hidden"><div class="h-full bg-gold" style="width:${tRate || 0}%"></div></div><span class="text-xs">${tRate === null ? '—' : tRate + '%'}</span></div></td>
+          <td class="text-charcoal/70 font-jakarta">${fmtMoney(pay.totalTarget)} ${curr}</td>
+          <td class="${pay.totalDeductions > 0 ? 'text-red-600 font-bold' : 'text-charcoal/50'} font-jakarta">${pay.totalDeductions > 0 ? `-${fmtMoney(pay.totalDeductions)} ${curr}` : '0'}</td>
+          <td class="text-emerald-700 font-extrabold font-jakarta">${fmtMoney(pay.totalEarned)} ${curr}</td>
+          <td><button type="button" onclick="openTeacherPayrollReport('${escapeHtml(tc.id)}','${escapeHtml(cur)}',false)" class="px-2.5 py-1 rounded-lg bg-forest-50 hover:bg-forest text-forest hover:text-white text-xs font-bold transition-colors">🖨️ كشف</button></td>
         </tr>`;
       }).join('');
       const teachersTable = teacherRows
-        ? `<div class="overflow-x-auto"><table class="adm-table"><thead><tr><th>المعلم</th><th>الطلاب</th><th>حصص منفذة</th><th>غيابات</th><th>نسبة الحضور</th></tr></thead><tbody>${teacherRows}</tbody></table></div>`
+        ? `<div class="overflow-x-auto"><table class="adm-table"><thead><tr><th>المعلم</th><th>الطلاب</th><th>منفذة</th><th>غيابات</th><th>الحضور</th><th>تارجت 65%</th><th>الخصومات</th><th>صافي التحويل</th><th>تقرير</th></tr></thead><tbody>${teacherRows}</tbody><tfoot><tr class="bg-cream-light font-extrabold text-forest"><td colspan="5">الإجمالي الشهري لمستحقات المعلمين (65%)</td><td class="font-jakarta">${fmtMoney(allTeachersTarget)} ${curr}</td><td class="text-red-600 font-jakarta">${allTeachersDeductions > 0 ? `-${fmtMoney(allTeachersDeductions)} ${curr}` : '0'}</td><td class="text-emerald-700 font-jakarta">${fmtMoney(allTeachersEarned)} ${curr}</td><td></td></tr></tfoot></table></div>`
         : '<p class="text-sm text-charcoal/60 py-4">لا يوجد معلمون بعد — أضفهم من «إدارة المعلمين».</p>';
+
+      // Teacher Apologies / Cancellations Management (Owner Pardon & Compensation tracking)
+      const cancelledMonthAll = ms.filter(s => s.status === 'cancelled').sort((a, b) => b.startMs - a.startMs);
+      const apologiesCardHtml = (() => {
+        if (!cancelledMonthAll.length) return '';
+        const listHtml = cancelledMonthAll.map(s => {
+          const sid = s.studentId || (s.studentIds && s.studentIds[0]) || '';
+          const stObj = stu.find(x => x.id === sid);
+          const sName = stObj ? stObj.name : 'طالب';
+          const tcObj = state.teachers.find(x => x.id === s.teacherId);
+          const tName = (tcObj && tcObj.nameAr) || s.teacherName || 'معلم';
+          const info = getStudentSubInfo(stObj);
+          const pen = isSessionPenalized(s);
+          const hrsBefore = (s.cancelledAtMs && s.startMs) ? ((Number(s.startMs) - Number(s.cancelledAtMs)) / 3600000) : null;
+          const timingTxt = hrsBefore === null
+            ? (s.lateCancel ? 'اعتذار متأخر (< 3 ساعات)' : 'اعتذار')
+            : (hrsBefore < 0 ? 'بعد بدء موعد الحصة' : `قبل الحصة بـ ${hrsBefore.toFixed(1)} ساعة`);
+          const dateTxt = s.startMs ? new Date(s.startMs).toLocaleString('ar-EG', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+          const penBadge = pen
+            ? `<span class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 text-[11px] font-bold">خصم -${fmtMoney(info.perSessionTeacher)} ${curr}</span>`
+            : (s.penaltyPardoned
+              ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">🤝 معفو عنه من الإدارة</span>'
+              : '<span class="px-2.5 py-0.5 rounded-full bg-gray-100 text-charcoal/70 text-[11px] font-bold">بدون خصم (≥ 3 ساعات)</span>');
+          const compBadge = s.compensated
+            ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">✓ تم التعويض</span>'
+            : '<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">⏳ يلزم التعويض</span>';
+          return `<div class="rounded-2xl border ${pen ? 'border-red-300 bg-red-50/30' : 'border-gold/30 bg-cream-light/50'} p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-forest text-sm">👨‍🏫 ${escapeHtml(tName)}</span>
+                <span class="text-xs text-charcoal/70">· الطالب: <strong>${escapeHtml(sName)}</strong></span>
+                <span class="text-[11px] text-charcoal/60">· ${escapeHtml(dateTxt)}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="font-bold ${pen ? 'text-red-700' : 'text-charcoal/75'}">⏱ ${escapeHtml(timingTxt)}</span>
+                ${s.cancelEmergency ? '<span class="px-2 py-0.5 rounded bg-amber-200/70 text-amber-900 text-[11px] font-bold">🚨 يدّعي ظرف قهري</span>' : ''}
+                ${penBadge}
+                ${compBadge}
+              </div>
+              ${s.cancelReason ? `<div class="text-xs text-charcoal/80">📝 سبب الاعتذار: ${escapeHtml(s.cancelReason)}</div>` : ''}
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              ${pen
+                ? `<button type="button" onclick="adminSetSessionPardon('${escapeHtml(s.id)}', true)" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">🤝 العفو والسماح (إلغاء الخصم)</button>`
+                : `<button type="button" onclick="adminSetSessionPardon('${escapeHtml(s.id)}', false)" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold">⚖️ تطبيق الخصم</button>`}
+              <button type="button" onclick="adminToggleSessionCompensated('${escapeHtml(s.id)}', ${s.compensated ? 'false' : 'true'})" class="px-3 py-1.5 rounded-xl bg-white hover:bg-forest hover:text-white text-forest border border-gold/40 text-xs font-bold">${s.compensated ? '↩️ إلغاء التعويض' : '✓ تأكيد التعويض'}</button>
+            </div>
+          </div>`;
+        }).join('');
+        return `<div class="adm-card space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4>⚖️ سجل اعتذارات المعلمين، العفو والسماح، والحصص التعويضية (${cancelledMonthAll.length})</h4>
+            <span class="text-xs text-charcoal/65">الاعتذار قبل الحصة بأقل من 3 ساعات يُخصم تلقائياً ما لم تمنح العفو</span>
+          </div>
+          <div class="space-y-2.5">${listHtml}</div>
+        </div>`;
+      })();
 
       // Recent registrations
       const recent = regs.filter(l => l.createdAtMs).sort((a, b) => b.createdAtMs - a.createdAtMs).slice(0, 6);
@@ -3668,9 +4201,16 @@
       box.innerHTML = `
         <div class="space-y-5">
           <div class="adm-hero">
-            <div class="adm-hero-head flex flex-wrap items-end justify-between gap-2 mb-6">
-              <div><h2 class="font-calligraphy text-2xl sm:text-3xl font-bold">أهلاً بك في لوحة الأكاديمية</h2><p class="text-sm text-gold-light/90 mt-1">ملخص شهر ${monthName(cur)} ${cur.split('-')[0]}</p></div>
-              <span class="adm-pill">بتوقيت القاهرة</span>
+            <div class="adm-hero-head flex flex-wrap items-center justify-between gap-3 mb-6">
+              <div><h2 class="font-calligraphy text-2xl sm:text-3xl font-bold">أهلاً بك في لوحة الأكاديمية</h2><p class="text-sm text-gold-light/90 mt-1">ملخص شهر ${monthName(cur)} ${cur.split('-')[0]} · بتوقيت القاهرة</p></div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex items-center gap-1 bg-white/10 border border-white/20 rounded-xl px-2 py-1">
+                  <button type="button" onclick="ovMonthNav(-1)" class="px-2 py-1 rounded-lg hover:bg-white/15 text-xs font-bold" title="الشهر السابق">› السابق</button>
+                  <span dir="ltr" class="px-2 text-xs font-extrabold text-gold-light">${escapeHtml(cur)}</span>
+                  <button type="button" onclick="ovMonthNav(1)" class="px-2 py-1 rounded-lg hover:bg-white/15 text-xs font-bold" title="الشهر التالي">التالي ‹</button>
+                </div>
+                <button type="button" onclick="openMonthlyAcademyReport()" class="px-3.5 py-2 rounded-xl bg-gold hover:bg-gold-light text-forest-dark text-xs font-extrabold shadow-sm">🖨️ طباعة التقرير الشهري</button>
+              </div>
             </div>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-y-6">
               ${heroItem('طلبات التسجيل الجديدة', leads, pill(leads, leadsPrev, 'عن الشهر الماضي'))}
@@ -3713,10 +4253,12 @@
               ${ring(done, Number(tgt.sessions) || 0, 'الحصص المنفذة', '#C5A059')}
             </div>
             <div class="adm-card lg:col-span-2">
-              <h4 class="mb-2">أداء المعلمين هذا الشهر</h4>
+              <h4 class="mb-2">أداء ومستحقات المعلمين هذا الشهر (65%)</h4>
               ${teachersTable}
             </div>
           </div>
+
+          ${apologiesCardHtml}
 
           <div class="adm-card">
             <h4 class="mb-1">آخر طلبات التسجيل</h4>
@@ -3727,6 +4269,26 @@
       if (tgS && document.activeElement !== tgS) tgS.value = tgt.students || '';
       if (tgH && document.activeElement !== tgH) tgH.value = tgt.sessions || '';
     }
+
+
+    window.adminSetSessionPardon = async function(sessionId, pardon) {
+      if (!isAdminUnlocked || !db) return;
+      try {
+        await updateDoc(doc(db, 'sessions', sessionId), {
+          penaltyPardoned: !!pardon,
+          penaltyForce: !pardon
+        });
+        showToast(pardon ? '🤝 تم العفو والسماح وإلغاء الخصم عن المعلم.' : '⚖️ تم تطبيق خصم قيمة الحصة على المعلم.');
+      } catch (e) { console.warn(e); showToast('تعذر تحديث حالة العفو/الخصم.', 'error'); }
+    };
+
+    window.adminToggleSessionCompensated = async function(sessionId, compensated) {
+      if (!isAdminUnlocked || !db) return;
+      try {
+        await updateDoc(doc(db, 'sessions', sessionId), { compensated: !!compensated });
+        showToast(compensated ? '✓ تم تأكيد تعويض الحصة.' : 'تمت إعادة الحصة إلى قائمة انتظار التعويض.');
+      } catch (e) { console.warn(e); showToast('تعذر تحديث حالة التعويض.', 'error'); }
+    };
 
     function setupAuthWatcher() {
       setPersistence(auth, browserLocalPersistence).catch(() => {});
@@ -3963,6 +4525,7 @@
               ${lead.notes ? `<p class="text-xs text-charcoal/70 bg-cream-light px-3 py-1.5 rounded-lg border border-gold/20">📝 ${escapeHtml(lead.notes)}</p>` : ''}
             </div>
             <div class="flex flex-wrap items-center gap-2 shrink-0">
+              ${lead.uid ? `<button type="button" onclick="openStudentLifetimeReport('${escapeHtml(lead.uid)}')" class="px-3 py-2 rounded-xl bg-forest-50 hover:bg-forest text-forest hover:text-white border border-forest/20 text-xs font-bold">🖨️ تقرير الطالب</button>` : ''}
               <a href="https://wa.me/${cleanPhone}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">واتساب</a>
               <label class="flex items-center gap-1.5 text-xs font-bold text-forest">المعلم
                 <select onchange="assignLeadTeacher('${lead.id}', this.value)" class="px-2.5 py-2 rounded-xl border border-gold/40 bg-white text-xs font-bold text-forest">${(() => {
@@ -4251,12 +4814,18 @@
       const curr = getCurrencyLabel();
       list.innerHTML = state.packages.map(p => {
         const course = state.courses.find(c => c.id === p.courseId);
+        const pr = getPackagePricing(p);
+        const priceSummary = p.hidePrice
+          ? '🙈 السعر مخفي'
+          : (pr.hasDiscount
+            ? `<span class="text-red-600 font-extrabold">${pr.disc} ${curr}</span> <span class="line-through text-charcoal/50 text-xs">${pr.orig} ${curr}</span> <span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px]">خصم ${pr.pctOff}%</span>`
+            : `${pr.orig} ${curr}`);
         return `
-          <div class="flex items-center justify-between gap-2 p-3.5 rounded-xl bg-cream-light border border-gold/25">
+          <div class="flex items-center justify-between gap-2 p-3.5 rounded-xl bg-cream-light border ${pr.hasDiscount ? 'border-red-300' : 'border-gold/25'}">
             <div>
               <div class="text-[11px] font-bold text-gold-dark">${escapeHtml(course ? course.titleAr : '')}</div>
-              <div class="font-bold text-sm text-forest">${p.sessions} ${sessionsWord(p.sessions)} — ${p.hidePrice ? '🙈 السعر مخفي' : `${p.price} ${curr}`}</div>
-              <div class="text-[11px] text-charcoal/60">${p.duration || 45} دقيقة ${p.popular ? '• ⭐ الأكثر طلباً' : ''}</div>
+              <div class="font-bold text-sm text-forest">${p.sessions} ${sessionsWord(p.sessions)} — ${priceSummary}</div>
+              <div class="text-[11px] text-charcoal/60">${p.duration || 45} دقيقة ${p.popular ? '• ⭐ الأكثر طلباً' : ''} ${p.discountLabel ? `• 🏷️ ${escapeHtml(p.discountLabel)}` : ''}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" onclick="editPackage('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-gold/40 text-xs font-bold text-forest hover:bg-forest hover:text-white">تعديل</button>
@@ -4271,12 +4840,20 @@
       e.preventDefault();
       const editId = document.getElementById('editPackageId').value;
       const id = editId || ('pkg_' + Date.now());
+      const price = Number(document.getElementById('pkgPrice').value) || 0;
+      const discountPrice = Number(document.getElementById('pkgDiscountPrice').value) || 0;
+      if (discountPrice > 0 && price > 0 && discountPrice >= price) {
+        showToast('سعر الخصم يجب أن يكون أقل من السعر الأصلي للباقة.', 'error');
+        return;
+      }
       const data = {
         id,
         courseId: document.getElementById('pkgCourseId').value,
         sessions: Number(document.getElementById('pkgSessions').value),
         duration: Number(document.getElementById('pkgDuration').value),
-        price: Number(document.getElementById('pkgPrice').value) || 0,
+        price,
+        discountPrice,
+        discountLabel: document.getElementById('pkgDiscountLabel').value.trim(),
         hidePrice: document.getElementById('pkgHidePrice').checked,
         popular: document.getElementById('pkgPopular').checked
       };
@@ -4290,7 +4867,7 @@
           renderAll();
         }
         window.resetPackageForm();
-        showToast(editId ? 'تم تحديث سعر وعدد حصص الباقة بنجاح.' : 'تمت إضافة الباقة بنجاح.');
+        showToast(editId ? 'تم تحديث سعر وخصم الباقة بنجاح.' : 'تمت إضافة الباقة بنجاح.');
       } catch (err) {
         showToast('تعذر حفظ الباقة.', 'error');
       }
@@ -4304,6 +4881,8 @@
       document.getElementById('pkgSessions').value = p.sessions;
       document.getElementById('pkgDuration').value = p.duration || 45;
       document.getElementById('pkgPrice').value = p.price || '';
+      document.getElementById('pkgDiscountPrice').value = p.discountPrice || '';
+      document.getElementById('pkgDiscountLabel').value = p.discountLabel || '';
       document.getElementById('pkgHidePrice').checked = !!p.hidePrice;
       document.getElementById('pkgPopular').checked = !!p.popular;
       const banner = document.getElementById('packageEditBanner');
@@ -4311,7 +4890,7 @@
       banner.classList.remove('hidden');
       document.getElementById('packageSubmitBtn').textContent = 'حفظ التعديلات';
       highlightEditCard('packageFormCard');
-      showToast('تم تحميل الباقة في النموذج — عدّل السعر أو الحصص ثم اضغط "حفظ التعديلات".', 'info');
+      showToast('تم تحميل الباقة في النموذج — عدّل السعر أو الخصم ثم اضغط "حفظ التعديلات".', 'info');
     };
 
     window.resetPackageForm = function() {
@@ -5675,6 +6254,265 @@
         popup.classList.add('hidden');
       }
     });
+
+
+    // =========================================================================
+    // PRINTABLE REPORTS (STUDENT LIFETIME, TEACHER PAYROLL 65%, MONTHLY ACADEMY)
+    // =========================================================================
+    function reportHeaderHtml(title, subtitle) {
+      const today = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+      return `
+        <div class="rep-head rounded-2xl bg-forest text-white p-5 border-b-4 border-gold flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="font-calligraphy text-2xl sm:text-3xl font-bold text-gold-light">أكاديمية القلم | AL QALAM ACADEMY</div>
+            <div class="text-base sm:text-lg font-extrabold text-white mt-1">${escapeHtml(title)}</div>
+            ${subtitle ? `<div class="text-xs text-cream/80 mt-0.5">${escapeHtml(subtitle)}</div>` : ''}
+          </div>
+          <div class="text-end text-xs text-cream/85">
+            <div>تاريخ الإصدار: ${escapeHtml(today)}</div>
+            <div class="text-gold-light font-bold mt-0.5">تعلّم • فهم • تطبيق</div>
+          </div>
+        </div>`;
+    }
+
+    window.openStudentLifetimeReport = async function(studentId) {
+      if (!isAdminUnlocked || !db) return;
+      const stu = (state.students || []).find(s => s.id === studentId);
+      if (!stu) { showToast('بيانات الطالب غير متوفرة.', 'error'); return; }
+      const box = byId('reportPreviewContent');
+      box.innerHTML = '<p class="text-center text-sm text-charcoal/70 py-10">جارٍ تجميع سجل الطالب الكامل منذ الاشتراك…</p>';
+      byId('reportPreviewModal').classList.remove('hidden');
+
+      try {
+        const [seSn, atSn] = await Promise.all([
+          getDocs(query(collection(db, 'sessions'), where('studentIds', 'array-contains', studentId))),
+          getDocs(query(collection(db, 'attendance'), where('studentId', '==', studentId)))
+        ]);
+        const sessions = seSn.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.startMs || 0) - (b.startMs || 0));
+        const attList = atSn.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.startMs || 0) - (b.startMs || 0));
+        const attBySession = new Map(attList.map(a => [a.sessionId, a]));
+
+        // Group excused absences per month to accurately flag 1 free allowance vs billable
+        const excusedSeenByMonth = {};
+        let presentCount = 0, absentCount = 0, excusedAllowanceCount = 0, excusedBillableCount = 0;
+
+        const chronologicalIds = [...new Set([
+          ...sessions.map(s => s.id),
+          ...attList.map(a => a.sessionId)
+        ])];
+        const mergedRows = chronologicalIds.map(sid => {
+          const s = sessions.find(x => x.id === sid);
+          const a = attBySession.get(sid);
+          const startMs = (s && s.startMs) || (a && a.startMs) || 0;
+          const mKey = (s && s.monthKey) || (a && a.monthKey) || (startMs ? monthKeyOf(startMs) : '');
+          return { sid, s, a, startMs, mKey };
+        }).sort((x, y) => x.startMs - y.startMs);
+
+        const tableRows = mergedRows.map((item, idx) => {
+          const { s, a, startMs, mKey } = item;
+          let statusHtml = '—';
+          if (a) {
+            if (a.status === 'present') {
+              presentCount++;
+              statusHtml = '<span class="text-emerald-700 font-bold">✓ حضر</span>';
+            } else if (a.status === 'absent') {
+              absentCount++;
+              statusHtml = '<span class="text-red-600 font-bold">✕ غاب بدون عذر (محتسبة)</span>';
+            } else if (a.status === 'excused') {
+              excusedSeenByMonth[mKey] = (excusedSeenByMonth[mKey] || 0) + 1;
+              if (excusedSeenByMonth[mKey] === 1) {
+                excusedAllowanceCount++;
+                statusHtml = '<span class="text-amber-700 font-bold">⏳ غاب بعذر (سماح مرة واحدة)</span>';
+              } else {
+                excusedBillableCount++;
+                statusHtml = '<span class="text-red-700 font-bold">⚠️ غاب بعذر (محتسبة - تجاوز السماح)</span>';
+              }
+            }
+          } else if (s) {
+            statusHtml = s.status === 'cancelled'
+              ? '<span class="text-charcoal/50">ملغاة</span>'
+              : (s.status === 'completed' ? '<span class="text-forest">منتهية (لم يُسجّل حضور)</span>' : '<span class="text-gold-dark">مجدولة قادمة</span>');
+          }
+          const dateTxt = startMs ? new Date(startMs).toLocaleString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+          const tName = (s && s.teacherName) || (a && (state.teachers.find(t => t.id === a.teacherId)?.nameAr)) || stu.teacherName || '—';
+          return `<tr>
+            <td>${idx + 1}</td>
+            <td>${escapeHtml(dateTxt)}</td>
+            <td>${escapeHtml((s && s.title) || stu.courseName || 'حصة')}</td>
+            <td>${escapeHtml(tName)}</td>
+            <td>${statusHtml}</td>
+          </tr>`;
+        }).join('');
+
+        const totalRecorded = presentCount + absentCount + excusedAllowanceCount + excusedBillableCount;
+        const attRate = totalRecorded ? Math.round((presentCount / totalRecorded) * 100) + '%' : '—';
+        const enrollDate = stu.createdAtMs ? new Date(stu.createdAtMs).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' }) : '—';
+        const firstSessionDate = mergedRows.length && mergedRows[0].startMs ? new Date(mergedRows[0].startMs).toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+        const lastSessionDate = mergedRows.length && mergedRows[mergedRows.length - 1].startMs ? new Date(mergedRows[mergedRows.length - 1].startMs).toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' }) : '—';
+        const stText = { active: 'مفعّل', paused: 'موقوف / منتهي', pending: 'بانتظار التفعيل' }[stu.status] || stu.status || '—';
+        const subInfo = getStudentSubInfo(stu);
+        const curr = getCurrencyLabel();
+
+        box.innerHTML = `
+          ${reportHeaderHtml('تقرير متابعة طالب شامل (من بداية الاشتراك حتى آخر حصة)', `الطالب: ${stu.name || ''}`)}
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-cream-light border border-gold/30"><div class="text-charcoal/60">اسم الطالب</div><div class="font-bold text-forest text-sm mt-0.5">${escapeHtml(stu.name || '')}</div></div>
+            <div class="p-3 rounded-xl bg-cream-light border border-gold/30"><div class="text-charcoal/60">حالة الاشتراك</div><div class="font-bold text-forest text-sm mt-0.5">${escapeHtml(stText)}</div></div>
+            <div class="p-3 rounded-xl bg-cream-light border border-gold/30"><div class="text-charcoal/60">المسار والباقة</div><div class="font-bold text-forest mt-0.5">${escapeHtml(stu.courseName || '—')} · ${escapeHtml(stu.packageLabel || '')}</div></div>
+            <div class="p-3 rounded-xl bg-cream-light border border-gold/30"><div class="text-charcoal/60">المعلم المسؤول</div><div class="font-bold text-forest text-sm mt-0.5">${escapeHtml(stu.teacherName || 'غير محدد')}</div></div>
+            <div class="p-3 rounded-xl bg-cream-light border border-gold/30"><div class="text-charcoal/60">تاريخ الاشتراك</div><div class="font-bold text-forest mt-0.5">${escapeHtml(enrollDate)}</div></div>
+            <div class="p-3 rounded-xl bg-cream-light border border-gold/30"><div class="text-charcoal/60">أول حصة مسجلة</div><div class="font-bold text-forest mt-0.5">${escapeHtml(firstSessionDate)}</div></div>
+            <div class="p-3 rounded-xl bg-cream-light border border-gold/30"><div class="text-charcoal/60">آخر حصة مسجلة</div><div class="font-bold text-forest mt-0.5">${escapeHtml(lastSessionDate)}</div></div>
+            <div class="p-3 rounded-xl bg-cream-light border border-gold/30"><div class="text-charcoal/60">قيمة الاشتراك</div><div class="font-bold text-forest font-jakarta mt-0.5">${fmtMoney(subInfo.subPrice)} ${curr}</div></div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
+            <div class="rep-kpi p-3 rounded-xl bg-forest-50 border border-forest/15"><div class="text-xl font-extrabold text-forest">${mergedRows.length}</div><div class="text-[11px] font-bold text-charcoal/70">إجمالي الحصص</div></div>
+            <div class="rep-kpi p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-xl font-extrabold text-emerald-700">${presentCount}</div><div class="text-[11px] font-bold text-emerald-800">حضور فعلي</div></div>
+            <div class="rep-kpi p-3 rounded-xl bg-red-50 border border-red-200"><div class="text-xl font-extrabold text-red-600">${absentCount}</div><div class="text-[11px] font-bold text-red-700">غاب بدون عذر</div></div>
+            <div class="rep-kpi p-3 rounded-xl bg-amber-50 border border-amber-200"><div class="text-xl font-extrabold text-amber-700">${excusedAllowanceCount + excusedBillableCount}</div><div class="text-[11px] font-bold text-amber-800">بعذر (${excusedAllowanceCount} سماح / ${excusedBillableCount} محتسبة)</div></div>
+            <div class="rep-kpi p-3 rounded-xl bg-gold/20 border border-gold/40"><div class="text-xl font-extrabold text-forest">${attRate}</div><div class="text-[11px] font-bold text-forest">نسبة الالتزام</div></div>
+          </div>
+
+          <div>
+            <h4 class="font-bold text-forest text-sm mb-2">السجل الزمني التفصيلي للحصص</h4>
+            ${tableRows ? `<table class="rep-table"><thead><tr><th>م</th><th>التاريخ والوقت</th><th>الحصة</th><th>المعلم</th><th>الحالة</th></tr></thead><tbody>${tableRows}</tbody></table>` : '<p class="text-xs text-charcoal/60">لا توجد حصص مسجلة لهذا الطالب حتى الآن.</p>'}
+          </div>`;
+      } catch (err) {
+        console.warn('Student report error:', err);
+        box.innerHTML = '<p class="text-center text-sm font-bold text-red-600 py-8">تعذر تحميل سجل الطالب. حاول مرة أخرى.</p>';
+      }
+    };
+
+    window.openTeacherPayrollReport = async function(teacherId, monthKey, fromTeacherPortal) {
+      const tc = state.teachers.find(t => t.id === teacherId);
+      const tName = (tc && tc.nameAr) || (fromTeacherPortal && portalUser && portalUser.name) || 'معلم';
+      const mKey = monthKey || monthKeyOf(Date.now());
+      const box = byId('reportPreviewContent');
+      box.innerHTML = '<p class="text-center text-sm text-charcoal/70 py-10">جارٍ إعداد كشف مستحقات وأداء المعلم…</p>';
+      byId('reportPreviewModal').classList.remove('hidden');
+
+      try {
+        let studentsList = [], sessionsList = [], attList = [];
+        if (fromTeacherPortal && tdata) {
+          studentsList = tdata.students || [];
+          sessionsList = (tdata.sessions || []).filter(s => s.monthKey === mKey);
+          attList = (tdata.att || []).filter(a => a.monthKey === mKey);
+        } else {
+          studentsList = state.students || [];
+          sessionsList = (ov.sessions || []).filter(s => s.monthKey === mKey);
+          attList = (ov.att || []).filter(a => a.monthKey === mKey);
+        }
+
+        const pay = calcTeacherPayroll(teacherId, studentsList, sessionsList, attList);
+        const curr = getCurrencyLabel();
+        const totalAttRecs = pay.totalPresent + pay.totalAbsent + pay.totalExcused;
+        const attRate = totalAttRecs ? Math.round((pay.totalPresent / totalAttRecs) * 100) + '%' : '—';
+
+        const rowsHtml = pay.rows.map((r, idx) => `<tr>
+          <td>${idx + 1}</td>
+          <td>${escapeHtml(r.student.name || '')}</td>
+          <td>${escapeHtml(r.student.packageLabel || '—')}</td>
+          <td class="font-jakarta">${fmtMoney(r.subPrice)} ${curr}</td>
+          <td class="font-jakarta">${fmtMoney(r.targetSalary)} ${curr}</td>
+          <td>${r.presentCount}</td>
+          <td>${r.absentCount}</td>
+          <td>${r.excusedTotal} (${r.excusedAllowanceUsed} سماح / ${r.excusedBillable} محتسبة)</td>
+          <td class="font-bold">${r.countedSessions} / ${r.pkgSessions}</td>
+          <td class="${r.deductionAmount > 0 ? 'text-red-600 font-bold' : ''} font-jakarta">${r.deductionAmount > 0 ? `-${fmtMoney(r.deductionAmount)} ${curr}` : (r.pardonedCancels > 0 ? 'معفو عنه' : '0')}</td>
+          <td class="font-extrabold text-emerald-700 font-jakarta">${fmtMoney(r.earnedSalary)} ${curr}</td>
+        </tr>`).join('');
+
+        const cancelledForTeacher = sessionsList.filter(s => s.teacherId === teacherId && s.status === 'cancelled').sort((a, b) => (a.startMs || 0) - (b.startMs || 0));
+        const cancelledReportHtml = cancelledForTeacher.length ? `
+          <div>
+            <h4 class="font-bold text-forest text-sm mb-2">سجل الاعتذارات والتعويض عن شهر ${escapeHtml(mKey)}</h4>
+            <table class="rep-table">
+              <thead><tr><th>م</th><th>التاريخ</th><th>الطالب</th><th>سبب الاعتذار</th><th>حالة الخصم / العفو</th><th>حالة التعويض</th></tr></thead>
+              <tbody>
+                ${cancelledForTeacher.map((s, i) => {
+                  const sid = s.studentId || (s.studentIds && s.studentIds[0]) || '';
+                  const stObj = studentsList.find(x => x.id === sid);
+                  const pen = isSessionPenalized(s);
+                  const penTxt = pen ? 'مخصومة (< 3 ساعات)' : (s.penaltyPardoned ? 'معفو عنها من الإدارة' : 'بدون خصم (≥ 3 ساعات)');
+                  const compTxt = s.compensated ? '✓ تم التعويض' : '⏳ بانتظار التعويض';
+                  return `<tr><td>${i + 1}</td><td>${s.startMs ? escapeHtml(new Date(s.startMs).toLocaleString('ar-EG', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })) : '—'}</td><td>${escapeHtml(stObj ? stObj.name : '—')}</td><td>${escapeHtml(s.cancelReason || '—')}${s.cancelEmergency ? ' (ظرف قهري)' : ''}</td><td>${penTxt}</td><td>${compTxt}</td></tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>` : '';
+
+        box.innerHTML = `
+          ${reportHeaderHtml('كشف مستحقات وأداء معلم شهري (نسبة 65%)', `المعلم: ${tName} · عن شهر: ${mKey}`)}
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+            <div class="rep-kpi p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-xl font-extrabold text-emerald-700 font-jakarta">${fmtMoney(pay.totalEarned)} ${curr}</div><div class="text-[11px] font-bold text-emerald-900">صافي المستحق للتحويل (65%)</div></div>
+            <div class="rep-kpi p-3 rounded-xl bg-forest-50 border border-forest/20"><div class="text-xl font-extrabold text-forest font-jakarta">${fmtMoney(pay.totalTarget)} ${curr}</div><div class="text-[11px] font-bold text-forest">المستهدف الشهري الكامل (65%)</div></div>
+            <div class="rep-kpi p-3 rounded-xl bg-red-50 border border-red-200"><div class="text-xl font-extrabold text-red-600 font-jakarta">${pay.totalDeductions > 0 ? `-${fmtMoney(pay.totalDeductions)} ${curr}` : `0 ${curr}`}</div><div class="text-[11px] font-bold text-red-800">خصومات الاعتذار المتأخر</div></div>
+            <div class="rep-kpi p-3 rounded-xl bg-cream-light border border-gold/30"><div class="text-xl font-extrabold text-forest">${attRate}</div><div class="text-[11px] font-bold text-charcoal/70">نسبة حضور الطلاب (${pay.progressPct}% تارجت)</div></div>
+          </div>
+          <div class="text-xs text-charcoal/75 bg-cream-light p-3 rounded-xl border border-gold/25">
+            <strong>قاعدة الاحتساب المعتمدة:</strong> يحصل المعلم على <strong>65%</strong> من قيمة الاشتراك موزعة على حصص الباقة. تُحتسب حصص الحضور الفعلي والغياب بدون عذر مسبق، ويُمنح كل طالب <strong>مرة سماح واحدة فقط شهرياً</strong> للغياب بعذر قهري. كما يُخصم قيمة الحصة إذا اعتذر المعلم قبل الموعد بأقل من 3 ساعات دون عذر قهري تقبله الإدارة (العفو والسماح)، مع إلزامية تعويض الحصة للطالب.
+          </div>
+          <div>
+            <h4 class="font-bold text-forest text-sm mb-2">تفصيل مستحقات الطلاب عن شهر ${escapeHtml(mKey)}</h4>
+            ${rowsHtml ? `<table class="rep-table"><thead><tr><th>م</th><th>الطالب</th><th>الباقة</th><th>الاشتراك</th><th>تارجت 65%</th><th>حضور</th><th>بدون عذر</th><th>بعذر</th><th>المحتسب</th><th>الخصم</th><th>صافي المستحق</th></tr></thead><tbody>${rowsHtml}</tbody><tfoot><tr class="font-extrabold bg-forest-50"><td colspan="4">الإجمالي</td><td class="font-jakarta">${fmtMoney(pay.totalTarget)} ${curr}</td><td>${pay.totalPresent}</td><td>${pay.totalAbsent}</td><td>${pay.totalExcused}</td><td>${pay.totalCounted}</td><td class="text-red-600 font-jakarta">${pay.totalDeductions > 0 ? `-${fmtMoney(pay.totalDeductions)} ${curr}` : '0'}</td><td class="text-emerald-700 font-jakarta">${fmtMoney(pay.totalEarned)} ${curr}</td></tr></tfoot></table>` : '<p class="text-xs text-charcoal/60">لا توجد بيانات طلاب أو حصص لهذا المعلم في هذا الشهر.</p>'}
+          </div>
+          ${cancelledReportHtml}`;
+      } catch (err) {
+        console.warn('Teacher report error:', err);
+        box.innerHTML = '<p class="text-center text-sm font-bold text-red-600 py-8">تعذر إعداد كشف المعلم.</p>';
+      }
+    };
+
+    window.openMonthlyAcademyReport = function() {
+      if (!isAdminUnlocked) return;
+      const cur = ovMonth || monthKeyOf(Date.now());
+      const stu = state.students || [];
+      const regs = state.registrations || [];
+      const ms = (ov.sessions || []).filter(s => s.monthKey === cur);
+      const ma = (ov.att || []).filter(a => a.monthKey === cur);
+      const leads = regs.filter(l => l.createdAtMs && monthKeyOf(l.createdAtMs) === cur).length;
+      const done = ms.filter(s => s.status === 'completed').length;
+      const sched = ms.filter(s => s.status === 'scheduled').length;
+      const canc = ms.filter(s => s.status === 'cancelled').length;
+      const present = ma.filter(a => a.status === 'present').length;
+      const attRate = ma.length ? Math.round((present / ma.length) * 100) + '%' : '—';
+      const curr = getCurrencyLabel();
+
+      let sumTarget = 0, sumEarned = 0;
+      const tRows = state.teachers.map((tc, idx) => {
+        const pay = calcTeacherPayroll(tc.id, stu, ms, ma);
+        sumTarget += pay.totalTarget;
+        sumEarned += pay.totalEarned;
+        const ts = ms.filter(s => s.teacherId === tc.id && s.status === 'completed').length;
+        const ta = ma.filter(a => a.teacherId === tc.id);
+        const tPres = ta.filter(a => a.status === 'present').length;
+        const tRate = ta.length ? Math.round((tPres / ta.length) * 100) + '%' : '—';
+        return `<tr>
+          <td>${idx + 1}</td>
+          <td>${escapeHtml(tc.nameAr || '')}</td>
+          <td>${stu.filter(s => s.teacherId === tc.id).length}</td>
+          <td>${ts}</td>
+          <td>${tRate}</td>
+          <td class="font-jakarta">${fmtMoney(pay.totalTarget)} ${curr}</td>
+          <td class="font-extrabold text-emerald-700 font-jakarta">${fmtMoney(pay.totalEarned)} ${curr}</td>
+        </tr>`;
+      }).join('');
+
+      byId('reportPreviewContent').innerHTML = `
+        ${reportHeaderHtml('التقرير الإداري والمالي الشهري للأكاديمية', `عن شهر: ${cur} · بتوقيت القاهرة`)}
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="rep-kpi p-3 rounded-xl bg-forest-50 border border-forest/20"><div class="text-xl font-extrabold text-forest">${leads}</div><div class="text-[11px] font-bold text-charcoal/70">طلبات التسجيل الجديدة</div></div>
+          <div class="rep-kpi p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-xl font-extrabold text-emerald-700">${done}</div><div class="text-[11px] font-bold text-emerald-800">الحصص المنفذة (${sched} مجدولة / ${canc} ملغاة)</div></div>
+          <div class="rep-kpi p-3 rounded-xl bg-gold/20 border border-gold/40"><div class="text-xl font-extrabold text-forest">${attRate}</div><div class="text-[11px] font-bold text-forest">نسبة الحضور العامة</div></div>
+          <div class="rep-kpi p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-xl font-extrabold text-emerald-700 font-jakarta">${fmtMoney(sumEarned)} ${curr}</div><div class="text-[11px] font-bold text-emerald-900">إجمالي رواتب المعلمين (65%)</div></div>
+        </div>
+        <div>
+          <h4 class="font-bold text-forest text-sm mb-2">ملخص أداء ومستحقات المعلمين عن شهر ${escapeHtml(cur)}</h4>
+          ${tRows ? `<table class="rep-table"><thead><tr><th>م</th><th>المعلم</th><th>الطلاب</th><th>الحصص المنفذة</th><th>نسبة الحضور</th><th>المستهدف (65%)</th><th>المستحق للتحويل (65%)</th></tr></thead><tbody>${tRows}</tbody><tfoot><tr class="font-extrabold bg-forest-50"><td colspan="5">الإجمالي العام</td><td class="font-jakarta">${fmtMoney(sumTarget)} ${curr}</td><td class="text-emerald-700 font-jakarta">${fmtMoney(sumEarned)} ${curr}</td></tr></tfoot></table>` : '<p class="text-xs text-charcoal/60">لا يوجد معلمون مسجلون.</p>'}
+        </div>`;
+      byId('reportPreviewModal').classList.remove('hidden');
+    };
 
     window.closeModal = function(id) {
       document.getElementById(id).classList.add('hidden');
