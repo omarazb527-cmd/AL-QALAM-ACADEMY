@@ -2529,6 +2529,8 @@
           await setDoc(doc(db, 'users', uid), { role: 'student', name: leadData.name, email: leadData.email, createdAtMs: Date.now() });
           await setDoc(doc(db, 'students', uid), studentDoc);
         }
+        studentUser = auth.currentUser;
+        portalRole = 'student';
         return uid;
       } catch (aerr) {
         console.warn('Student account error:', aerr);
@@ -3436,12 +3438,15 @@
       if (starts[0] < Date.now() - 5 * 60000) { showToast('الموعد في الماضي. اختر وقتاً قادماً.', 'error'); return; }
       const btn = byId('tdCreateBtn'); btn.disabled = true;
       try {
-        await Promise.all(starts.map(startMs => addDoc(collection(db, 'sessions'), {
+        // Store one session document per student. This lets Firestore Rules
+        // verify each student is actually assigned to this teacher.
+        const writes = starts.flatMap(startMs => ids.map(studentId => addDoc(collection(db, 'sessions'), {
           teacherId: portalUser.teacherId, teacherName: portalUser.name || '',
-          studentIds: ids, title, startMs, durationMin: dur, meetUrl: meet,
+          studentId, studentIds: [studentId], title, startMs, durationMin: dur, meetUrl: meet,
           status: 'scheduled', monthKey: monthKeyOf(startMs), createdAtMs: Date.now()
         })));
-        showToast(reps > 1 ? `تمت جدولة ${reps} حصص` : 'تمت جدولة الحصة');
+        await Promise.all(writes);
+        showToast(reps > 1 ? `تمت جدولة ${reps} مواعيد لكل طالب مختار` : 'تمت جدولة الحصة لكل طالب مختار');
         tdMonth = monthKeyOf(starts[0]);
         loadTeacherDashboard();
       } catch (err) { console.warn(err); showToast('تعذر حفظ الحصة.', 'error'); btn.disabled = false; }
@@ -3773,6 +3778,18 @@
         _ae('adminLoginModal').classList.remove('hidden');
       }
     }
+
+    window.addEventListener('hashchange', () => {
+      adminRoute = window.location.hash === '#admin';
+      if (!adminRoute) return;
+      if (isAdminUnlocked) {
+        openAdminDashboard();
+      } else {
+        showAdminLoginShell();
+        _ae('adminAuthLoading').classList.add('hidden');
+        _ae('adminLoginForm').classList.remove('hidden');
+      }
+    });
 
     window.handleAdminLogin = async function(e) {
       e.preventDefault();
