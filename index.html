@@ -2,7 +2,9 @@
 <html lang="ar" dir="rtl" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <!-- CSP: allow-list of the only hosts this site uses. 'unsafe-inline' is still needed (inline scripts/handlers);
+       'unsafe-eval' is needed only by the Tailwind CDN script - remove it after switching to the built tailwind.css. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com https://www.google.com https://www.gstatic.com https://cdn.tailwindcss.com; frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://*.firebaseapp.com https://accounts.google.com https://www.google.com https://www.recaptcha.net; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AL QALAM ACADEMY | Online Quran, Arabic Language &amp; Islamic Studies Academy</title>
@@ -709,7 +711,7 @@
 
             <div class="rounded-2xl border border-gold/40 bg-cream-light p-4">
               <label class="block text-xs sm:text-sm font-bold text-forest mb-1.5">🎓 أنشئ حسابك للحصول على لوحة خاصة بك *</label>
-              <input type="password" id="regPassword" required minlength="6" maxlength="100" autocomplete="new-password" dir="ltr" placeholder="كلمة مرور (٦ أحرف على الأقل)" class="w-full px-4 py-3 rounded-xl border border-gold/40 bg-cream-light focus:bg-white focus:border-forest focus:ring-2 focus:ring-forest/15 outline-none transition-all text-sm">
+              <input type="password" id="regPassword" required minlength="8" maxlength="100" autocomplete="new-password" dir="ltr" placeholder="كلمة مرور (٨ أحرف على الأقل)" class="w-full px-4 py-3 rounded-xl border border-gold/40 bg-cream-light focus:bg-white focus:border-forest focus:ring-2 focus:ring-forest/15 outline-none transition-all text-sm">
               <p class="text-[11px] text-charcoal/60 mt-1.5">بريدك الإلكتروني أعلاه هو اسم المستخدم لحسابك. تدخل لاحقاً من زر «بوابة الطلاب والمعلمين» أعلى الموقع.</p>
             </div>
 
@@ -842,8 +844,8 @@
           <input type="email" id="trialEmail" required dir="ltr" placeholder="name@example.com" class="w-full px-4 py-2.5 rounded-xl border border-gold/40 bg-cream-light text-sm text-start outline-none focus:border-forest" />
         </div>
         <div class="rounded-2xl border border-gold/40 bg-cream-light p-3.5">
-          <label class="block text-xs font-bold text-forest mb-1">🎓 كلمة مرور لحسابك (٦ أحرف على الأقل) *</label>
-          <input type="password" id="trialPassword" required minlength="6" maxlength="100" autocomplete="new-password" dir="ltr" class="w-full px-4 py-2.5 rounded-xl border border-gold/40 bg-white text-sm outline-none focus:border-forest" />
+          <label class="block text-xs font-bold text-forest mb-1">🎓 كلمة مرور لحسابك (٨ أحرف على الأقل) *</label>
+          <input type="password" id="trialPassword" required minlength="8" maxlength="100" autocomplete="new-password" dir="ltr" class="w-full px-4 py-2.5 rounded-xl border border-gold/40 bg-white text-sm outline-none focus:border-forest" />
           <p class="text-[11px] text-charcoal/60 mt-1.5">تدخل بها لاحقاً من زر «دخول» أعلى الموقع لمتابعة حصصك.</p>
         </div>
         <div>
@@ -1494,7 +1496,10 @@
       appId: "1:162094756531:web:608315e804d291b43ff6c6"
     };
 
-    // Paste the reCAPTCHA v3 site key here after registering the site in Firebase > App Check.
+    // App Check (blocks bots/spam on registrations & reviews). Steps:
+    //  1) Firebase Console > App Check > Apps > register this web app with reCAPTCHA v3 (add your github.io domain).
+    //  2) Paste the reCAPTCHA v3 SITE key below (it is public, safe to keep in the page).
+    //  3) Wait a day, check the App Check metrics, then press "Enforce" for Cloud Firestore.
     // Leave empty to keep App Check off.
     const APP_CHECK_SITE_KEY = '';
 
@@ -2605,6 +2610,7 @@
       signupInFlight = true;
       try {
         let uid, created = false;
+        if (pw.length < 8) { showToast(sx('كلمة المرور ٨ أحرف على الأقل.', 'Password must be at least 8 characters.'), 'error'); return null; }
         try {
           const cred = await createUserWithEmailAndPassword(auth, leadData.email, pw);
           uid = cred.user.uid; created = true;
@@ -2984,7 +2990,7 @@
       const c = (err && err.code) || '';
       if (c === 'auth/email-already-in-use') return sx('هذا البريد مسجّل من قبل. ادخل من «بوابة الطلاب والمعلمين».', 'This email is already registered. Sign in from the Students & Teachers portal.');
       if (c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/invalid-login-credentials') return sx('هذا البريد له حساب بالفعل. اكتب كلمة مرور حسابك الحالية للمتابعة.', 'This email already has an account. Enter your existing account password to continue.');
-      if (c === 'auth/weak-password') return sx('كلمة المرور ضعيفة (٦ أحرف على الأقل).', 'Password is too weak (at least 6 characters).');
+      if (c === 'auth/weak-password') return sx('كلمة المرور ضعيفة (٨ أحرف على الأقل).', 'Password is too weak (at least 8 characters).');
       if (c === 'auth/invalid-email') return sx('صيغة البريد الإلكتروني غير صحيحة.', 'Invalid email address.');
       if (c === 'auth/network-request-failed') return sx('تعذر الاتصال بالإنترنت.', 'Network error.');
       return sx('تعذر إنشاء الحساب. حاول مرة أخرى أو تواصل مع الأكاديمية.', 'Could not create the account. Please try again or contact the academy.');
