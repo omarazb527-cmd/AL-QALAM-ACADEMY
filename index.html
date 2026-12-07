@@ -346,6 +346,22 @@
     .quiz-opt.no { background:#FDECEA; border-color:#B03D2D; color:#7F1D1D; }
     #funConfetti { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:90; }
     @media (prefers-reduced-motion: reduce) { .kid-emoji, .kid-opt.ok, .kid-opt.no, .kid-star.on { animation:none; } html.fx .fx-reveal { opacity:1; transform:none; transition:none; } }
+  
+    /* ===== Play hub: floating button + game/test menu ===== */
+    #funFab { position:fixed; bottom:20px; inset-inline-start:20px; z-index:40; display:flex; align-items:center; gap:.6rem; padding:.8rem 1.15rem; border-radius:9999px; border:0; color:#fff; font-weight:800; font-size:.95rem; background:linear-gradient(135deg,#D9644A,#C5A059); box-shadow:0 10px 26px -6px rgba(217,100,74,.55); animation:fabPulse 2.8s ease-in-out infinite; }
+    #funFab .fab-ic { font-size:1.4rem; display:inline-block; animation:fabWiggle 4s ease-in-out infinite; }
+    #funFab:hover { transform:translateY(-3px) scale(1.04); }
+    @keyframes fabPulse { 0%,100% { box-shadow:0 10px 26px -6px rgba(217,100,74,.55), 0 0 0 0 rgba(217,100,74,.45); } 50% { box-shadow:0 10px 26px -6px rgba(217,100,74,.55), 0 0 0 14px rgba(217,100,74,0); } }
+    @keyframes fabWiggle { 0%,86%,100% { transform:rotate(0); } 90% { transform:rotate(-14deg); } 94% { transform:rotate(12deg); } 97% { transform:rotate(-6deg); } }
+    @media (max-width:480px) { #funFab { padding:.75rem; } #funFab .fab-t { display:none; } }
+    .hub-card { display:flex; flex-direction:column; align-items:center; text-align:center; gap:.35rem; padding:1.6rem 1rem; border-radius:1.5rem; color:#fff; border:0; box-shadow:0 8px 0 rgba(0,0,0,.18); transition:transform .15s, box-shadow .15s; }
+    .hub-card:hover { transform:translateY(-4px) rotate(-1deg); box-shadow:0 12px 0 rgba(0,0,0,.18); }
+    .hub-card:active { transform:translateY(3px); box-shadow:0 3px 0 rgba(0,0,0,.18); }
+    .hub-ico { font-size:3rem; line-height:1; }
+    .hub-t { font-weight:800; font-size:1.2rem; }
+    .hub-s { font-size:.8rem; opacity:.92; }
+    html.hub-open { overflow:hidden; }
+    @media (prefers-reduced-motion: reduce) { #funFab, #funFab .fab-ic { animation:none; } }
   </style>
 </head>
 <body class="bg-cream text-charcoal antialiased selection:bg-gold/30 selection:text-forest">
@@ -380,8 +396,7 @@
         <!-- Desktop Navigation Links -->
         <nav class="hidden 2xl:flex flex-1 items-center justify-center gap-x-8 mx-10 text-[15px] font-semibold text-charcoal whitespace-nowrap">
           <a href="#about" class="hover:text-forest transition-colors py-2 border-b-2 border-transparent hover:border-gold" data-i18n="nav_about">عن الأكاديمية</a>
-          <a href="#kids" class="hover:text-forest transition-colors py-2 border-b-2 border-transparent hover:border-gold" data-i18n="nav_kids">ركن الصغار</a>
-          <a href="#levelquiz" class="hover:text-forest transition-colors py-2 border-b-2 border-transparent hover:border-gold" data-i18n="nav_quiz">اختبر مستواك</a>
+          <a href="#" onclick="openFunHub(); return false;" class="hover:text-forest transition-colors py-2 border-b-2 border-transparent hover:border-gold" data-i18n="nav_play">🎮 العب واختبر مستواك</a>
           <a href="#courses" class="hover:text-forest transition-colors py-2 border-b-2 border-transparent hover:border-gold" data-i18n="nav_courses">المسارات والدورات</a>
           <a href="#curricula" class="hover:text-forest transition-colors py-2 border-b-2 border-transparent hover:border-gold" data-i18n="nav_curricula">المناهج</a>
           <a href="#programs" class="hover:text-forest transition-colors py-2 border-b-2 border-transparent hover:border-gold" data-i18n="nav_programs">برامج الأطفال</a>
@@ -410,8 +425,7 @@
       <!-- Mobile Dropdown Menu -->
       <div id="mobileMenu" class="hidden 2xl:hidden pb-4 pt-2 border-t border-gold/20 space-y-1">
         <a href="#about" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-forest-50 text-forest" data-i18n="nav_about">عن الأكاديمية</a>
-        <a href="#kids" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-forest-50 text-forest" data-i18n="nav_kids">ركن الصغار</a>
-        <a href="#levelquiz" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-forest-50 text-forest" data-i18n="nav_quiz">اختبر مستواك</a>
+        <a href="#" onclick="toggleMobileMenu(); openFunHub(); return false;" class="block px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-forest-50 text-forest" data-i18n="nav_play">🎮 العب واختبر مستواك</a>
         <a href="#courses" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-forest-50 text-forest" data-i18n="nav_courses">المسارات والدورات</a>
         <a href="#curricula" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-forest-50 text-forest" data-i18n="nav_curricula">المناهج</a>
         <a href="#programs" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-forest-50 text-forest" data-i18n="nav_programs">برامج الأطفال</a>
@@ -580,17 +594,6 @@
           </div>
         </div>
       </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- CREATIVE: KIDS CORNER (letters game) + ADULTS LEVEL QUIZ              -->
-    <!-- ===================================================================== -->
-    <section id="kids" class="py-16 lg:py-20 relative overflow-hidden border-b border-gold/25 fun-kids">
-      <div class="pointer-events-none absolute inset-0 fun-kids-bg"></div>
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10"><div id="kidsMount"></div></div>
-    </section>
-    <section id="levelquiz" class="py-16 lg:py-20 bg-white border-b border-gold/25">
-      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8"><div id="quizMount"></div></div>
     </section>
 
     <!-- ===================================================================== -->
@@ -1802,8 +1805,7 @@
         cal_download: '⬇ حمّلها صورة',
         cal_share: '↗ شاركها',
         cal_cta: '🎁 جرّب حصة مجانية',
-        nav_kids: 'ركن الصغار',
-        nav_quiz: 'اختبر مستواك',
+        nav_play: '🎮 العب واختبر مستواك',
         nav_courses: 'المسارات والدورات',
         nav_pricing: 'الباقات والأسعار',
         nav_teachers: 'نخبة المعلمين',
@@ -1937,8 +1939,7 @@
         per_month: '/ شهرياً'
       },
       en: {
-        nav_kids: 'Kids Corner',
-        nav_quiz: 'Level Quiz',
+        nav_play: '🎮 Play & test your level',
         cal_badge: '✒️ Try it yourself',
         cal_title: 'Write your name in Arabic calligraphy',
         cal_sub: 'Type your name, watch the pen write it in beautiful scripts, then download and share it.',
@@ -7566,7 +7567,6 @@
     loop();
   })();
 
-  /* ---------- Kids corner ---------- */
   var LET = [
     ['أ', 'ألف', 'Alif', 'أرنب', 'rabbit', '🐰'], ['ب', 'باء', 'Ba', 'بطة', 'duck', '🦆'], ['ت', 'تاء', 'Ta', 'تفاحة', 'apple', '🍎'], ['ث', 'ثاء', 'Tha', 'ثعلب', 'fox', '🦊'],
     ['ج', 'جيم', 'Jeem', 'جمل', 'camel', '🐪'], ['ح', 'حاء', 'Ha', 'حصان', 'horse', '🐴'], ['خ', 'خاء', 'Kha', 'خروف', 'sheep', '🐑'], ['د', 'دال', 'Dal', 'دجاجة', 'hen', '🐔'],
@@ -7579,25 +7579,21 @@
   var TILE = ['#143B2B', '#B8893A', '#2F7D6B', '#D9644A', '#3D84A8', '#8A5A9E', '#5B8C3E'];
   var NOLEFT = 'أدذرزو';
   var K = { tab: 'learn', sel: 0, q: 0, score: 0, order: [], opts: [], done: false, locked: false, picked: -1 };
-  var km = document.getElementById('kidsMount');
   function kidsNewGame() { K.order = shuffle(LET.map(function (_, i) { return i; })).slice(0, 10); K.q = 0; K.score = 0; K.done = false; kidsOpts(); }
   function kidsOpts() {
     var cur = LET[K.order[K.q]], others = shuffle(LET.filter(function (l) { return l[0] !== cur[0]; })).slice(0, 2).map(function (l) { return l[0]; });
     K.opts = shuffle([cur[0]].concat(others)); K.locked = false; K.picked = -1;
   }
   function stars(n, total, small) { var s = ''; for (var i = 0; i < total; i++) s += '<span class="kid-star' + (i < n ? ' on' : '') + '"' + (small ? ' style="font-size:1rem"' : '') + '>⭐</span>'; return s; }
-  function renderKids() {
-    if (!km) return;
-    var head = '<div class="text-center mb-8"><div class="inline-block px-4 py-1.5 rounded-full bg-white border-2 border-forest text-forest text-xs font-extrabold mb-3">' + T('🌟 ركن الصغار', '🌟 Kids Corner') + '</div>' +
-      '<h2 class="font-calligraphy text-3xl sm:text-5xl font-bold text-forest mb-2">' + T('تعلّم الحروف باللعب', 'Learn Arabic letters by playing') + '</h2>' +
-      '<p class="text-charcoal/80 max-w-xl mx-auto text-sm sm:text-base">' + T('اضغط على أي حرف لتتعرّف عليه، ثم العب واجمع النجوم!', 'Tap any letter to meet it, then play and collect stars!') + '</p></div>' +
-      '<div class="flex justify-center gap-3 mb-8" role="tablist"><button type="button" class="kid-tab" role="tab" data-kt="learn" aria-selected="' + (K.tab === 'learn') + '">' + T('📖 تعلّم', '📖 Learn') + '</button><button type="button" class="kid-tab" role="tab" data-kt="play" aria-selected="' + (K.tab === 'play') + '">' + T('🎮 العب', '🎮 Play') + '</button></div>';
-    var body = K.tab === 'learn' ? kidsLearn() : kidsPlay();
-    km.innerHTML = head + body;
+  var backBtn = function () { return '<button type="button" data-hub="home" class="mb-4 px-4 py-2 rounded-full bg-white border-2 border-forest/30 text-forest text-sm font-extrabold">' + T('→ كل الألعاب', '← All games') + '</button>'; };
+  function kidsView() {
+    var head = backBtn() + '<div class="text-center mb-6"><h2 class="font-calligraphy text-3xl sm:text-4xl font-bold text-forest mb-1">' + T('🌟 ركن الصغار: تعلّم الحروف باللعب', '🌟 Kids Corner: learn letters by playing') + '</h2>' +
+      '<p class="text-charcoal/80 text-sm">' + T('اضغط على أي حرف لتتعرّف عليه، ثم العب واجمع النجوم!', 'Tap any letter to meet it, then play and collect stars!') + '</p></div>' +
+      '<div class="flex justify-center gap-3 mb-6" role="tablist"><button type="button" class="kid-tab" role="tab" data-kt="learn" aria-selected="' + (K.tab === 'learn') + '">' + T('📖 تعلّم', '📖 Learn') + '</button><button type="button" class="kid-tab" role="tab" data-kt="play" aria-selected="' + (K.tab === 'play') + '">' + T('🎮 العب', '🎮 Play') + '</button></div>';
+    return head + (K.tab === 'learn' ? kidsLearn() : kidsPlay());
   }
   function kidsLearn() {
-    var l = LET[K.sel], ch = l[0], z = '‍';
-    var conn = NOLEFT.indexOf(ch) < 0;
+    var l = LET[K.sel], ch = l[0], z = '‍', conn = NOLEFT.indexOf(ch) < 0;
     var forms = [[T('منفصل', 'Alone'), ch], [T('أول الكلمة', 'Start'), conn ? ch + z : ch], [T('وسط الكلمة', 'Middle'), conn ? z + ch + z : z + ch], [T('آخر الكلمة', 'End'), z + ch]];
     var tiles = LET.map(function (x, i) { return '<button type="button" class="kid-tile" data-kl="' + i + '" aria-pressed="' + (i === K.sel) + '" aria-label="' + x[1] + '" style="background:' + TILE[i % TILE.length] + '">' + x[0] + '</button>'; }).join('');
     return '<div class="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start"><div class="kid-card p-5 lg:col-span-2 text-center">' +
@@ -7612,7 +7608,7 @@
     if (K.done) {
       var s = K.score, msg = s >= 9 ? T('بطل الحروف! 🏆', 'Letter champion! 🏆') : s >= 6 ? T('أحسنت! أداء رائع 🎉', 'Great job! 🎉') : T('محاولة جميلة! جرّب مرة أخرى 💪', 'Nice try! Play again 💪');
       return '<div class="kid-card p-8 text-center max-w-xl mx-auto"><div class="text-5xl mb-2">🎉</div><h3 class="font-calligraphy text-3xl font-bold text-forest mb-2">' + msg + '</h3><div class="mb-4">' + stars(s, 10) + '</div><p class="text-sm text-charcoal/70 mb-5">' + T('جمعت ' + s + ' نجوم من 10', 'You collected ' + s + ' of 10 stars') + '</p>' +
-        '<div class="flex flex-wrap gap-3 justify-center"><button type="button" data-kagain="1" class="px-6 py-3 rounded-full bg-forest text-white font-extrabold">' + T('🔁 العب مرة أخرى', '🔁 Play again') + '</button><button type="button" onclick="openTrialModal()" class="px-6 py-3 rounded-full bg-gold text-forest-dark font-extrabold">' + T('🎁 حصة تجريبية مجانية لطفلك', '🎁 Free trial class for your child') + '</button></div></div>';
+        '<div class="flex flex-wrap gap-3 justify-center"><button type="button" data-kagain="1" class="px-6 py-3 rounded-full bg-forest text-white font-extrabold">' + T('🔁 العب مرة أخرى', '🔁 Play again') + '</button><button type="button" onclick="closeFunHub();openTrialModal()" class="px-6 py-3 rounded-full bg-gold text-forest-dark font-extrabold">' + T('🎁 حصة تجريبية مجانية لطفلك', '🎁 Free trial class for your child') + '</button></div></div>';
     }
     var cur = LET[K.order[K.q]];
     var opts = K.opts.map(function (o, i) {
@@ -7621,76 +7617,116 @@
     }).join('');
     return '<div class="kid-card p-6 max-w-xl mx-auto text-center"><div class="flex items-center justify-between mb-3 text-sm font-extrabold text-forest"><span>' + T('السؤال', 'Question') + ' ' + (K.q + 1) + '/10</span><span>' + stars(K.score, 10, true) + '</span></div>' +
       '<div class="kid-emoji">' + cur[5] + '</div><div class="font-calligraphy text-4xl font-bold text-forest mt-2">' + cur[3] + '</div>' +
-      '<button type="button" data-kword="1" class="text-xs font-bold text-gold-dark underline mb-3">🔊 ' + T('استمع للكلمة', 'Hear the word') + '</button>' +
+      '<button type="button" data-kword="1" class="block mx-auto text-xs font-bold text-gold-dark underline mb-3">🔊 ' + T('استمع للكلمة', 'Hear the word') + '</button>' +
       '<p class="font-extrabold text-forest mb-4">' + T('بأي حرف تبدأ هذه الكلمة؟', 'Which letter does this word start with?') + '</p><div class="grid grid-cols-3 gap-3">' + opts + '</div></div>';
   }
-  if (km) {
-    kidsNewGame(); renderKids();
-    km.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-kt],[data-kl],[data-kspeak],[data-kword],[data-ko],[data-kagain]'); if (!t) return;
-      if (t.hasAttribute('data-kt')) { K.tab = t.getAttribute('data-kt'); if (K.tab === 'play' && (K.done || !K.order.length)) kidsNewGame(); renderKids(); }
-      else if (t.hasAttribute('data-kl')) { K.sel = +t.getAttribute('data-kl'); renderKids(); say(LET[K.sel][1]); }
+
+  /* ---------- Level tests (adults): tajweed / sharia sciences / Arabic ---------- */
+  var TR = {
+    tajweed: { icon: '🎙️', ar: 'اختبر مستواك في التجويد', en: 'Test your Tajweed level', da: 'أحكام النون الساكنة والمد والقلقلة', de: 'Noon sakinah, madd and qalqalah', qs: [
+      { q: 'ما حكم النون الساكنة إذا جاء بعدها حرف الباء؟', o: ['إظهار', 'إدغام', 'إقلاب', 'إخفاء'], a: 2, e: 'تُقلب النون الساكنة ميمًا مع الغنة وتُخفى عند الباء، وهذا يسمى الإقلاب.', qe: 'What is the rule for a silent noon followed by the letter ba?', oe: ['Idhhar', 'Idgham', 'Iqlab', 'Ikhfa'] },
+      { q: 'أي الحروف التالية من حروف الإظهار الحلقي؟', o: ['ع', 'ب', 'م', 'ل'], a: 0, e: 'حروف الإظهار الحلقي: ء هـ ع ح غ خ.', qe: 'Which of these is a throat letter (Idhhar Halqi)?', oe: ['ع', 'ب', 'م', 'ل'] },
+      { q: 'كم حركة مقدار المد الطبيعي؟', o: ['حركة واحدة', 'حركتان', 'أربع حركات', 'ست حركات'], a: 1, e: 'المد الطبيعي مقداره حركتان.', qe: 'How many counts is the natural madd?', oe: ['One', 'Two', 'Four', 'Six'] },
+      { q: 'أي الحروف التالية من حروف القلقلة؟', o: ['ق', 'س', 'ن', 'ي'], a: 0, e: 'حروف القلقلة خمسة يجمعها: قطب جد.', qe: 'Which letter is a qalqalah letter?', oe: ['ق', 'س', 'ن', 'ي'] },
+      { q: 'كم عدد حروف القلقلة؟', o: ['ثلاثة', 'أربعة', 'خمسة', 'ستة'], a: 2, e: 'حروف القلقلة خمسة: ق ط ب ج د.', qe: 'How many qalqalah letters are there?', oe: ['Three', 'Four', 'Five', 'Six'] },
+      { q: 'ما حكم الميم الساكنة إذا جاء بعدها ميم؟', o: ['إظهار شفوي', 'إدغام شفوي', 'إخفاء شفوي', 'إقلاب'], a: 1, e: 'إذا جاء بعد الميم الساكنة ميم فهو إدغام شفوي (إدغام مثلين صغير).', qe: 'What is the rule for a silent meem followed by meem?', oe: ['Idhhar Shafawi', 'Idgham Shafawi', 'Ikhfa Shafawi', 'Iqlab'] }
+    ] },
+    sharia: { icon: '📜', ar: 'اختبر مستواك في العلوم الشرعية', en: 'Test your Islamic Studies level', da: 'أركان الإسلام والإيمان والسيرة', de: 'Pillars of Islam, faith and seerah', qs: [
+      { q: 'كم عدد أركان الإسلام؟', o: ['ثلاثة', 'أربعة', 'خمسة', 'ستة'], a: 2, e: 'أركان الإسلام خمسة: الشهادتان، والصلاة، والزكاة، وصوم رمضان، وحج البيت.', qe: 'How many pillars of Islam are there?', oe: ['Three', 'Four', 'Five', 'Six'] },
+      { q: 'كم عدد أركان الإيمان؟', o: ['خمسة', 'ستة', 'سبعة', 'ثمانية'], a: 1, e: 'أركان الإيمان ستة: الإيمان بالله وملائكته وكتبه ورسله واليوم الآخر والقدر خيره وشره.', qe: 'How many pillars of faith (iman) are there?', oe: ['Five', 'Six', 'Seven', 'Eight'] },
+      { q: 'ما أول ما نزل من القرآن الكريم؟', o: ['اقرأ باسم ربك الذي خلق', 'يا أيها المدثر', 'قل هو الله أحد', 'الحمد لله رب العالمين'], a: 0, e: 'أول ما نزل أول آيات سورة العلق: ﴿اقْرَأْ بِاسْمِ رَبِّكَ الَّذِي خَلَقَ﴾.', qe: 'What was the first revelation of the Quran?', oe: ['اقرأ باسم ربك الذي خلق', 'يا أيها المدثر', 'قل هو الله أحد', 'الحمد لله رب العالمين'] },
+      { q: 'ما أطول سورة في القرآن الكريم؟', o: ['آل عمران', 'النساء', 'البقرة', 'المائدة'], a: 2, e: 'أطول سورة في القرآن هي سورة البقرة.', qe: 'What is the longest surah in the Quran?', oe: ['Al-Imran', 'An-Nisa', 'Al-Baqarah', 'Al-Maidah'] },
+      { q: 'من هو أول الخلفاء الراشدين؟', o: ['عمر بن الخطاب', 'أبو بكر الصديق', 'عثمان بن عفان', 'علي بن أبي طالب'], a: 1, e: 'أول الخلفاء الراشدين هو أبو بكر الصديق رضي الله عنه.', qe: 'Who was the first of the Rightly-Guided Caliphs?', oe: ['Umar ibn al-Khattab', 'Abu Bakr as-Siddiq', 'Uthman ibn Affan', 'Ali ibn Abi Talib'] },
+      { q: 'كم عدد الصلوات المفروضة في اليوم والليلة؟', o: ['ثلاث', 'أربع', 'خمس', 'ست'], a: 2, e: 'الصلوات المفروضة خمس: الفجر والظهر والعصر والمغرب والعشاء.', qe: 'How many obligatory prayers are there each day?', oe: ['Three', 'Four', 'Five', 'Six'] }
+    ] },
+    arabic: { icon: '✒️', ar: 'اختبر مستواك في اللغة العربية', en: 'Test your Arabic level', da: 'نحو وصرف ومفردات', de: 'Grammar, morphology and vocabulary', qs: [
+      { q: 'ما إعراب كلمة «العلمَ» في جملة: إنّ العلمَ نورٌ؟', o: ['مبتدأ مرفوع', 'اسم إنّ منصوب', 'خبر إنّ مرفوع', 'فاعل مرفوع'], a: 1, e: 'إنّ تنصب المبتدأ ويسمى اسمها وترفع الخبر.', qe: 'What is the grammatical role of «العلمَ» in: إنّ العلمَ نورٌ؟', oe: ['Subject (nominative)', 'Noun of inna (accusative)', 'Predicate of inna', 'Doer of the verb'] },
+      { q: 'ما جمع كلمة «كتاب»؟', o: ['كاتبون', 'كُتُب', 'مكتوب', 'كتابات'], a: 1, e: 'جمع التكسير لكلمة كتاب هو كُتُب.', qe: 'What is the plural of «كتاب» (book)?', oe: ['كاتبون', 'كُتُب', 'مكتوب', 'كتابات'] },
+      { q: 'أي الجمل التالية صحيحة نحويًا؟', o: ['ذهبَ الطالبُ إلى المدرسةِ', 'ذهبَ الطالبَ إلى المدرسةُ', 'ذهبُ الطالبِ إلى المدرسةَ', 'ذهبَ الطالبِ إلى المدرسةِ'], a: 0, e: 'الفاعل مرفوع (الطالبُ) والاسم بعد حرف الجر مجرور (المدرسةِ).', qe: 'Which sentence is grammatically correct?', oe: ['ذهبَ الطالبُ إلى المدرسةِ', 'ذهبَ الطالبَ إلى المدرسةُ', 'ذهبُ الطالبِ إلى المدرسةَ', 'ذهبَ الطالبِ إلى المدرسةِ'] },
+      { q: 'ما ضد كلمة «قريب»؟', o: ['بعيد', 'سريع', 'كبير', 'جديد'], a: 0, e: 'ضد قريب هو بعيد.', qe: 'What is the opposite of «قريب» (near)?', oe: ['بعيد (far)', 'سريع (fast)', 'كبير (big)', 'جديد (new)'] },
+      { q: 'ما مفرد كلمة «رجال»؟', o: ['رجل', 'راجل', 'مرجل', 'رجولة'], a: 0, e: 'مفرد رجال هو رجل.', qe: 'What is the singular of «رجال» (men)?', oe: ['رجل', 'راجل', 'مرجل', 'رجولة'] },
+      { q: 'ما الفعل المضارع من الفعل «ذهبَ»؟', o: ['اذهب', 'يذهب', 'ذاهب', 'مذهب'], a: 1, e: 'المضارع من ذهب هو يذهب.', qe: 'What is the present tense of «ذهبَ» (he went)?', oe: ['اذهب (go!)', 'يذهب (he goes)', 'ذاهب (going)', 'مذهب'] }
+    ] }
+  };
+  var Q = { track: null, i: 0, score: 0, order: [], picked: -1, done: false };
+  function quizStart(tr) { Q.track = tr; Q.i = 0; Q.score = 0; Q.picked = -1; Q.done = false; Q.order = TR[tr].qs.map(function () { return shuffle([0, 1, 2, 3]); }); }
+  function quizView() {
+    var tr = TR[Q.track], qs = tr.qs, n = qs.length, head = backBtn() + '<div class="text-center mb-6"><h2 class="font-calligraphy text-3xl sm:text-4xl font-bold text-forest mb-1">' + tr.icon + ' ' + T(tr.ar, tr.en) + '</h2><p class="text-charcoal/70 text-sm">' + T('أسئلة سريعة وبسيطة، ثم نقترح عليك نقطة البداية المناسبة.', 'Quick, simple questions, then we suggest the right starting point.') + '</p></div>';
+    if (Q.done) {
+      var s = Q.score, hi = Math.ceil(n * 0.85), mid = Math.ceil(n * 0.5);
+      var lvl = s >= hi ? [T('متقدم', 'Advanced'), T('مستواك ممتاز! ننصحك بالتعمّق والمراجعة على يد معلم مجاز.', 'Excellent level! We suggest going deeper with a certified teacher.')] : s >= mid ? [T('متوسط', 'Intermediate'), T('عندك أساس طيب. حصص فردية تثبّت القواعد وتصحّح الأخطاء الدقيقة.', 'You have a good base. One-to-one classes will solidify the rules and fix subtle mistakes.')] : [T('مبتدئ', 'Beginner'), T('البداية الصحيحة تصنع الفرق. نبدأ معك من الأساسيات خطوة بخطوة وبأسلوب ممتع.', 'A good start makes all the difference. We begin from the basics, step by step.')];
+      return head + '<div class="rounded-3xl border-2 border-gold/50 bg-white p-8 text-center max-w-xl mx-auto"><div class="text-5xl mb-2">' + (s >= hi ? '🏆' : s >= mid ? '🌟' : '🌱') + '</div><div class="text-sm font-bold text-gold-dark">' + T('نتيجتك', 'Your score') + ': ' + s + '/' + n + '</div><h3 class="font-calligraphy text-4xl font-bold text-forest my-2">' + T('مستواك: ', 'Level: ') + lvl[0] + '</h3><p class="text-charcoal/80 mb-6">' + lvl[1] + '</p>' +
+        '<div class="flex flex-wrap gap-3 justify-center"><a href="#register" onclick="closeFunHub()" class="px-6 py-3 rounded-2xl bg-forest text-white font-extrabold">' + T('سجّل واحجز حصتك', 'Register and book') + '</a><button type="button" onclick="closeFunHub();openTrialModal()" class="px-6 py-3 rounded-2xl bg-gold text-forest-dark font-extrabold">' + T('🎁 حصة تجريبية مجانية', '🎁 Free trial class') + '</button><button type="button" data-hub="home" class="px-6 py-3 rounded-2xl border-2 border-forest/40 text-forest font-bold">' + T('اختبار آخر', 'Another test') + '</button></div></div>';
+    }
+    var q = qs[Q.i], order = Q.order[Q.i], opts = order.map(function (oi, pos) {
+      var cls = 'quiz-opt'; if (Q.picked >= 0) { if (oi === q.a) cls += ' ok'; else if (pos === Q.picked) cls += ' no'; }
+      return '<button type="button" class="' + cls + '" data-qo="' + pos + '"' + (Q.picked >= 0 ? ' disabled' : '') + '>' + esc(ar() ? q.o[oi] : q.oe[oi]) + '</button>';
+    }).join('');
+    return head + '<div class="rounded-3xl border border-gold/40 bg-white p-6 sm:p-8 max-w-2xl mx-auto"><div class="h-2 rounded-full bg-gold/20 mb-5 overflow-hidden"><div class="h-full bg-gold" style="width:' + Math.round(Q.i / n * 100) + '%;transition:width .4s"></div></div>' +
+      '<div class="text-xs font-bold text-gold-dark mb-2">' + T('السؤال', 'Question') + ' ' + (Q.i + 1) + ' / ' + n + '</div><h3 class="text-lg sm:text-xl font-extrabold text-forest mb-5 leading-relaxed">' + esc(ar() ? q.q : q.qe) + '</h3><div class="space-y-3">' + opts + '</div>' +
+      (Q.picked >= 0 ? '<div class="mt-5 p-3 rounded-xl bg-cream-light border border-gold/30 text-sm text-charcoal/80">' + (ar() ? esc(q.e) : '') + '</div><div class="mt-4 text-end"><button type="button" data-qn="1" class="px-6 py-2.5 rounded-xl bg-forest text-white font-bold">' + (Q.i >= n - 1 ? T('النتيجة', 'See result') : T('التالي', 'Next')) + '</button></div>' : '') + '</div>';
+  }
+
+  /* ---------- Hub: one attractive button opens a game / level-test menu ---------- */
+  var view = 'home', hub = null, fb = null, fab = null;
+  function hubHome() {
+    var card = function (act, grad, icon, title, sub) { return '<button type="button" data-hub="' + act + '" class="hub-card" style="background:' + grad + '"><span class="hub-ico">' + icon + '</span><span class="hub-t">' + title + '</span><span class="hub-s">' + sub + '</span></button>'; };
+    return '<div class="text-center mb-6"><div class="text-4xl mb-1">🎮</div><h2 class="font-calligraphy text-3xl sm:text-4xl font-bold text-forest mb-1">' + T('ساحة القلم', 'Al Qalam Arena') + '</h2><p class="text-charcoal/70 text-sm">' + T('اختر لعبة أو اختباراً قصيراً، ٣ دقائق وتعرف مستواك!', 'Pick a game or a short test. Three minutes and you know your level!') + '</p></div>' +
+      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
+      card('kids', 'linear-gradient(135deg,#D9644A,#E9965F)', '🌟', T('ركن الصغار', 'Kids Corner'), T('العب بالحروف واجمع النجوم', 'Play with letters, collect stars')) +
+      card('tajweed', 'linear-gradient(135deg,#143B2B,#2F7D6B)', TR.tajweed.icon, T('مستواك في التجويد', 'Your Tajweed level'), T(TR.tajweed.da, TR.tajweed.de)) +
+      card('sharia', 'linear-gradient(135deg,#8A5A9E,#B07CC6)', TR.sharia.icon, T('العلوم الشرعية', 'Islamic Studies'), T(TR.sharia.da, TR.sharia.de)) +
+      card('arabic', 'linear-gradient(135deg,#3D84A8,#5FA8CC)', TR.arabic.icon, T('اللغة العربية', 'Arabic Language'), T(TR.arabic.da, TR.arabic.de)) + '</div>';
+  }
+  function renderHub() {
+    if (!fb) return;
+    fb.innerHTML = view === 'kids' ? kidsView() : (view === 'quiz' ? quizView() : hubHome());
+    var p = fb.parentNode; if (p) p.scrollTop = 0;
+  }
+  function setFab() { if (fab) { fab.querySelector('.fab-t').textContent = T('العب واختبر مستواك', 'Play & test your level'); fab.setAttribute('aria-label', T('افتح ألعاب واختبارات المستوى', 'Open games and level tests')); } }
+  window.openFunHub = function (v) {
+    if (!hub) return;
+    view = 'home'; if (v === 'kids') { view = 'kids'; K.tab = 'learn'; } renderHub();
+    hub.classList.remove('hidden'); document.documentElement.classList.add('hub-open'); fab && fab.classList.add('hidden');
+  };
+  window.closeFunHub = function () { if (!hub) return; hub.classList.add('hidden'); document.documentElement.classList.remove('hub-open'); fab && fab.classList.remove('hidden'); };
+  (function build() {
+    hub = document.createElement('div'); hub.id = 'funHub'; hub.className = 'hidden fixed inset-0 z-[75] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4';
+    hub.innerHTML = '<div class="fun-hub-panel relative bg-cream w-full max-w-4xl max-h-[94vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-8 islamic-pattern"><button type="button" data-hub="close" aria-label="close" class="absolute top-3 end-3 w-10 h-10 rounded-full bg-white border border-gold/40 text-forest font-bold z-10">✕</button><div id="funHubBody" class="pt-6"></div></div>';
+    document.body.appendChild(hub); fb = hub.querySelector('#funHubBody');
+    fab = document.createElement('button'); fab.type = 'button'; fab.id = 'funFab'; fab.innerHTML = '<span class="fab-ic">🎮</span><span class="fab-t"></span>';
+    fab.addEventListener('click', function () { window.openFunHub(); }); document.body.appendChild(fab); setFab();
+    hub.addEventListener('click', function (e) {
+      if (e.target === hub) return closeFunHub();
+      var t = e.target.closest('[data-hub],[data-kt],[data-kl],[data-kspeak],[data-kword],[data-ko],[data-kagain],[data-qo],[data-qn]'); if (!t) return;
+      if (t.hasAttribute('data-hub')) {
+        var a = t.getAttribute('data-hub');
+        if (a === 'close') closeFunHub();
+        else if (a === 'home') { view = 'home'; renderHub(); }
+        else if (a === 'kids') { view = 'kids'; K.tab = 'learn'; renderHub(); }
+        else if (TR[a]) { quizStart(a); view = 'quiz'; renderHub(); }
+      } else if (t.hasAttribute('data-kt')) { K.tab = t.getAttribute('data-kt'); if (K.tab === 'play' && (K.done || !K.order.length)) kidsNewGame(); renderHub(); }
+      else if (t.hasAttribute('data-kl')) { K.sel = +t.getAttribute('data-kl'); renderHub(); say(LET[K.sel][1]); }
       else if (t.hasAttribute('data-kspeak')) say(LET[K.sel][1] + '، ' + LET[K.sel][3]);
       else if (t.hasAttribute('data-kword')) say(LET[K.order[K.q]][3]);
-      else if (t.hasAttribute('data-kagain')) { kidsNewGame(); renderKids(); }
+      else if (t.hasAttribute('data-kagain')) { kidsNewGame(); renderHub(); }
       else if (t.hasAttribute('data-ko') && !K.locked) {
         var i = +t.getAttribute('data-ko'), cur = LET[K.order[K.q]]; K.locked = true; K.picked = i;
         if (K.opts[i] === cur[0]) { K.score++; confetti(36); }
-        renderKids();
-        setTimeout(function () { if (K.q >= 9) { K.done = true; if (K.score >= 7) confetti(140); } else { K.q++; kidsOpts(); } renderKids(); }, 1100);
+        renderHub();
+        setTimeout(function () { if (K.q >= 9) { K.done = true; if (K.score >= 7) confetti(140); } else { K.q++; kidsOpts(); } if (view === 'kids') renderHub(); }, 1100);
+      } else if (t.hasAttribute('data-qo') && Q.picked < 0) {
+        var pos = +t.getAttribute('data-qo'), qq = TR[Q.track].qs[Q.i]; Q.picked = pos; if (Q.order[Q.i][pos] === qq.a) { Q.score++; confetti(30); } renderHub();
+      } else if (t.hasAttribute('data-qn')) {
+        var n = TR[Q.track].qs.length; if (Q.i >= n - 1) { Q.done = true; if (Q.score >= Math.ceil(n * 0.85)) confetti(150); } else { Q.i++; Q.picked = -1; } renderHub();
       }
     });
-  }
-
-  /* ---------- Level quiz (adults) ---------- */
-  var QS = [
-    { q: 'ما حكم النون الساكنة إذا جاء بعدها حرف الباء؟', o: ['إظهار', 'إدغام', 'إقلاب', 'إخفاء'], a: 2, e: 'تُقلب النون الساكنة ميمًا مع الغنة وتُخفى عند الباء، وهذا يسمى الإقلاب.', qe: 'What is the rule for a silent noon followed by the letter ba?', oe: ['Idhhar', 'Idgham', 'Iqlab', 'Ikhfa'] },
-    { q: 'أي الحروف التالية من حروف الإظهار الحلقي؟', o: ['ع', 'ب', 'م', 'ل'], a: 0, e: 'حروف الإظهار الحلقي: ء هـ ع ح غ خ.', qe: 'Which of these is a throat letter (Idhhar Halqi)?', oe: ['ع', 'ب', 'م', 'ل'] },
-    { q: 'كم حركة مقدار المد الطبيعي؟', o: ['حركة واحدة', 'حركتان', 'أربع حركات', 'ست حركات'], a: 1, e: 'المد الطبيعي مقداره حركتان.', qe: 'How many counts is the natural madd?', oe: ['One', 'Two', 'Four', 'Six'] },
-    { q: 'ما إعراب كلمة «العلمَ» في جملة: إنّ العلمَ نورٌ؟', o: ['مبتدأ مرفوع', 'اسم إنّ منصوب', 'خبر إنّ مرفوع', 'فاعل مرفوع'], a: 1, e: 'إنّ تنصب المبتدأ ويسمى اسمها وترفع الخبر.', qe: 'What is the grammatical role of «العلمَ» in: إنّ العلمَ نورٌ؟', oe: ['Subject (nominative)', 'Noun of inna (accusative)', 'Predicate of inna', 'Doer of the verb'] },
-    { q: 'ما جمع كلمة «كتاب»؟', o: ['كاتبون', 'كُتُب', 'مكتوب', 'كتابات'], a: 1, e: 'جمع التكسير لكلمة كتاب هو كُتُب.', qe: 'What is the plural of «كتاب» (book)?', oe: ['كاتبون', 'كُتُب', 'مكتوب', 'كتابات'] },
-    { q: 'أي الجمل التالية صحيحة نحويًا؟', o: ['ذهبَ الطالبُ إلى المدرسةِ', 'ذهبَ الطالبَ إلى المدرسةُ', 'ذهبُ الطالبِ إلى المدرسةَ', 'ذهبَ الطالبِ إلى المدرسةِ'], a: 0, e: 'الفاعل مرفوع (الطالبُ) والاسم بعد حرف الجر مجرور (المدرسةِ).', qe: 'Which sentence is grammatically correct?', oe: ['ذهبَ الطالبُ إلى المدرسةِ', 'ذهبَ الطالبَ إلى المدرسةُ', 'ذهبُ الطالبِ إلى المدرسةَ', 'ذهبَ الطالبِ إلى المدرسةِ'] },
-    { q: 'أي الحروف التالية من حروف القلقلة؟', o: ['ق', 'س', 'ن', 'ي'], a: 0, e: 'حروف القلقلة خمسة: ق ط ب ج د.', qe: 'Which letter is a qalqalah letter?', oe: ['ق', 'س', 'ن', 'ي'] }
-  ];
-  var Q = { i: 0, score: 0, order: [], picked: -1, done: false, started: false };
-  var qm = document.getElementById('quizMount');
-  function quizStart() { Q.i = 0; Q.score = 0; Q.picked = -1; Q.done = false; Q.started = true; Q.order = QS.map(function (q) { var idx = shuffle([0, 1, 2, 3]); return idx; }); }
-  function renderQuiz() {
-    if (!qm) return;
-    var head = '<div class="text-center mb-8"><div class="inline-block px-4 py-1.5 rounded-full border border-gold/60 text-gold-dark text-xs font-extrabold mb-3">' + T('🧠 للكبار', '🧠 For adults') + '</div>' +
-      '<h2 class="font-calligraphy text-3xl sm:text-4xl font-bold text-forest mb-2">' + T('اختبر مستواك في دقيقة', 'Test your level in one minute') + '</h2>' +
-      '<p class="text-charcoal/70 text-sm sm:text-base">' + T('٧ أسئلة سريعة في التجويد والعربية، ونقترح عليك نقطة البداية المناسبة.', '7 quick questions on tajweed and Arabic, then we suggest the right starting point.') + '</p></div>';
-    var body;
-    if (!Q.started) {
-      body = '<div class="text-center"><button type="button" data-qs="1" class="px-8 py-4 rounded-2xl bg-forest hover:bg-forest-light text-white font-extrabold shadow-lg">' + T('ابدأ الاختبار ✒️', 'Start the quiz ✒️') + '</button></div>';
-    } else if (Q.done) {
-      var s = Q.score, lvl = s >= 6 ? [T('متقدم', 'Advanced'), T('مستواك ممتاز! ننصحك بالتعمّق: الإتقان والمراجعة والأسانيد على يد معلم مجاز.', 'Excellent level! We suggest going deeper: mastery, review and chains of transmission with a certified teacher.')] : s >= 3 ? [T('متوسط', 'Intermediate'), T('عندك أساس طيب. حصص فردية تثبّت القواعد وتصحّح الأخطاء الدقيقة.', 'You have a good base. One-to-one classes will solidify the rules and fix subtle mistakes.')] : [T('مبتدئ', 'Beginner'), T('البداية الصحيحة تصنع الفرق. نبدأ معك من الأساسيات خطوة بخطوة وبأسلوب ممتع.', 'A good start makes all the difference. We begin from the basics, step by step, in a fun way.')];
-      body = '<div class="rounded-3xl border-2 border-gold/50 bg-cream-light p-8 text-center"><div class="text-5xl mb-2">' + (s >= 6 ? '🏆' : s >= 3 ? '🌟' : '🌱') + '</div><div class="text-sm font-bold text-gold-dark">' + T('نتيجتك', 'Your score') + ': ' + s + '/7</div><h3 class="font-calligraphy text-4xl font-bold text-forest my-2">' + T('مستواك: ', 'Level: ') + lvl[0] + '</h3><p class="text-charcoal/80 mb-6">' + lvl[1] + '</p>' +
-        '<div class="flex flex-wrap gap-3 justify-center"><a href="#register" class="px-6 py-3 rounded-2xl bg-forest text-white font-extrabold">' + T('سجّل واحجز حصتك', 'Register and book') + '</a><button type="button" onclick="openTrialModal()" class="px-6 py-3 rounded-2xl bg-gold text-forest-dark font-extrabold">' + T('🎁 حصة تجريبية مجانية', '🎁 Free trial class') + '</button><button type="button" data-qs="1" class="px-6 py-3 rounded-2xl border-2 border-forest/40 text-forest font-bold">' + T('أعد الاختبار', 'Retake') + '</button></div></div>';
-    } else {
-      var q = QS[Q.i], order = Q.order[Q.i], opts = order.map(function (oi, pos) {
-        var cls = 'quiz-opt'; if (Q.picked >= 0) { if (oi === q.a) cls += ' ok'; else if (pos === Q.picked) cls += ' no'; }
-        return '<button type="button" class="' + cls + '" data-qo="' + pos + '"' + (Q.picked >= 0 ? ' disabled' : '') + '>' + esc(ar() ? q.o[oi] : q.oe[oi]) + '</button>';
-      }).join('');
-      var pct = Math.round(Q.i / 7 * 100);
-      body = '<div class="rounded-3xl border border-gold/40 bg-cream-light p-6 sm:p-8"><div class="h-2 rounded-full bg-gold/20 mb-5 overflow-hidden"><div class="h-full bg-gold" style="width:' + pct + '%;transition:width .4s"></div></div>' +
-        '<div class="text-xs font-bold text-gold-dark mb-2">' + T('السؤال', 'Question') + ' ' + (Q.i + 1) + ' / 7</div><h3 class="text-lg sm:text-xl font-extrabold text-forest mb-5 leading-relaxed">' + esc(ar() ? q.q : q.qe) + '</h3><div class="space-y-3">' + opts + '</div>' +
-        (Q.picked >= 0 ? '<div class="mt-5 p-3 rounded-xl bg-white border border-gold/30 text-sm text-charcoal/80">' + (ar() ? esc(q.e) : '') + '</div><div class="mt-4 text-end"><button type="button" data-qn="1" class="px-6 py-2.5 rounded-xl bg-forest text-white font-bold">' + (Q.i >= 6 ? T('النتيجة', 'See result') : T('التالي', 'Next')) + '</button></div>' : '') + '</div>';
-    }
-    qm.innerHTML = head + body;
-  }
-  if (qm) {
-    renderQuiz();
-    qm.addEventListener('click', function (e) {
-      var t = e.target.closest('[data-qs],[data-qo],[data-qn]'); if (!t) return;
-      if (t.hasAttribute('data-qs')) { quizStart(); renderQuiz(); }
-      else if (t.hasAttribute('data-qo') && Q.picked < 0) { var pos = +t.getAttribute('data-qo'); Q.picked = pos; if (Q.order[Q.i][pos] === QS[Q.i].a) { Q.score++; confetti(30); } renderQuiz(); }
-      else if (t.hasAttribute('data-qn')) { if (Q.i >= 6) { Q.done = true; if (Q.score >= 6) confetti(150); } else { Q.i++; Q.picked = -1; } renderQuiz(); }
-    });
-  }
+    addEventListener('keydown', function (e) { if (e.key === 'Escape' && !hub.classList.contains('hidden')) closeFunHub(); });
+    kidsNewGame();
+  })();
 
   /* keep dynamic UI in sync with the language switch (the module's toggleLanguage runs window.__langHooks) */
-  (window.__langHooks = window.__langHooks || []).push(function () { renderKids(); renderQuiz(); });
+  (window.__langHooks = window.__langHooks || []).push(function () { setFab(); if (!hub.classList.contains('hidden')) renderHub(); });
 })();
 </script>
 
