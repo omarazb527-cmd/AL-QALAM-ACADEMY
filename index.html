@@ -66,7 +66,7 @@
   <!-- Google Fonts: Amiri (Calligraphic Arabic), Cairo (Modern Arabic UI), Plus Jakarta Sans (English) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Aref+Ruqaa:wght@400;700&family=Reem+Kufi:wght@400;700&family=Mirza:wght@400;700&display=swap" rel="stylesheet" />
 
   <!-- Tailwind Custom Theme Configuration -->
   <script>
@@ -284,6 +284,68 @@
     .rep-table th { background: #EDF5F1; color: #143B2B; font-weight: 800; padding: 8px 10px; border: 1px solid #D4E7DE; text-align: start; }
     .rep-table td { padding: 7px 10px; border: 1px solid #E5DFD0; color: #1E2923; }
     .rep-table tr:nth-child(even) td { background: #FCFBF7; }
+  
+    /* ===== Creative additions: hero reveal + ink trail + calligraphy tool ===== */
+    @keyframes qalamRevealRtl { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+    @keyframes qalamRevealLtr { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+    html[dir="rtl"] #hero h1 { animation: qalamRevealRtl 1.6s cubic-bezier(.65,0,.25,1) .2s both; }
+    html[dir="ltr"] #hero h1 { animation: qalamRevealLtr 1.6s cubic-bezier(.65,0,.25,1) .2s both; }
+    #inkTrail { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:5; }
+    .cal-style-btn { padding:.55rem .5rem; border-radius:.75rem; border:2px solid rgba(197,160,89,.45); color:#F7F4EB; font-size:1.25rem; line-height:1.3; transition:all .15s; }
+    .cal-style-btn:hover { background:rgba(197,160,89,.15); }
+    .cal-style-btn[aria-checked="true"] { background:#C5A059; color:#0E2A1E; border-color:#DFC38A; }
+    @media (prefers-reduced-motion: reduce) {
+      html[dir="rtl"] #hero h1, html[dir="ltr"] #hero h1 { animation: none; }
+    }
+  
+    /* ===== Certificates tab ===== */
+    .cert-in { width:100%; padding:.6rem .85rem; border-radius:.75rem; border:1px solid rgba(197,160,89,.45); background:#FCFBF7; font-size:.875rem; outline:none; }
+    .cert-in:focus { background:#fff; border-color:#143B2B; }
+    #certPrintArea { display:none; }
+    @media print {
+      body > *:not(#certPrintArea) { display:none !important; }
+      #certPrintArea { display:block !important; }
+      #certPrintArea img { width:100%; height:auto; display:block; }
+      @page { size: A4 landscape; margin: 0; }
+    }
+  
+    /* ===== Creative: progress pen line, pen cursor, reveal, kids corner, quiz ===== */
+    #qalamProgress { position:fixed; top:0; inset-inline-start:0; height:4px; width:0; z-index:60; background:linear-gradient(90deg,#143B2B,#C5A059,#DFC38A); border-radius:0 4px 4px 0; transition:width .08s linear; pointer-events:none; }
+    html[dir="rtl"] #qalamProgress { border-radius:4px 0 0 4px; }
+    @media (hover:hover) and (pointer:fine) {
+      body { cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M4 29l1.6-7L22 5.600c1.200-1.200 3.100-1.200 4.300 0s1.200 3.100 0 4.300L9.900 26.400z' fill='%23143B2B'/%3E%3Cpath d='M4 29l1.600-7 5.400 5.400z' fill='%23C5A059'/%3E%3C/svg%3E") 3 29, auto; }
+      a, button, select, summary, label, [onclick], input[type="checkbox"], input[type="file"] { cursor:pointer; }
+      input[type="text"], input[type="email"], input[type="search"], input[type="tel"], input[type="url"], input[type="password"], textarea { cursor:text; }
+    }
+    html.fx .fx-reveal { opacity:0; transform:translateY(28px); transition:opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+    html.fx .fx-reveal.in { opacity:1; transform:none; }
+    #heroLetters { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
+
+    .fun-kids { background:linear-gradient(180deg,#FFF9EA 0%,#F3F8F4 100%); }
+    .fun-kids-bg { background-image:radial-gradient(circle at 12% 20%,rgba(224,122,95,.16) 0,transparent 38%),radial-gradient(circle at 88% 70%,rgba(61,132,168,.16) 0,transparent 40%),radial-gradient(circle at 50% 100%,rgba(197,160,89,.18) 0,transparent 45%); }
+    .kid-tab { padding:.6rem 1.25rem; border-radius:9999px; font-weight:800; font-size:.95rem; border:2px solid #143B2B; color:#143B2B; background:#fff; transition:all .15s; }
+    .kid-tab[aria-selected="true"] { background:#143B2B; color:#fff; box-shadow:0 6px 0 #0E2A1E; transform:translateY(-2px); }
+    .kid-tile { aspect-ratio:1; border-radius:1.1rem; display:flex; align-items:center; justify-content:center; font-family:'Amiri',serif; font-weight:700; font-size:2.1rem; color:#fff; border:0; box-shadow:0 5px 0 rgba(0,0,0,.18); transition:transform .12s, box-shadow .12s; }
+    .kid-tile:hover { transform:translateY(-3px) rotate(-3deg); }
+    .kid-tile:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.18); }
+    .kid-tile[aria-pressed="true"] { outline:4px solid #143B2B; outline-offset:2px; }
+    .kid-card { background:#fff; border-radius:1.5rem; border:3px solid #143B2B; box-shadow:0 8px 0 #143B2B; }
+    .kid-opt { font-family:'Amiri',serif; font-weight:700; font-size:2.6rem; padding:.6rem 0; border-radius:1rem; border:3px solid #C5A059; background:#FFFDF6; color:#143B2B; box-shadow:0 5px 0 #C5A059; transition:transform .1s; }
+    .kid-opt:hover { transform:translateY(-3px); }
+    .kid-opt.ok { background:#34A853; color:#fff; border-color:#1E7B37; box-shadow:0 5px 0 #1E7B37; animation:kidPop .5s; }
+    .kid-opt.no { background:#E5604D; color:#fff; border-color:#B03D2D; box-shadow:0 5px 0 #B03D2D; animation:kidShake .4s; }
+    .kid-emoji { font-size:6rem; line-height:1; display:inline-block; animation:kidFloat 2.6s ease-in-out infinite; }
+    @keyframes kidFloat { 0%,100% { transform:translateY(0) rotate(-3deg); } 50% { transform:translateY(-10px) rotate(3deg); } }
+    @keyframes kidPop { 0% { transform:scale(1); } 50% { transform:scale(1.18); } 100% { transform:scale(1); } }
+    @keyframes kidShake { 0%,100% { transform:translateX(0); } 25% { transform:translateX(-8px); } 75% { transform:translateX(8px); } }
+    .kid-star { display:inline-block; font-size:1.6rem; filter:grayscale(1); opacity:.35; transition:all .3s; }
+    .kid-star.on { filter:none; opacity:1; animation:kidPop .5s; }
+    .quiz-opt { display:block; width:100%; text-align:start; padding:.85rem 1.1rem; border-radius:1rem; border:2px solid rgba(197,160,89,.5); background:#FCFBF7; color:#143B2B; font-weight:700; transition:all .15s; }
+    .quiz-opt:hover:not(:disabled) { background:#fff; border-color:#143B2B; transform:translateX(-3px); }
+    .quiz-opt.ok { background:#E7F6EC; border-color:#1E7B37; color:#14532D; }
+    .quiz-opt.no { background:#FDECEA; border-color:#B03D2D; color:#7F1D1D; }
+    #funConfetti { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:90; }
+    @media (prefers-reduced-motion: reduce) { .kid-emoji, .kid-opt.ok, .kid-opt.no, .kid-star.on { animation:none; } html.fx .fx-reveal { opacity:1; transform:none; transition:none; } }
   </style>
 </head>
 <body class="bg-cream text-charcoal antialiased selection:bg-gold/30 selection:text-forest">
@@ -318,6 +380,8 @@
         <!-- Desktop Navigation Links -->
         <nav class="hidden 2xl:flex flex-1 items-center justify-center gap-x-8 mx-10 text-[15px] font-semibold text-charcoal whitespace-nowrap">
           <a href="#about" class="hover:text-forest transition-colors py-2 border-b-2 border-transparent hover:border-gold" data-i18n="nav_about">عن الأكاديمية</a>
+          <a href="#kids" class="hover:text-forest transition-colors py-2 border-b-2 border-transparent hover:border-gold" data-i18n="nav_kids">ركن الصغار</a>
+          <a href="#levelquiz" class="hover:text-forest transition-colors py-2 border-b-2 border-transparent hover:border-gold" data-i18n="nav_quiz">اختبر مستواك</a>
           <a href="#courses" class="hover:text-forest transition-colors py-2 border-b-2 border-transparent hover:border-gold" data-i18n="nav_courses">المسارات والدورات</a>
           <a href="#curricula" class="hover:text-forest transition-colors py-2 border-b-2 border-transparent hover:border-gold" data-i18n="nav_curricula">المناهج</a>
           <a href="#programs" class="hover:text-forest transition-colors py-2 border-b-2 border-transparent hover:border-gold" data-i18n="nav_programs">برامج الأطفال</a>
@@ -346,6 +410,8 @@
       <!-- Mobile Dropdown Menu -->
       <div id="mobileMenu" class="hidden 2xl:hidden pb-4 pt-2 border-t border-gold/20 space-y-1">
         <a href="#about" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-forest-50 text-forest" data-i18n="nav_about">عن الأكاديمية</a>
+        <a href="#kids" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-forest-50 text-forest" data-i18n="nav_kids">ركن الصغار</a>
+        <a href="#levelquiz" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-forest-50 text-forest" data-i18n="nav_quiz">اختبر مستواك</a>
         <a href="#courses" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-forest-50 text-forest" data-i18n="nav_courses">المسارات والدورات</a>
         <a href="#curricula" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-forest-50 text-forest" data-i18n="nav_curricula">المناهج</a>
         <a href="#programs" onclick="toggleMobileMenu()" class="block px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-forest-50 text-forest" data-i18n="nav_programs">برامج الأطفال</a>
@@ -473,6 +539,58 @@
         </div>
         <div class="anim-slot" data-anim-slot="hero"></div>
       </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- CREATIVE: WRITE YOUR NAME IN ARABIC CALLIGRAPHY                       -->
+    <!-- ===================================================================== -->
+    <section id="calligraphy" class="py-16 lg:py-20 bg-forest text-cream relative overflow-hidden border-b-4 border-gold">
+      <div class="pointer-events-none absolute -top-24 -start-24 w-80 h-80 rounded-full bg-gold/10 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 -end-24 w-96 h-96 rounded-full bg-forest-light/60 blur-3xl"></div>
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="text-center mb-8">
+          <div class="inline-block px-4 py-1.5 rounded-full border border-gold/50 text-gold-light text-xs font-bold tracking-wider mb-3" data-i18n="cal_badge">✒️ جرّب بنفسك</div>
+          <h2 class="font-calligraphy text-3xl sm:text-4xl lg:text-5xl font-bold text-gold-light mb-3" data-i18n="cal_title">اكتب اسمك بالخط العربي</h2>
+          <p class="text-cream/80 max-w-xl mx-auto text-sm sm:text-base" data-i18n="cal_sub">اكتب اسمك وشوف القلم بيكتبه بأجمل الخطوط، وحمّله صورة وشاركه مع أصحابك.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-4 space-y-4">
+            <label class="block">
+              <span class="block text-sm font-bold text-gold-light mb-1.5" data-i18n="cal_label">اسمك</span>
+              <input id="calName" type="text" maxlength="30" autocomplete="off" class="w-full px-4 py-3 rounded-xl bg-cream-light text-forest font-bold text-lg border-2 border-gold/40 focus:border-gold focus:outline-none" />
+            </label>
+            <div>
+              <span class="block text-sm font-bold text-gold-light mb-1.5" data-i18n="cal_style">نوع الخط</span>
+              <div id="calStyles" class="grid grid-cols-2 gap-2" role="radiogroup"></div>
+            </div>
+            <p id="calNote" class="text-xs text-gold-light/90 min-h-[1.25rem]"></p>
+          </div>
+
+          <div class="lg:col-span-8">
+            <div class="rounded-3xl p-1.5 bg-gradient-to-b from-gold to-gold-dark shadow-2xl">
+              <canvas id="calCanvas" width="1200" height="630" class="w-full h-auto rounded-[1.25rem] block bg-cream-light" role="img" aria-label="Calligraphy preview"></canvas>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-3 mt-4">
+              <button type="button" id="calReplay" class="px-5 py-2.5 rounded-xl border border-gold/60 text-gold-light hover:bg-gold/15 font-bold text-sm transition-colors" data-i18n="cal_replay">↻ أعد الكتابة</button>
+              <button type="button" id="calDownload" class="px-5 py-2.5 rounded-xl bg-gold hover:bg-gold-light text-forest-dark font-bold text-sm shadow-gold transition-colors" data-i18n="cal_download">⬇ حمّلها صورة</button>
+              <button type="button" id="calShare" class="px-5 py-2.5 rounded-xl bg-cream hover:bg-white text-forest font-bold text-sm transition-colors" data-i18n="cal_share">↗ شاركها</button>
+              <button type="button" onclick="openTrialModal()" class="px-5 py-2.5 rounded-xl border-2 border-cream/60 hover:bg-cream/10 text-cream font-bold text-sm transition-colors" data-i18n="cal_cta">🎁 جرّب حصة مجانية</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- CREATIVE: KIDS CORNER (letters game) + ADULTS LEVEL QUIZ              -->
+    <!-- ===================================================================== -->
+    <section id="kids" class="py-16 lg:py-20 relative overflow-hidden border-b border-gold/25 fun-kids">
+      <div class="pointer-events-none absolute inset-0 fun-kids-bg"></div>
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10"><div id="kidsMount"></div></div>
+    </section>
+    <section id="levelquiz" class="py-16 lg:py-20 bg-white border-b border-gold/25">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8"><div id="quizMount"></div></div>
     </section>
 
     <!-- ===================================================================== -->
@@ -1015,6 +1133,7 @@
           <button type="button" onclick="switchAdminTab('students')" id="tabBtn_students" class="admin-tab-btn adm-item"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg><span>الطلاب (الحسابات)</span><span id="adminStudentsCountBadge" class="hidden adm-push px-2 py-0.5 rounded-full text-[11px] bg-red-600 text-white font-bold">0</span></button>
           <button type="button" onclick="switchAdminTab('teachers')" id="tabBtn_teachers" class="admin-tab-btn adm-item"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg><span>إدارة المعلمين</span></button>
           <button type="button" onclick="switchAdminTab('teacherAcc')" id="tabBtn_teacherAcc" class="admin-tab-btn adm-item"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg><span>حسابات المعلمين</span></button>
+          <button type="button" onclick="switchAdminTab('certificates')" id="tabBtn_certificates" class="admin-tab-btn adm-item"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg><span>شهادات التكريم</span></button>
           <div class="adm-group">محتوى الموقع</div>
           <button type="button" onclick="switchAdminTab('specialties')" id="tabBtn_specialties" class="admin-tab-btn adm-item"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg><span>التخصصات</span></button>
           <button type="button" onclick="switchAdminTab('courses')" id="tabBtn_courses" class="admin-tab-btn adm-item"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg><span>الدورات وأسعار الحصص</span></button>
@@ -1369,6 +1488,11 @@
           <div id="adminAnimList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
 
+        <!-- ===== CERTIFICATES (honor certificates generator, rendered by QalamCert) ===== -->
+        <div id="adminTab_certificates" class="admin-tab-panel hidden space-y-4">
+          <div id="adminCertMount"></div>
+        </div>
+
         <div id="adminTab_settings" class="admin-tab-panel hidden">
           <div class="bg-white rounded-2xl p-6 border border-gold/30 shadow-sm max-w-xl mx-auto space-y-5">
             <h4 class="font-bold text-forest text-lg border-b border-gold/20 pb-2">إعدادات الأكاديمية والأمان</h4>
@@ -1669,6 +1793,17 @@
     // =========================================================================
     const I18N = {
       ar: {
+        cal_badge: '✒️ جرّب بنفسك',
+        cal_title: 'اكتب اسمك بالخط العربي',
+        cal_sub: 'اكتب اسمك وشوف القلم بيكتبه بأجمل الخطوط، وحمّله صورة وشاركه مع أصحابك.',
+        cal_label: 'اسمك',
+        cal_style: 'نوع الخط',
+        cal_replay: '↻ أعد الكتابة',
+        cal_download: '⬇ حمّلها صورة',
+        cal_share: '↗ شاركها',
+        cal_cta: '🎁 جرّب حصة مجانية',
+        nav_kids: 'ركن الصغار',
+        nav_quiz: 'اختبر مستواك',
         nav_courses: 'المسارات والدورات',
         nav_pricing: 'الباقات والأسعار',
         nav_teachers: 'نخبة المعلمين',
@@ -1802,6 +1937,17 @@
         per_month: '/ شهرياً'
       },
       en: {
+        nav_kids: 'Kids Corner',
+        nav_quiz: 'Level Quiz',
+        cal_badge: '✒️ Try it yourself',
+        cal_title: 'Write your name in Arabic calligraphy',
+        cal_sub: 'Type your name, watch the pen write it in beautiful scripts, then download and share it.',
+        cal_label: 'Your name',
+        cal_style: 'Script style',
+        cal_replay: '↻ Write again',
+        cal_download: '⬇ Download image',
+        cal_share: '↗ Share',
+        cal_cta: '🎁 Try a free class',
         nav_courses: 'Courses',
         nav_pricing: 'Packages & Pricing',
         nav_teachers: 'Our Teachers',
@@ -2563,6 +2709,7 @@
         }
       });
       renderAll();
+      (window.__langHooks || []).forEach(f => { try { f(); } catch (e) { console.warn(e); } });
     };
 
     window.setPricingCourseFilter = function(courseId) {
@@ -3144,7 +3291,10 @@
           ${stat(cnt('excused'), sx('غياب بإذن', 'Excused'), 'bg-gold/20 text-forest')}
         </div>
         <h4 class="text-sm font-bold text-forest mb-2">${sx('حصصي القادمة', 'My upcoming sessions')}</h4>
-        <div id="spSessions" class="space-y-2"></div>`;
+        <div id="spSessions" class="space-y-2"></div>
+        <h4 class="text-sm font-bold text-forest mt-5 mb-2">${sx('شهاداتي', 'My certificates')} 🏅</h4>
+        <div id="spCerts" class="space-y-2"></div>`;
+      loadStudentCerts();
       renderStudentSessions();
       tickStudentDashboard();
     }
@@ -3340,6 +3490,40 @@
       return t;
     }
     const byId = id => document.getElementById(id);
+    // ---------------- Honor certificates bridge (used by the QalamCert component) ----------------
+    window.showToast = window.showToast || showToast;
+    window.QalamCertBridge = {
+      async listTypes() { const s = await getDocs(collection(db, 'certTypes')); return s.docs.map(d => ({ id: d.id, ...d.data() })); },
+      async saveType(t) { await setDoc(doc(db, 'certTypes', t.id), { label: t.label, title: t.title, intro: t.intro, body: t.body, order: t.order || 0, updatedAtMs: Date.now() }); },
+      async deleteType(id) { await deleteDoc(doc(db, 'certTypes', id)); },
+      async getSig(uid) { const s = await getDoc(doc(db, 'signatures', uid)); return s.exists() ? (s.data().dataUrl || null) : null; },
+      async saveSig(uid, url) { await setDoc(doc(db, 'signatures', uid), { dataUrl: url, updatedAtMs: Date.now() }); },
+      async deleteSig(uid) { await deleteDoc(doc(db, 'signatures', uid)); },
+      async issue(rec) { const r = await addDoc(collection(db, 'certificates'), rec); return r.id; },
+      async remove(id) { await deleteDoc(doc(db, 'certificates', id)); },
+      async list(scope) {
+        let q;
+        if (scope.all) q = collection(db, 'certificates');
+        else if (scope.teacherId) q = query(collection(db, 'certificates'), where('teacherId', '==', scope.teacherId));
+        else q = query(collection(db, 'certificates'), where('studentId', '==', scope.studentId));
+        const s = await getDocs(q);
+        return s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+      }
+    };
+    const certUid = () => (auth && auth.currentUser ? auth.currentUser.uid : '');
+    let adminCertCtl = null;
+    function mountAdminCerts() {
+      const el = byId('adminCertMount');
+      if (!el || !window.QalamCert) return;
+      if (adminCertCtl) { adminCertCtl.refreshStudents(); adminCertCtl.redraw(); return; }
+      adminCertCtl = window.QalamCert.mount(el, { role: 'admin', uid: certUid, getStudents: () => state.students || [], defaultSigner: { name: '', title: 'مدير أكاديمية القلم' } });
+    }
+    async function loadStudentCerts() {
+      const box = byId('spCerts');
+      if (!box || !studentUser || !window.QalamCert) return;
+      try { window.QalamCert.renderList(box, await window.QalamCertBridge.list({ studentId: studentUser.uid })); }
+      catch (e) { console.warn('certs:', e); box.innerHTML = ''; }
+    }
     const ATT_LABEL = { present: 'حضر', absent: 'غائب', excused: 'غياب بإذن' };
 
     // ---------------------------- teacher dashboard ----------------------------
@@ -3582,8 +3766,19 @@
         <div id="tdCancelledWrap" class="mb-5"></div>
         <h4 class="text-sm font-bold text-forest mb-2">حصص الشهر المنتهية</h4>
         <div id="tdPast" class="space-y-2 mb-5"></div>
+        <details id="tdCertDetails" class="rounded-2xl border border-gold/30 bg-cream-light p-4 mb-5">
+          <summary class="cursor-pointer text-sm font-bold text-forest">🏅 شهادات التكريم لطلابي (بختم الأكاديمية)</summary>
+          <div id="tdCertMount" class="mt-4"></div>
+        </details>
         <h4 class="text-sm font-bold text-forest mb-2">طلابي</h4>
         <div id="tdStudents" class="space-y-2"></div>`;
+      const certDet = byId('tdCertDetails');
+      if (certDet) certDet.addEventListener('toggle', () => {
+        const mnt = byId('tdCertMount');
+        if (certDet.open && mnt && window.QalamCert) {
+          window.QalamCert.mount(mnt, { role: 'teacher', uid: certUid, teacherId: portalUser.teacherId, getStudents: () => (tdata && tdata.students) || [], defaultSigner: { name: portalUser.name || '', title: 'معلم بأكاديمية القلم' } });
+        }
+      });
     }
 
     function tdSessionEnd(s) { return (Number(s.startMs) || 0) + (Number(s.durationMin) || 45) * 60000; }
@@ -4500,6 +4695,7 @@
       toggleAdminSidebar(false);
       const body = document.getElementById('admBody');
       if (body) body.scrollTop = 0;
+      if (tabName === 'certificates') mountAdminCerts();
     };
 
     function highlightEditCard(cardId) {
@@ -6562,5 +6758,941 @@
     // Boot application
     initFirebaseAndData();
   </script>
+<script>
+/* Creative additions: hero ink trail + "write your name in Arabic calligraphy" tool */
+(function () {
+  'use strict';
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var isAr = function () { return document.documentElement.lang !== 'en'; };
+
+  /* ---------- 1) Ink trail in the hero ---------- */
+  (function inkTrail() {
+    var hero = document.getElementById('hero');
+    if (!hero || reduced) return;
+    var cv = document.createElement('canvas');
+    cv.id = 'inkTrail';
+    hero.appendChild(cv);
+    var ctx = cv.getContext('2d');
+    var pts = [], raf = 0, last = null;
+    function size() {
+      var r = hero.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = r.width * d; cv.height = r.height * d;
+      ctx.setTransform(d, 0, 0, d, 0, 0);
+    }
+    size(); window.addEventListener('resize', size);
+    function add(e, drop) {
+      var r = hero.getBoundingClientRect();
+      var x = e.clientX - r.left, y = e.clientY - r.top;
+      if (last && !drop) {
+        var dx = x - last.x, dy = y - last.y, dist = Math.hypot(dx, dy);
+        var steps = Math.max(1, Math.floor(dist / 4));
+        for (var i = 1; i <= steps; i++) pts.push({ x: last.x + dx * i / steps, y: last.y + dy * i / steps, a: 1, s: 1.6 + Math.random() * 1.2 });
+      } else {
+        pts.push({ x: x, y: y, a: 1, s: drop ? 10 : 2 });
+      }
+      last = { x: x, y: y };
+      if (!raf) raf = requestAnimationFrame(tick);
+    }
+    function tick() {
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      for (var i = pts.length - 1; i >= 0; i--) {
+        var p = pts[i];
+        p.a -= 0.018;
+        if (p.a <= 0) { pts.splice(i, 1); continue; }
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(20,59,43,' + (p.a * 0.55).toFixed(3) + ')';
+        ctx.arc(p.x, p.y, p.s * (0.6 + p.a * 0.4), 0, 6.2832);
+        ctx.fill();
+      }
+      raf = pts.length ? requestAnimationFrame(tick) : 0;
+      if (!pts.length) ctx.clearRect(0, 0, cv.width, cv.height);
+    }
+    hero.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') add(e, false); });
+    hero.addEventListener('pointerleave', function () { last = null; });
+    hero.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('a,button,input')) return;
+      for (var i = 0; i < 5; i++) add({ clientX: e.clientX + (Math.random() - .5) * 14, clientY: e.clientY + (Math.random() - .5) * 14 }, true);
+    });
+  })();
+
+  /* ---------- 2) Name in Arabic calligraphy ---------- */
+  (function calligraphy() {
+    var input = document.getElementById('calName');
+    var canvas = document.getElementById('calCanvas');
+    if (!input || !canvas) return;
+    var ctx = canvas.getContext('2d');
+    var stylesBox = document.getElementById('calStyles');
+    var note = document.getElementById('calNote');
+    var STYLES = [
+      { id: 'naskh',  font: 'Amiri',       ar: 'نسخ',   en: 'Naskh' },
+      { id: 'ruqaa',  font: 'Aref Ruqaa',  ar: 'رقعة',  en: 'Ruqʿah' },
+      { id: 'kufi',   font: 'Reem Kufi',   ar: 'كوفي',  en: 'Kufi' },
+      { id: 'mirza',  font: 'Mirza',       ar: 'فارسي', en: 'Nastaʿliq-style' }
+    ];
+    var cur = STYLES[1];
+    var progress = 1, anim = 0;
+
+    /* Basic Latin -> Arabic transliteration (approximate) with a few common names */
+    var COMMON = { mohamed:'محمد', muhammad:'محمد', mohammed:'محمد', mohammad:'محمد', ahmed:'أحمد', ahmad:'أحمد', omar:'عمر', umar:'عمر', ali:'علي', yusuf:'يوسف', youssef:'يوسف', yousef:'يوسف', ibrahim:'إبراهيم', ismail:'إسماعيل', hassan:'حسن', hussein:'حسين', hussain:'حسين', khalid:'خالد', abdullah:'عبد الله', abdallah:'عبد الله', mustafa:'مصطفى', mahmoud:'محمود', hamza:'حمزة', bilal:'بلال', zakaria:'زكريا', idris:'إدريس', aisha:'عائشة', fatima:'فاطمة', khadija:'خديجة', maryam:'مريم', mariam:'مريم', sara:'سارة', sarah:'سارة', zainab:'زينب', zaynab:'زينب', layla:'ليلى', leila:'ليلى', noor:'نور', nour:'نور', amina:'آمنة', hana:'هناء', salma:'سلمى', yasmin:'ياسمين', asma:'أسماء', ruqayya:'رقية', safiya:'صفية', hajar:'هاجر', sumaya:'سمية' };
+    var DI = { sh:'ش', kh:'خ', gh:'غ', th:'ث', dh:'ذ', ch:'تش', ph:'ف', ee:'ي', oo:'و', aa:'ا' };
+    var MONO = { a:'ا', b:'ب', c:'ك', d:'د', e:'ي', f:'ف', g:'ج', h:'ه', i:'ي', j:'ج', k:'ك', l:'ل', m:'م', n:'ن', o:'و', p:'ب', q:'ق', r:'ر', s:'س', t:'ت', u:'و', v:'ف', w:'و', x:'كس', y:'ي', z:'ز' };
+    function translit(s) {
+      return s.trim().split(/\s+/).map(function (w) {
+        var lw = w.toLowerCase();
+        if (COMMON[lw]) return COMMON[lw];
+        var out = '', i = 0;
+        while (i < lw.length) {
+          var two = lw.substr(i, 2);
+          if (DI[two]) { out += DI[two]; i += 2; continue; }
+          var ch = lw[i];
+          if (MONO[ch]) {
+            // skip inner short vowels to mimic Arabic spelling (keep first letter)
+            if (i > 0 && 'aeiou'.indexOf(ch) > -1 && i < lw.length - 1 && ch !== 'o' && ch !== 'u') { i++; continue; }
+            out += MONO[ch];
+          }
+          i++;
+        }
+        return out;
+      }).join(' ');
+    }
+    var HAS_AR = /[؀-ۿ]/, HAS_LAT = /[A-Za-z]/;
+    function arabicText() {
+      var v = input.value.trim();
+      if (!v) return { text: isAr() ? 'اسمك هنا' : 'اسمك', placeholder: true, approx: false };
+      if (HAS_AR.test(v) && !HAS_LAT.test(v)) return { text: v, approx: false };
+      if (HAS_LAT.test(v)) return { text: translit(v.replace(/[^A-Za-z\s'\-]/g, '')) || v, approx: true };
+      return { text: v, approx: false };
+    }
+
+    function frame() {
+      var w = canvas.width, h = canvas.height;
+      ctx.fillStyle = '#FCFBF7'; ctx.fillRect(0, 0, w, h);
+      // dotted pattern like the site
+      ctx.fillStyle = 'rgba(197,160,89,.18)';
+      for (var x = 14; x < w; x += 28) for (var y = 14; y < h; y += 28) { ctx.beginPath(); ctx.arc(x, y, 1.2, 0, 6.2832); ctx.fill(); }
+      // double gold frame
+      ctx.strokeStyle = '#C5A059'; ctx.lineWidth = 6; ctx.strokeRect(26, 26, w - 52, h - 52);
+      ctx.lineWidth = 2; ctx.strokeRect(42, 42, w - 84, h - 84);
+      // corner diamonds
+      ctx.fillStyle = '#C5A059';
+      [[42, 42], [w - 42, 42], [42, h - 42], [w - 42, h - 42]].forEach(function (c) {
+        ctx.save(); ctx.translate(c[0], c[1]); ctx.rotate(Math.PI / 4); ctx.fillRect(-9, -9, 18, 18); ctx.restore();
+      });
+    }
+    function draw(p) {
+      var t = arabicText();
+      frame();
+      var w = canvas.width, h = canvas.height;
+      ctx.save();
+      ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      var size = 260, maxW = w - 220, fam = '"' + cur.font + '", serif';
+      ctx.font = '700 ' + size + 'px ' + fam;
+      var m = ctx.measureText(t.text).width;
+      if (m > maxW) { size = Math.max(60, Math.floor(size * maxW / m)); ctx.font = '700 ' + size + 'px ' + fam; m = ctx.measureText(t.text).width; }
+      var cx = w / 2, cy = h / 2 - 10;
+      // reveal region from the right edge of the text towards the left
+      var left = cx - m / 2 - 20, right = cx + m / 2 + 20, edge = right - (right - left) * p;
+      ctx.beginPath(); ctx.rect(edge, 0, w, h); ctx.clip();
+      ctx.fillStyle = t.placeholder ? 'rgba(20,59,43,.28)' : '#143B2B';
+      ctx.shadowColor = 'rgba(20,59,43,.25)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3;
+      ctx.fillText(t.text, cx, cy);
+      ctx.restore();
+      // pen nib glow at the writing edge while animating
+      if (p < 1) {
+        ctx.fillStyle = 'rgba(197,160,89,.9)';
+        ctx.beginPath(); ctx.arc(edge, cy + size * 0.12, 7, 0, 6.2832); ctx.fill();
+      }
+      // footer signature
+      ctx.save(); ctx.direction = 'ltr'; ctx.textAlign = 'center';
+      ctx.font = '600 24px "Plus Jakarta Sans", Cairo, sans-serif'; ctx.fillStyle = '#9E7C3B';
+      ctx.fillText('AL QALAM ACADEMY  •  أكاديمية القلم', w / 2, h - 70);
+      ctx.restore();
+      note.textContent = t.approx ? (isAr() ? 'كتابة تقريبية من الحروف اللاتينية. لو الإملاء مش مظبوط، اكتب اسمك بالعربي.' : 'Approximate transliteration. For exact spelling, type your name in Arabic.') : '';
+    }
+    function play() {
+      cancelAnimationFrame(anim);
+      if (reduced) { draw(1); return; }
+      var t0 = performance.now(), dur = 1500;
+      (function step(now) {
+        var k = Math.min(1, (now - t0) / dur);
+        progress = 1 - Math.pow(1 - k, 3);
+        draw(progress);
+        if (k < 1) anim = requestAnimationFrame(step);
+      })(t0);
+    }
+    function ready(cb) {
+      var load = STYLES.map(function (s) { return document.fonts && document.fonts.load('700 80px "' + s.font + '"', 'ابتث'); });
+      Promise.all(load).then(cb, cb);
+    }
+
+    function buildStyles() {
+      stylesBox.innerHTML = '';
+      STYLES.forEach(function (s) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'cal-style-btn'; b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', s === cur ? 'true' : 'false');
+        b.style.fontFamily = '"' + s.font + '", serif';
+        b.textContent = isAr() ? s.ar : s.en;
+        b.addEventListener('click', function () { cur = s; buildStyles(); play(); });
+        stylesBox.appendChild(b);
+      });
+    }
+    function setPlaceholder() { input.placeholder = isAr() ? 'مثال: محمد أو Omar' : 'e.g. Omar or محمد'; }
+
+    var deb;
+    input.addEventListener('input', function () { clearTimeout(deb); deb = setTimeout(play, 350); });
+    document.getElementById('calReplay').addEventListener('click', play);
+
+    function toBlob(cb) { canvas.toBlob(cb, 'image/png'); }
+    document.getElementById('calDownload').addEventListener('click', function () {
+      draw(1);
+      toBlob(function (blob) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = 'al-qalam-name.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      });
+    });
+    document.getElementById('calShare').addEventListener('click', function () {
+      draw(1);
+      toBlob(function (blob) {
+        var file = new File([blob], 'al-qalam-name.png', { type: 'image/png' });
+        var msg = isAr() ? 'اسمي بالخط العربي من أكاديمية القلم ✒️' : 'My name in Arabic calligraphy by Al Qalam Academy ✒️';
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], text: msg, url: location.href.split('#')[0] }).catch(function () {});
+        } else if (navigator.share) {
+          navigator.share({ text: msg, url: location.href.split('#')[0] }).catch(function () {});
+        } else { document.getElementById('calDownload').click(); }
+      });
+    });
+
+    (window.__langHooks = window.__langHooks || []).push(function () { buildStyles(); setPlaceholder(); draw(progress); });
+
+    buildStyles(); setPlaceholder();
+    draw(0);
+    ready(function () {
+      // play the first reveal when the section scrolls into view
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); play(); } }, { threshold: .35 });
+        io.observe(canvas);
+      } else play();
+    });
+  })();
+})();
+</script>
+
+
+
+<script>
+/* AL QALAM: honor-certificates component (admin + teacher + student view).
+   Canvas based: PNG / PDF / print. Data goes through window.QalamCertBridge (Firestore, defined in the module script). */
+(function () {
+  'use strict';
+  var W = 2000, H = 1414;
+  var THEMES = {
+    green:    { name: 'أخضر وذهبي', primary: '#143B2B', accent: '#C5A059', dark: '#9E7C3B', ink: '#1E2923' },
+    navy:     { name: 'كحلي وذهبي', primary: '#14284B', accent: '#C5A059', dark: '#9E7C3B', ink: '#1B2233' },
+    burgundy: { name: 'عنابي وذهبي', primary: '#6B1F2E', accent: '#C5A059', dark: '#9E7C3B', ink: '#2A1A1D' }
+  };
+  var FONTS = { ruqaa: 'Aref Ruqaa', naskh: 'Amiri', kufi: 'Reem Kufi', mirza: 'Mirza' };
+  var STAMP_BLUE = '#1B3FA0';
+  var DEFAULT_TYPES = [
+    { id: 'def-excel', label: 'تفوق دراسي', title: 'شهادة تفوق', intro: 'تتشرف أكاديمية القلم بتكريم {st}', body: 'تقديرًا لتفوق{h} وجهده المتميز ومثابرته في رحلة التعلم، سائلين الله له دوام التوفيق والسداد.' },
+    { id: 'def-hifz', label: 'إتمام حفظ', title: 'شهادة إتمام حفظ', intro: 'تشهد أكاديمية القلم بأن {st}', body: 'قد أتمّ{h} حفظ {detail} بإتقان وتجويد على أيدي معلمين مجازين، نسأل الله أن ينفعه بما حفظ ويجعله من أهل القرآن.' },
+    { id: 'def-tajweed', label: 'إتقان التجويد', title: 'شهادة إتقان التجويد', intro: 'تتشرف أكاديمية القلم بتكريم {st}', body: 'لإتقان{h} أحكام التجويد وحسن أدائه في تلاوة كتاب الله تعالى، وفقه الله وزاده علمًا.' },
+    { id: 'def-model', label: 'طالب مثالي', title: 'شهادة الطالب المثالي', intro: 'تتشرف أكاديمية القلم بتكريم {st}', body: 'تقديرًا لحسن خلقه والتزامه وانضباطه وتميزه بين زملائه، جعله الله قدوة حسنة وبارك فيه.' },
+    { id: 'def-thanks', label: 'شكر وتقدير', title: 'شهادة شكر وتقدير', intro: 'تتقدم أكاديمية القلم بخالص الشكر والتقدير إلى {ts}', body: 'على جهوده المخلصة وعطائه المتميز في خدمة رسالة الأكاديمية، جزاه الله خير الجزاء.' },
+    { id: 'def-contest', label: 'مسابقة', title: 'شهادة تكريم', intro: 'تتشرف أكاديمية القلم بتكريم {st}', body: 'لحصول{h} على {detail} في مسابقة الأكاديمية، وفقه الله لكل خير.' },
+    { id: 'def-custom', label: 'شهادة مخصصة', title: 'شهادة تكريم', intro: 'تتشرف أكاديمية القلم بتكريم', body: '' }
+  ];
+
+  /* ---------- small helpers ---------- */
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function newNo() {
+    var d = new Date(), yy = String(d.getFullYear()).slice(2), mm = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0');
+    var r = ''; var al = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; for (var i = 0; i < 4; i++) r += al[Math.floor(Math.random() * al.length)];
+    return 'QA-' + yy + mm + dd + '-' + r;
+  }
+  function fill(t, d) {
+    var f = d.gender === 'f';
+    return String(t || '').replace(/\{name\}/g, d.name || '………').replace(/\{detail\}/g, d.detail || '………')
+      .replace(/\{st\}/g, f ? 'الطالبة' : 'الطالب').replace(/\{ts\}/g, f ? 'الأستاذة' : 'الأستاذ').replace(/\{h\}/g, f ? 'ها' : 'ه');
+  }
+  function fmtDate(v, hijri) {
+    if (!v) return { g: '', h: '' };
+    var d = new Date(v + 'T12:00:00'), g = '', h = '';
+    try { g = d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric', calendar: 'gregory' }) + 'م'; } catch (e) { g = v; }
+    if (hijri) { try { h = d.toLocaleDateString('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { h = ''; } }
+    return { g: g, h: h };
+  }
+  function fontsReady() {
+    var l = ['Amiri', 'Aref Ruqaa', 'Reem Kufi', 'Mirza'].map(function (f) { return document.fonts && document.fonts.load('700 60px "' + f + '"', 'ابت'); });
+    return Promise.all(l).catch(function () {});
+  }
+  function toast(msg, type) { if (typeof window.showToast === 'function') window.showToast(msg, type || 'success'); else try { console.log(msg); } catch (e) {} }
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  /* ---------- drawing ---------- */
+  var PEN = new Path2D('M88 14C76 18 57 35 46 58C43 64 41 70 39 76L33 88L24 98L37 91L48 80C56 76 68 65 77 52C74 52 70 53 67 54C75 46 84 34 89 22C90 18 91 13 88 14Z');
+  function wrap(c, text, maxW) {
+    var out = [];
+    String(text).split(/\n/).forEach(function (para) {
+      var words = para.split(/\s+/).filter(Boolean), cur = '';
+      words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (c.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t; });
+      if (cur) out.push(cur);
+    });
+    return out;
+  }
+  function diamondLine(c, x1, x2, y, col) {
+    c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(x1, y); c.lineTo(x2, y); c.stroke();
+    [x1, x2].forEach(function (x) { c.save(); c.translate(x, y); c.rotate(Math.PI / 4); c.fillRect(-7, -7, 14, 14); c.restore(); });
+  }
+  function arcText(c, text, cx, cy, rad, center, bottom, spacing) {
+    var ws = [], total = 0, i;
+    for (i = 0; i < text.length; i++) { ws[i] = c.measureText(text[i]).width; total += ws[i] + (i ? spacing : 0); }
+    var span = total / rad, off = 0;
+    for (i = 0; i < text.length; i++) {
+      var mid = off + ws[i] / 2, a; c.save();
+      if (!bottom) { a = center - span / 2 + mid / rad; c.translate(cx + rad * Math.cos(a), cy + rad * Math.sin(a)); c.rotate(a + Math.PI / 2); }
+      else { a = center + span / 2 - mid / rad; c.translate(cx + rad * Math.cos(a), cy + rad * Math.sin(a)); c.rotate(a - Math.PI / 2); }
+      c.fillText(text[i], 0, 0); c.restore(); off += ws[i] + spacing;
+    }
+  }
+  /* The academy stamp: ALWAYS drawn on every certificate. Blue ink, slightly rotated, stable speckle. */
+  function drawStamp(c, cx, cy, r, rot) {
+    var S = Math.ceil(r * 2 + 30), off = document.createElement('canvas'); off.width = off.height = S;
+    var o = off.getContext('2d'), m = S / 2, rand = rng(20261207);
+    o.strokeStyle = STAMP_BLUE; o.fillStyle = STAMP_BLUE; o.textAlign = 'center'; o.textBaseline = 'middle';
+    o.lineWidth = r * 0.055; o.beginPath(); o.arc(m, m, r, 0, 6.2832); o.stroke();
+    o.lineWidth = r * 0.02; o.beginPath(); o.arc(m, m, r * 0.9, 0, 6.2832); o.stroke();
+    o.lineWidth = r * 0.025; o.beginPath(); o.arc(m, m, r * 0.6, 0, 6.2832); o.stroke();
+    o.direction = 'ltr';
+    o.font = '700 ' + Math.round(r * 0.16) + 'px "Plus Jakarta Sans", Arial, sans-serif';
+    arcText(o, 'AL QALAM ACADEMY', m, m, r * 0.745, -Math.PI / 2, false, r * 0.03);
+    o.font = '700 ' + Math.round(r * 0.13) + 'px "Plus Jakarta Sans", Arial, sans-serif';
+    arcText(o, 'OFFICIAL SEAL', m, m, r * 0.745, Math.PI / 2, true, r * 0.05);
+    o.font = '700 ' + Math.round(r * 0.14) + 'px Arial'; o.fillText('★', m - r * 0.75, m); o.fillText('★', m + r * 0.75, m);
+    o.save(); o.translate(m - r * 0.17, m - r * 0.52); o.scale(r * 0.0027, r * 0.0027); o.fill(PEN); o.restore();
+    o.direction = 'rtl';
+    o.font = '700 ' + Math.round(r * 0.25) + 'px Amiri, serif'; o.fillText('أكاديمية القلم', m, m + r * 0.1);
+    o.lineWidth = r * 0.015; o.beginPath(); o.moveTo(m - r * 0.38, m + r * 0.27); o.lineTo(m + r * 0.38, m + r * 0.27); o.stroke();
+    o.font = '700 ' + Math.round(r * 0.17) + 'px "Aref Ruqaa", Amiri, serif'; o.fillText('مُعتمدة', m, m + r * 0.4);
+    o.globalCompositeOperation = 'destination-out';
+    for (var i = 0; i < 260; i++) {
+      var a = rand() * 6.2832, dd = Math.sqrt(rand()) * r * 1.02;
+      o.globalAlpha = 0.25 + rand() * 0.5; o.beginPath(); o.arc(m + dd * Math.cos(a), m + dd * Math.sin(a), 0.6 + rand() * r * 0.012, 0, 6.2832); o.fill();
+    }
+    c.save(); c.translate(cx, cy); c.rotate(rot); c.globalCompositeOperation = 'multiply'; c.globalAlpha = 0.9; c.drawImage(off, -m, -m); c.restore();
+  }
+  /* d: {name,gender,detail,title,intro,body,en,date,hijri,no,nameFont,theme,signerName,signerTitle} ; sigImg: loaded <img> or null */
+  function paint(canvas, d, sigImg) {
+    canvas.width = W; canvas.height = H;
+    var c = canvas.getContext('2d'), th = THEMES[d.theme] || THEMES.green;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
+    c.fillStyle = '#FCFBF7'; c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(197,160,89,.16)';
+    for (var x = 20; x < W; x += 30) for (var y = 20; y < H; y += 30) { c.beginPath(); c.arc(x, y, 1.4, 0, 6.2832); c.fill(); }
+    c.strokeStyle = th.primary; c.lineWidth = 16; c.strokeRect(36, 36, W - 72, H - 72);
+    c.strokeStyle = th.accent; c.lineWidth = 5; c.strokeRect(62, 62, W - 124, H - 124);
+    c.strokeStyle = th.primary; c.lineWidth = 2; c.strokeRect(78, 78, W - 156, H - 156);
+    [[62, 62], [W - 62, 62], [62, H - 62], [W - 62, H - 62]].forEach(function (p) {
+      c.save(); c.translate(p[0], p[1]); c.rotate(Math.PI / 4); c.fillStyle = th.accent; c.fillRect(-16, -16, 32, 32); c.fillStyle = th.primary; c.fillRect(-7, -7, 14, 14); c.restore();
+    });
+    c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.direction = 'rtl';
+    c.save(); c.translate(W / 2 - 66, 100); c.scale(1.1, 1.1); c.fillStyle = th.primary; c.fill(PEN);
+    c.strokeStyle = th.primary; c.lineWidth = 3.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(24, 101); c.bezierCurveTo(36, 102, 44, 94, 55, 96); c.bezierCurveTo(66, 98, 78, 90, 95, 83); c.stroke(); c.restore();
+    c.fillStyle = th.primary; c.font = '700 66px Amiri, serif'; c.fillText('أكاديمية القلم', W / 2, 290);
+    c.direction = 'ltr'; c.fillStyle = th.dark; c.font = '700 24px "Plus Jakarta Sans", Arial, sans-serif';
+    if ('letterSpacing' in c) c.letterSpacing = '9px'; c.fillText('AL QALAM ACADEMY', W / 2, 336); if ('letterSpacing' in c) c.letterSpacing = '0px';
+    c.direction = 'rtl';
+    var title = fill(d.title, d) || 'شهادة تكريم';
+    c.font = '700 120px "Aref Ruqaa", Amiri, serif'; c.fillStyle = th.dark;
+    var tw = Math.min(c.measureText(title).width, 1100); c.fillText(title, W / 2, 470, 1100);
+    diamondLine(c, 190, W / 2 - tw / 2 - 50, 440, th.accent); diamondLine(c, W / 2 + tw / 2 + 50, W - 190, 440, th.accent);
+    c.font = '500 46px Amiri, serif'; c.fillStyle = th.ink; c.fillText(fill(d.intro, d), W / 2, 552, 1500);
+    var nm = d.name || 'اسم المُكرَّم', fam = '"' + (FONTS[d.nameFont] || 'Aref Ruqaa') + '", Amiri, serif', ns = 150;
+    c.font = '700 ' + ns + 'px ' + fam;
+    while (c.measureText(nm).width > 1350 && ns > 60) { ns -= 6; c.font = '700 ' + ns + 'px ' + fam; }
+    c.fillStyle = d.name ? th.primary : 'rgba(20,59,43,.25)'; c.fillText(nm, W / 2, 730);
+    var nw = Math.min(c.measureText(nm).width + 260, 1500); diamondLine(c, W / 2 - nw / 2, W / 2 + nw / 2, 772, th.accent);
+    var body = fill(d.body, d), bs = 44, lines;
+    do { c.font = '500 ' + bs + 'px Amiri, serif'; lines = wrap(c, body, 1450); bs -= 2; } while (lines.length > 5 && bs > 28);
+    var lh = Math.round((bs + 2) * 1.6), by = 860;
+    c.fillStyle = th.ink; lines.forEach(function (ln, k) { c.fillText(ln, W / 2, by + k * lh); });
+    if (d.en) { c.direction = 'ltr'; c.font = 'italic 500 28px "Plus Jakarta Sans", Arial, sans-serif'; c.fillStyle = th.dark; c.fillText(d.en, W / 2, Math.min(by + lines.length * lh + 14, 1090), 1500); c.direction = 'rtl'; }
+    var px = 560, py = 1215;
+    if (sigImg && sigImg.complete && sigImg.naturalWidth) {
+      var k = Math.min(430 / sigImg.naturalWidth, 170 / sigImg.naturalHeight), iw = sigImg.naturalWidth * k, ih = sigImg.naturalHeight * k;
+      c.drawImage(sigImg, px - iw / 2, py - ih - 6, iw, ih);
+    } else if (d.signerName) {
+      c.font = '700 70px "Aref Ruqaa", Amiri, serif'; c.fillStyle = '#14284B'; c.fillText(d.signerName, px, py - 30, 440);
+    }
+    c.strokeStyle = th.dark; c.lineWidth = 2.5; c.beginPath(); c.moveTo(px - 230, py); c.lineTo(px + 230, py); c.stroke();
+    c.fillStyle = th.primary; c.font = '700 40px Amiri, serif'; c.fillText(d.signerName || '', px, py + 48, 460);
+    c.fillStyle = th.dark; c.font = '500 30px Amiri, serif'; c.fillText(d.signerTitle || '', px, py + 90, 460);
+    drawStamp(c, 830, 1140, 150, -0.2);   // ALWAYS stamped
+    var dt = fmtDate(d.date, d.hijri), rx = 1480;
+    c.fillStyle = th.dark; c.font = '700 30px Amiri, serif'; c.fillText('التاريخ', rx, 1130);
+    c.fillStyle = th.ink; c.font = '500 38px Amiri, serif'; c.fillText(dt.g, rx, 1180, 460);
+    if (dt.h) { c.font = '500 32px Amiri, serif'; c.fillText(dt.h, rx, 1226, 460); }
+    c.direction = 'ltr'; c.fillStyle = th.dark; c.font = '600 26px "Plus Jakarta Sans", Arial, sans-serif'; c.fillText(d.no ? 'No. ' + d.no : '', rx, dt.h ? 1286 : 1250);
+    c.direction = 'rtl';
+  }
+
+  /* ---------- exports ---------- */
+  function saveBlob(blob, name) {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
+  }
+  function jpegPdf(jpeg, w, h) {
+    var enc = new TextEncoder(), parts = [], off = [], len = 0;
+    function push(x) { var b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; }
+    push('%PDF-1.4\n');
+    off[1] = len; push('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    off[2] = len; push('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+    off[3] = len; push('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n');
+    off[4] = len; push('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + w + ' /Height ' + h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.length + ' >>\nstream\n'); push(jpeg); push('\nendstream\nendobj\n');
+    var cs = 'q 842 0 0 595 0 0 cm /Im0 Do Q';
+    off[5] = len; push('5 0 obj\n<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream\nendobj\n');
+    var xr = len, x = 'xref\n0 6\n0000000000 65535 f \n';
+    for (var i = 1; i <= 5; i++) x += String(off[i]).padStart(10, '0') + ' 00000 n \n';
+    push(x + 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xr + '\n%%EOF');
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+  function baseName(d) { return 'certificate-' + (d.no || 'qalam') + '-' + String(d.name || '').replace(/[^؀-ۿA-Za-z0-9]+/g, '-'); }
+  function exportPng(cv, d) { cv.toBlob(function (b) { saveBlob(b, baseName(d) + '.png'); }, 'image/png'); }
+  function exportPdf(cv, d) {
+    var bin = atob(cv.toDataURL('image/jpeg', 0.94).split(',')[1]), u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    saveBlob(jpegPdf(u, cv.width, cv.height), baseName(d) + '.pdf');
+  }
+  function printCanvas(cv) {
+    var old = document.getElementById('certPrintArea'); if (old) old.remove();
+    var box = document.createElement('div'); box.id = 'certPrintArea';
+    var im = new Image(); im.src = cv.toDataURL('image/jpeg', 0.94); box.appendChild(im); document.body.appendChild(box);
+    var done = function () { box.remove(); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    im.onload = function () { window.print(); };
+  }
+
+  /* ---------- signature helpers ---------- */
+  var sigCache = {};
+  function loadImg(url) { return new Promise(function (res) { if (!url) return res(null); var im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { res(null); }; im.src = url; }); }
+  function bridge() { return window.QalamCertBridge || null; }
+  function getSig(uid) {
+    if (!uid || !bridge()) return Promise.resolve(null);
+    if (!sigCache[uid]) sigCache[uid] = bridge().getSig(uid).then(loadImg).catch(function () { return null; });
+    return sigCache[uid];
+  }
+  function trimToInk(cv) {
+    var c = cv.getContext('2d'), w = cv.width, h = cv.height, d = c.getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = 0, y1 = 0;
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 <= x0 || y1 <= y0) return null;
+    var p = 8; x0 = Math.max(0, x0 - p); y0 = Math.max(0, y0 - p); x1 = Math.min(w - 1, x1 + p); y1 = Math.min(h - 1, y1 + p);
+    var out = document.createElement('canvas'); out.width = x1 - x0 + 1; out.height = y1 - y0 + 1;
+    out.getContext('2d').drawImage(cv, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+    return out;
+  }
+  function shrinkPng(cv) {            // keep the data URL comfortably below the 150,000 character rule limit
+    var w = Math.min(cv.width, 560), url, tries = 0;
+    do {
+      var k = w / cv.width, o = document.createElement('canvas'); o.width = Math.max(40, Math.round(cv.width * k)); o.height = Math.max(20, Math.round(cv.height * k));
+      o.getContext('2d').drawImage(cv, 0, 0, o.width, o.height); url = o.toDataURL('image/png'); w = Math.round(w * 0.8); tries++;
+    } while (url.length > 140000 && tries < 6);
+    return url.length > 148000 ? null : url;
+  }
+
+  /* ---------- full-screen viewer (used by lists) ---------- */
+  function view(rec) {
+    var d = fromRecord(rec);
+    var ov = document.createElement('div');
+    ov.className = 'fixed inset-0 z-[80] bg-black/75 flex items-center justify-center p-3 overflow-y-auto';
+    ov.innerHTML = '<div class="bg-white rounded-2xl p-3 w-full max-w-4xl shadow-2xl"><canvas class="w-full h-auto rounded-lg block"></canvas>' +
+      '<div class="flex flex-wrap gap-2 mt-3 justify-between"><div class="flex flex-wrap gap-2">' +
+      '<button type="button" data-a="pdf" class="px-4 py-2 rounded-xl bg-forest text-white text-sm font-bold">⬇ PDF</button>' +
+      '<button type="button" data-a="png" class="px-4 py-2 rounded-xl bg-gold text-forest-dark text-sm font-bold">⬇ PNG</button>' +
+      '<button type="button" data-a="print" class="px-4 py-2 rounded-xl bg-cream text-forest border border-gold/40 text-sm font-bold">🖨</button></div>' +
+      '<button type="button" data-a="close" class="px-4 py-2 rounded-xl border border-gold/40 text-forest text-sm font-bold">✕</button></div></div>';
+    document.body.appendChild(ov);
+    var cv = ov.querySelector('canvas');
+    Promise.all([fontsReady(), getSig(rec.issuerUid)]).then(function (r) { paint(cv, d, r[1]); });
+    ov.addEventListener('click', function (e) {
+      var a = e.target.getAttribute && e.target.getAttribute('data-a');
+      if (e.target === ov || a === 'close') ov.remove();
+      else if (a === 'pdf') exportPdf(cv, d); else if (a === 'png') exportPng(cv, d); else if (a === 'print') printCanvas(cv);
+    });
+  }
+
+  /* ---------- record <-> form data ---------- */
+  function toRecord(d, ctx) {
+    return {
+      no: d.no, studentId: d.studentId || '', studentName: d.name, teacherId: ctx.teacherId || '', issuerUid: ctx.uid, issuerRole: ctx.role,
+      typeId: d.type || '', typeLabel: d.typeLabel || '', title: d.title, intro: d.intro, body: d.body, detail: d.detail, en: d.en,
+      gender: d.gender === 'f' ? 'f' : 'm', dateStr: d.date || '', hijri: !!d.hijri, nameFont: d.nameFont, theme: d.theme,
+      signerName: d.signerName, signerTitle: d.signerTitle, createdAtMs: Date.now()
+    };
+  }
+  function fromRecord(r) {
+    return { name: r.studentName, studentId: r.studentId, gender: r.gender, detail: r.detail, title: r.title, intro: r.intro, body: r.body, en: r.en, date: r.dateStr, hijri: r.hijri, no: r.no, nameFont: r.nameFont, theme: r.theme, signerName: r.signerName, signerTitle: r.signerTitle, type: r.typeId, typeLabel: r.typeLabel };
+  }
+
+  /* ---------- editor component ---------- */
+  function mount(root, opts) {
+    if (!root || root.__certMounted) return;
+    root.__certMounted = true;
+    var role = opts.role, isAdmin = role === 'admin';
+    var types = DEFAULT_TYPES.slice(), sig = null, sigUrl = null, issued = { key: '', id: '' }, lastNo = '';
+    var inp = 'cert-in';
+    root.innerHTML =
+      '<div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">' +
+      '<div class="xl:col-span-5 space-y-4">' +
+        '<div class="bg-white rounded-2xl p-5 border border-gold/30 shadow-sm space-y-3"><h4 class="font-bold text-forest text-base border-b border-gold/20 pb-2">١) نوع الشهادة</h4>' +
+          '<select data-k="type" class="' + inp + ' font-bold text-forest"></select>' +
+          (isAdmin ? '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input type="text" data-k="typeLabel" class="' + inp + '" placeholder="اسم النوع عند الحفظ"><div class="flex gap-2"><button type="button" data-a="saveType" class="flex-1 px-3 py-2.5 rounded-xl bg-forest text-white text-xs font-bold">حفظ كنوع</button><button type="button" data-a="delType" class="px-3 py-2.5 rounded-xl bg-red-50 text-red-700 border border-red-200 text-xs font-bold">حذف</button></div></div>' +
+          '<p class="text-[11px] text-charcoal/60 leading-relaxed">الأنواع التي تحفظها هنا تظهر لكل المعلمين أيضاً. رموز اختيارية داخل النص: <b dir="ltr">{name}</b> الاسم، <b dir="ltr">{detail}</b> التفصيل، <b dir="ltr">{st}</b> طالب/طالبة، <b dir="ltr">{ts}</b> الأستاذ/الأستاذة، <b dir="ltr">{h}</b> ه/ها.</p>' +
+          '<button type="button" data-a="seedTypes" class="text-[11px] font-bold text-gold-dark underline">نشر الأنواع الافتراضية للمعلمين</button>'
+          : '<p class="text-[11px] text-charcoal/60 leading-relaxed">اختر نوعاً ثم عدّل النص كما تريد قبل الإصدار. رموز اختيارية: <b dir="ltr">{name}</b> <b dir="ltr">{detail}</b> <b dir="ltr">{st}</b> <b dir="ltr">{h}</b></p>') +
+        '</div>' +
+        '<div class="bg-white rounded-2xl p-5 border border-gold/30 shadow-sm space-y-3"><h4 class="font-bold text-forest text-base border-b border-gold/20 pb-2">٢) بيانات المُكرَّم</h4>' +
+          '<select data-k="student" class="' + inp + '"></select>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><input type="text" data-k="name" class="' + inp + ' sm:col-span-2" placeholder="اسم المُكرَّم كما سيظهر *"><select data-k="gender" class="' + inp + '"><option value="m">ذكر</option><option value="f">أنثى</option></select></div>' +
+          '<input type="text" data-k="detail" class="' + inp + '" placeholder="التفصيل (مثال: سورة البقرة / المركز الأول)">' +
+          '<input type="text" data-k="title" class="' + inp + ' font-bold" placeholder="عنوان الشهادة" maxlength="120">' +
+          '<input type="text" data-k="intro" class="' + inp + '" placeholder="السطر الافتتاحي" maxlength="240">' +
+          '<textarea data-k="body" rows="4" class="' + inp + '" placeholder="نص التكريم" maxlength="1200"></textarea>' +
+          '<input type="text" data-k="en" dir="ltr" class="' + inp + '" placeholder="English line (optional)" maxlength="240">' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input type="date" data-k="date" class="' + inp + '"><input type="text" data-k="no" dir="ltr" class="' + inp + '" placeholder="رقم الشهادة" maxlength="40"></div>' +
+          '<label class="flex items-center gap-2 text-xs font-bold text-forest"><input type="checkbox" data-k="hijri" class="accent-forest"> إضافة التاريخ الهجري</label>' +
+        '</div>' +
+        '<div class="bg-white rounded-2xl p-5 border border-gold/30 shadow-sm space-y-3"><h4 class="font-bold text-forest text-base border-b border-gold/20 pb-2">٣) التصميم</h4>' +
+          '<div class="grid grid-cols-2 gap-2"><select data-k="nameFont" class="' + inp + '"><option value="ruqaa">اسم بخط الرقعة</option><option value="naskh">اسم بخط النسخ</option><option value="kufi">اسم بخط الكوفي</option><option value="mirza">اسم بالخط الفارسي</option></select>' +
+          '<select data-k="theme" class="' + inp + '"><option value="green">أخضر وذهبي</option><option value="navy">كحلي وذهبي</option><option value="burgundy">عنابي وذهبي</option></select></div></div>' +
+        '<div class="bg-white rounded-2xl p-5 border border-gold/30 shadow-sm space-y-3"><h4 class="font-bold text-forest text-base border-b border-gold/20 pb-2">٤) التوقيع والختم</h4>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><input type="text" data-k="signerName" class="' + inp + '" placeholder="اسم الموقّع" maxlength="120"><input type="text" data-k="signerTitle" class="' + inp + '" placeholder="صفته" maxlength="120"></div>' +
+          '<div class="flex flex-wrap items-center gap-2"><label class="px-3 py-2 rounded-xl bg-gold/20 text-forest text-xs font-bold cursor-pointer hover:bg-gold/30">رفع صورة التوقيع<input type="file" data-k="sigUpload" accept="image/*" class="hidden"></label>' +
+          '<button type="button" data-a="sigDraw" class="px-3 py-2 rounded-xl bg-gold/20 text-forest text-xs font-bold hover:bg-gold/30">ارسم توقيعك</button>' +
+          '<button type="button" data-a="sigClear" class="px-3 py-2 rounded-xl bg-red-50 text-red-700 border border-red-200 text-xs font-bold">إزالة</button>' +
+          '<label class="flex items-center gap-1.5 text-[11px] font-bold text-forest"><input type="checkbox" data-k="sigBg" checked class="accent-forest"> إزالة الخلفية البيضاء من الصورة</label></div>' +
+          '<div data-k="padBox" class="hidden space-y-2"><canvas data-k="pad" width="700" height="240" class="w-full rounded-xl border-2 border-dashed border-gold/60 bg-white" style="touch-action:none"></canvas>' +
+          '<div class="flex gap-2"><button type="button" data-a="padSave" class="px-3 py-2 rounded-xl bg-forest text-white text-xs font-bold">اعتماد التوقيع</button><button type="button" data-a="padClear" class="px-3 py-2 rounded-xl bg-cream text-forest border border-gold/40 text-xs font-bold">مسح اللوحة</button></div></div>' +
+          '<div class="flex items-center gap-3 text-[11px] text-charcoal/70"><img data-k="sigPrev" alt="" class="hidden h-12 bg-white rounded border border-gold/30 p-1"><span data-k="sigState">جارٍ تحميل توقيعك…</span></div>' +
+          '<p class="text-[11px] text-charcoal/60 leading-relaxed">الختم الأزرق للأكاديمية يظهر دائماً على كل شهادة ولا يمكن إيقافه. توقيعك محفوظ في حسابك ويُستخدم تلقائياً في شهاداتك.</p></div>' +
+      '</div>' +
+      '<div class="xl:col-span-7 space-y-3 xl:sticky xl:top-2">' +
+        '<div class="rounded-2xl bg-white border border-gold/30 shadow-sm p-3"><canvas data-k="cv" width="2000" height="1414" class="w-full h-auto rounded-lg block" role="img" aria-label="معاينة الشهادة"></canvas></div>' +
+        '<div class="flex flex-wrap gap-2"><button type="button" data-a="issue" class="px-4 py-2.5 rounded-xl bg-forest text-white text-sm font-bold hover:bg-forest-light">✅ إصدار وحفظ' + (isAdmin ? '' : ' في سجل الطالب') + '</button>' +
+        '<button type="button" data-a="pdf" class="px-4 py-2.5 rounded-xl bg-gold text-forest-dark text-sm font-bold hover:bg-gold-light">⬇ PDF</button>' +
+        '<button type="button" data-a="png" class="px-4 py-2.5 rounded-xl bg-cream text-forest border border-gold/40 text-sm font-bold">⬇ PNG</button>' +
+        '<button type="button" data-a="print" class="px-4 py-2.5 rounded-xl bg-cream text-forest border border-gold/40 text-sm font-bold">🖨 طباعة</button></div>' +
+        '<p data-k="msg" class="text-xs font-bold min-h-[1rem]"></p>' +
+        '<div class="bg-white rounded-2xl p-4 border border-gold/30 shadow-sm"><h4 class="font-bold text-forest text-sm mb-2">الشهادات الصادرة</h4><div data-k="hist" class="space-y-1.5 max-h-64 overflow-y-auto text-xs"></div></div>' +
+      '</div></div>';
+
+    var $k = function (k) { return root.querySelector('[data-k="' + k + '"]'); };
+    var cv = $k('cv'), msg = $k('msg'), hist = [];
+    function say(t, bad) { msg.textContent = t || ''; msg.className = 'text-xs font-bold min-h-[1rem] ' + (bad ? 'text-red-600' : 'text-emerald-700'); }
+
+    function students() { try { return (opts.getStudents && opts.getStudents()) || []; } catch (e) { return []; } }
+    function fillStudents() {
+      var s = $k('student'), cur = s.value; s.innerHTML = '';
+      var o0 = document.createElement('option'); o0.value = ''; o0.textContent = isAdmin ? '— بدون ربط بطالب (اسم حر) —' : '— اختر الطالب —'; s.appendChild(o0);
+      students().slice().sort(function (a, b) { return String(a.name || '').localeCompare(String(b.name || ''), 'ar'); }).forEach(function (st) {
+        var o = document.createElement('option'); o.value = st.id; o.textContent = st.name || st.id; s.appendChild(o);
+      });
+      s.value = cur;
+    }
+    function fillTypes(sel) {
+      var s = $k('type'); s.innerHTML = '';
+      types.forEach(function (t) { var o = document.createElement('option'); o.value = t.id; o.textContent = t.label; s.appendChild(o); });
+      if (sel && types.some(function (t) { return t.id === sel; })) s.value = sel;
+    }
+    function curType() { var id = $k('type').value; return types.filter(function (t) { return t.id === id; })[0]; }
+    function applyType() {
+      var t = curType(); if (!t) return;
+      $k('title').value = t.title; $k('intro').value = t.intro; $k('body').value = t.body;
+      if ($k('typeLabel')) $k('typeLabel').value = t.label;
+      schedule();
+    }
+    function get() {
+      var st = students().filter(function (x) { return x.id === $k('student').value; })[0], t = curType();
+      return {
+        type: $k('type').value, typeLabel: t ? t.label : '', studentId: $k('student').value, teacherIdOfStudent: st ? (st.teacherId || '') : '',
+        name: $k('name').value.trim(), gender: $k('gender').value, detail: $k('detail').value.trim(), title: $k('title').value.trim(), intro: $k('intro').value.trim(),
+        body: $k('body').value.trim(), en: $k('en').value.trim(), date: $k('date').value, hijri: $k('hijri').checked, no: $k('no').value.trim(),
+        nameFont: $k('nameFont').value, theme: $k('theme').value, signerName: $k('signerName').value.trim(), signerTitle: $k('signerTitle').value.trim()
+      };
+    }
+    function set(d) {
+      ['name', 'detail', 'title', 'intro', 'body', 'en', 'date', 'no', 'signerName', 'signerTitle'].forEach(function (k) { if (d[k] !== undefined) $k(k).value = d[k]; });
+      if (d.gender) $k('gender').value = d.gender; if (d.nameFont) $k('nameFont').value = d.nameFont; if (d.theme) $k('theme').value = d.theme;
+      $k('hijri').checked = !!d.hijri;
+      if (d.type && types.some(function (t) { return t.id === d.type; })) $k('type').value = d.type;
+      $k('student').value = d.studentId || '';
+      if ($k('student').value !== (d.studentId || '')) $k('student').value = '';
+      schedule();
+    }
+    var raf = 0;
+    function render() { fontsReady().then(function () { paint(cv, get(), sig); }); }
+    function schedule() { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); }
+
+    /* types */
+    function loadTypes() {
+      if (!bridge()) return;
+      bridge().listTypes().then(function (arr) {
+        if (arr && arr.length) { var cur = $k('type').value; types = arr.sort(function (a, b) { return (a.order || 0) - (b.order || 0) || String(a.label).localeCompare(String(b.label), 'ar'); }); fillTypes(cur); if (!curType()) { fillTypes(); } }
+      }).catch(function () {});
+    }
+    if (isAdmin) {
+      root.addEventListener('click', function (e) {
+        var a = e.target.getAttribute && e.target.getAttribute('data-a');
+        if (a === 'saveType') {
+          var label = $k('typeLabel').value.trim(); if (!label) { $k('typeLabel').focus(); return; }
+          var ex = types.filter(function (t) { return t.label === label; })[0];
+          var rec = { id: ex ? ex.id : 't' + Date.now().toString(36), label: label, title: $k('title').value.trim(), intro: $k('intro').value.trim(), body: $k('body').value.trim() };
+          bridge().saveType(rec).then(function () { var i = types.findIndex(function (t) { return t.id === rec.id; }); if (i < 0) types.push(rec); else types[i] = rec; fillTypes(rec.id); say('تم حفظ النوع «' + label + '».'); }).catch(function () { say('تعذر حفظ النوع.', true); });
+        } else if (a === 'delType') {
+          var t = curType(); if (!t || !confirm('حذف نوع «' + t.label + '»؟')) return;
+          bridge().deleteType(t.id).catch(function () {}).then(function () { types = types.filter(function (x) { return x.id !== t.id; }); if (!types.length) types = DEFAULT_TYPES.slice(); fillTypes(); applyType(); });
+        } else if (a === 'seedTypes') {
+          Promise.all(DEFAULT_TYPES.map(function (t, i) { return bridge().saveType({ id: t.id, label: t.label, title: t.title, intro: t.intro, body: t.body, order: i }); })).then(function () { say('تم نشر الأنواع الافتراضية.'); loadTypes(); }).catch(function () { say('تعذر النشر.', true); });
+        }
+      });
+    }
+
+    /* signature */
+    function setSigState(url) {
+      sigUrl = url; var prev = $k('sigPrev'), st = $k('sigState');
+      if (url) { prev.src = url; prev.classList.remove('hidden'); st.textContent = 'توقيعك محفوظ في حسابك.'; loadImg(url).then(function (im) { sig = im; schedule(); }); }
+      else { sig = null; prev.classList.add('hidden'); st.textContent = 'لا يوجد توقيع محفوظ، سيظهر اسمك بخط الرقعة.'; schedule(); }
+    }
+    function saveSig(cvIn) {
+      var url = shrinkPng(cvIn); if (!url) { say('صورة التوقيع كبيرة جداً.', true); return; }
+      bridge().saveSig(opts.uid(), url).then(function () { sigCache[opts.uid()] = Promise.resolve(null); delete sigCache[opts.uid()]; setSigState(url); say('تم حفظ توقيعك.'); }).catch(function () { say('تعذر حفظ التوقيع.', true); });
+    }
+    $k('sigUpload').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0]; if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function () {
+        var im = new Image();
+        im.onload = function () {
+          var k = Math.min(1, 900 / im.width), c0 = document.createElement('canvas'); c0.width = Math.round(im.width * k); c0.height = Math.round(im.height * k);
+          var c = c0.getContext('2d'); c.drawImage(im, 0, 0, c0.width, c0.height);
+          if ($k('sigBg').checked) {
+            var id = c.getImageData(0, 0, c0.width, c0.height), p = id.data;
+            for (var i = 0; i < p.length; i += 4) {
+              var lum = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2], a = lum > 225 ? 0 : Math.min(255, (225 - lum) * 3.4) * (p[i + 3] / 255);
+              p[i] = 14; p[i + 1] = 22; p[i + 2] = 72; p[i + 3] = a;
+            }
+            c.putImageData(id, 0, 0);
+          }
+          var t = trimToInk(c0); if (!t) { say('لم يتم العثور على توقيع في الصورة.', true); return; } saveSig(t);
+        };
+        im.src = rd.result;
+      };
+      rd.readAsDataURL(f); e.target.value = '';
+    });
+    (function pad() {
+      var pc = $k('pad'), px = pc.getContext('2d'), down = false, last = null;
+      function pos(e) { var r = pc.getBoundingClientRect(); return { x: (e.clientX - r.left) * pc.width / r.width, y: (e.clientY - r.top) * pc.height / r.height }; }
+      px.lineWidth = 5; px.lineCap = 'round'; px.lineJoin = 'round'; px.strokeStyle = '#0E1648'; px.fillStyle = '#0E1648';
+      pc.addEventListener('pointerdown', function (e) { down = true; last = pos(e); pc.setPointerCapture(e.pointerId); px.beginPath(); px.arc(last.x, last.y, 2.5, 0, 6.2832); px.fill(); });
+      pc.addEventListener('pointermove', function (e) { if (!down) return; var p = pos(e); px.beginPath(); px.moveTo(last.x, last.y); px.lineTo(p.x, p.y); px.stroke(); last = p; });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { pc.addEventListener(ev, function () { down = false; }); });
+      root.addEventListener('click', function (e) {
+        var a = e.target.getAttribute && e.target.getAttribute('data-a');
+        if (a === 'sigDraw') $k('padBox').classList.toggle('hidden');
+        else if (a === 'padClear') px.clearRect(0, 0, pc.width, pc.height);
+        else if (a === 'padSave') { var t = trimToInk(pc); if (!t) return; saveSig(t); $k('padBox').classList.add('hidden'); px.clearRect(0, 0, pc.width, pc.height); }
+        else if (a === 'sigClear') { bridge().deleteSig(opts.uid()).catch(function () {}).then(function () { delete sigCache[opts.uid()]; setSigState(null); }); }
+      });
+    })();
+
+    /* issue / export */
+    function validate(d) {
+      if (!d.name || d.name.length < 2) { say('اكتب اسم المُكرَّم.', true); $k('name').focus(); return false; }
+      if (!isAdmin && !d.studentId) { say('اختر الطالب من القائمة (شهاداتك تُحفظ لطلابك فقط).', true); $k('student').focus(); return false; }
+      if (!d.title) { say('اكتب عنوان الشهادة.', true); return false; }
+      return true;
+    }
+    function issue() {
+      var d = get(); if (!validate(d)) return Promise.reject();
+      var key = JSON.stringify(d);
+      if (issued.key === key) return Promise.resolve(d);
+      if (!d.no || d.no === lastNo) d.no = newNo(); $k('no').value = d.no; lastNo = d.no;
+      var rec = toRecord(d, { uid: opts.uid(), role: role, teacherId: isAdmin ? d.teacherIdOfStudent : opts.teacherId });
+      return bridge().issue(rec).then(function (id) {
+        issued = { key: JSON.stringify(get()), id: id }; rec.id = id; hist.unshift(rec); renderHist(); schedule();
+        say('تم إصدار الشهادة وحفظها' + (d.studentId ? ' في سجل الطالب.' : '.')); return get();
+      }).catch(function (e) { console.warn('certificate issue failed', e); say('تعذر حفظ الشهادة. تأكد من الاتصال والصلاحيات.', true); throw e; });
+    }
+    root.addEventListener('click', function (e) {
+      var a = e.target.getAttribute && e.target.getAttribute('data-a');
+      if (a === 'issue') { issue().then(function () { if (!isAdmin) $k('detail').focus(); }).catch(function () {}); }
+      else if (a === 'pdf' || a === 'png' || a === 'print') {
+        issue().then(function (d) { paint(cv, d, sig); a === 'pdf' ? exportPdf(cv, d) : a === 'png' ? exportPng(cv, d) : printCanvas(cv); }).catch(function () {});
+      }
+    });
+
+    /* history */
+    function renderHist() {
+      var box = $k('hist');
+      if (!hist.length) { box.innerHTML = '<div class="text-charcoal/50 py-2">لا توجد شهادات صادرة بعد.</div>'; return; }
+      box.innerHTML = hist.slice(0, 80).map(function (r, i) {
+        return '<div class="flex items-center justify-between gap-2 rounded-lg bg-cream-light border border-gold/20 px-3 py-1.5"><span class="truncate"><b>' + esc(r.studentName) + '</b> · ' + esc(r.typeLabel || r.title) + ' · <span dir="ltr">' + esc(r.no) + '</span></span><span class="shrink-0 flex gap-2"><button type="button" data-v="' + i + '" class="font-bold text-forest underline">عرض</button><button type="button" data-e="' + i + '" class="font-bold text-gold-dark underline">تعديل</button><button type="button" data-d="' + i + '" class="font-bold text-red-700 underline">حذف</button></span></div>';
+      }).join('');
+    }
+    $k('hist').addEventListener('click', function (e) {
+      var v = e.target.getAttribute('data-v'), ed = e.target.getAttribute('data-e'), dl = e.target.getAttribute('data-d');
+      if (v !== null && hist[v]) view(hist[v]);
+      if (ed !== null && hist[ed]) { set(fromRecord(hist[ed])); $k('no').value = newNo(); issued = { key: '', id: '' }; say('تم تحميل الشهادة للتعديل. عند الإصدار ستُحفظ كشهادة جديدة برقم جديد.'); }
+      if (dl !== null && hist[dl] && confirm('حذف هذه الشهادة نهائياً؟')) { var r = hist[dl]; bridge().remove(r.id).then(function () { hist.splice(+dl, 1); renderHist(); }).catch(function () { say('تعذر الحذف.', true); }); }
+    });
+    function loadHist() {
+      if (!bridge()) return;
+      bridge().list(isAdmin ? { all: true } : { teacherId: opts.teacherId }).then(function (arr) { hist = arr || []; renderHist(); }).catch(function () { renderHist(); });
+    }
+
+    /* wiring */
+    $k('type').addEventListener('change', applyType);
+    $k('student').addEventListener('change', function () {
+      var st = students().filter(function (x) { return x.id === $k('student').value; })[0];
+      if (st) $k('name').value = st.name || '';
+      schedule();
+    });
+    root.addEventListener('input', function (e) { if (e.target.getAttribute('data-k') === 'type') return; schedule(); });
+    root.addEventListener('change', schedule);
+
+    fillTypes(); fillStudents(); applyType();
+    $k('date').value = today(); $k('no').value = newNo();
+    $k('signerName').value = (opts.defaultSigner && opts.defaultSigner.name) || ''; $k('signerTitle').value = (opts.defaultSigner && opts.defaultSigner.title) || '';
+    renderHist(); setSigState(null); $k('sigState').textContent = 'جارٍ تحميل توقيعك…';
+    loadTypes(); loadHist();
+    bridge() && bridge().getSig(opts.uid()).then(function (u) { setSigState(u || null); }).catch(function () { setSigState(null); });
+    render();
+    return { refreshStudents: fillStudents, redraw: schedule };
+  }
+
+  /* ---------- student view: list of own certificates ---------- */
+  function renderList(box, certs) {
+    if (!box) return;
+    if (!certs || !certs.length) { box.innerHTML = '<p class="text-xs text-charcoal/60">' + (document.documentElement.lang === 'en' ? 'No certificates yet. Keep going!' : 'لا توجد شهادات بعد. استمر في التميز!') + '</p>'; return; }
+    var en = document.documentElement.lang === 'en';
+    box.innerHTML = certs.map(function (r, i) {
+      return '<div class="flex items-center justify-between gap-2 rounded-2xl border border-gold/40 bg-gradient-to-l from-gold/10 to-white p-3"><div class="min-w-0"><div class="text-sm font-bold text-forest truncate">🏅 ' + esc(r.title) + '</div><div class="text-[11px] text-charcoal/60" dir="ltr">' + esc(r.no) + ' · ' + esc(r.dateStr) + '</div></div><button type="button" data-cv="' + i + '" class="px-3 py-1.5 rounded-lg bg-forest text-white text-xs font-bold shrink-0">' + (en ? 'View / Download' : 'عرض / تحميل') + '</button></div>';
+    }).join('');
+    box.onclick = function (e) { var i = e.target.getAttribute && e.target.getAttribute('data-cv'); if (i !== null && certs[i]) view(certs[i]); };
+  }
+
+  window.QalamCert = { mount: mount, view: view, renderList: renderList, paint: paint, defaultTypes: DEFAULT_TYPES };
+})();
+</script>
+
+<script>
+/* AL QALAM: creative layer for the public site (progress pen, floating letters, reveal, kids letters game, level quiz). */
+(function () {
+  'use strict';
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ar = function () { return document.documentElement.lang !== 'en'; };
+  var T = function (a, e) { return ar() ? a : e; };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function say(text) { try { if (!window.speechSynthesis) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = 'ar-SA'; u.rate = 0.8; speechSynthesis.speak(u); } catch (e) {} }
+
+  /* ---------- confetti ---------- */
+  var conf = null;
+  function confetti(n) {
+    if (reduced) return;
+    if (!conf) { conf = document.createElement('canvas'); conf.id = 'funConfetti'; document.body.appendChild(conf); }
+    var c = conf.getContext('2d'); conf.width = innerWidth; conf.height = innerHeight;
+    var cols = ['#C5A059', '#143B2B', '#E07A5F', '#3D84A8', '#34A853', '#8A5A9E'], ps = [], i;
+    for (i = 0; i < (n || 70); i++) ps.push({ x: innerWidth / 2 + (Math.random() - .5) * 200, y: innerHeight * .55, vx: (Math.random() - .5) * 14, vy: -Math.random() * 15 - 4, r: 4 + Math.random() * 5, c: cols[i % cols.length], a: Math.random() * 6, life: 1 });
+    (function step() {
+      c.clearRect(0, 0, conf.width, conf.height); var alive = false;
+      ps.forEach(function (p) { p.vy += .42; p.x += p.vx; p.y += p.vy; p.a += .2; p.life -= .011; if (p.life > 0) { alive = true; c.save(); c.globalAlpha = Math.max(0, p.life); c.translate(p.x, p.y); c.rotate(p.a); c.fillStyle = p.c; c.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); c.restore(); } });
+      if (alive) requestAnimationFrame(step); else c.clearRect(0, 0, conf.width, conf.height);
+    })();
+  }
+
+  /* ---------- scroll progress (pen line) ---------- */
+  (function () {
+    var bar = document.createElement('div'); bar.id = 'qalamProgress'; document.body.appendChild(bar);
+    var t = 0;
+    function upd() { t = 0; var h = document.documentElement.scrollHeight - innerHeight; bar.style.width = (h > 0 ? Math.min(100, scrollY / h * 100) : 0) + '%'; }
+    addEventListener('scroll', function () { if (!t) t = requestAnimationFrame(upd); }, { passive: true }); upd();
+  })();
+
+  /* ---------- reveal on scroll ---------- */
+  (function () {
+    if (reduced || !('IntersectionObserver' in window)) return;
+    var els = document.querySelectorAll('main section:not(#hero) > div[class*="max-w-"], footer > div[class*="max-w-"]');
+    if (!els.length) els = document.querySelectorAll('section:not(#hero) > div[class*="max-w-"]');
+    document.documentElement.classList.add('fx');
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: 0.06, rootMargin: '0px 0px -40px 0px' });
+    els.forEach(function (el) { el.classList.add('fx-reveal'); io.observe(el); });
+    setTimeout(function () { els.forEach(function (el) { el.classList.add('in'); }); }, 6000);   // safety net
+  })();
+
+  /* ---------- hero: floating Arabic letters that dodge the pointer ---------- */
+  (function () {
+    var hero = document.getElementById('hero'); if (!hero) return;
+    var cv = document.createElement('canvas'); cv.id = 'heroLetters'; hero.insertBefore(cv, hero.firstChild);
+    var c = cv.getContext('2d'), L = 'أبتثجحخدذرزسشصضطظعغفقكلمنهويء'.split(''), P = [], mx = -999, my = -999, run = false, vis = true, raf = 0;
+    function size() { var r = hero.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); cv.width = r.width * d; cv.height = r.height * d; c.setTransform(d, 0, 0, d, 0, 0); cv._w = r.width; cv._h = r.height; }
+    function init() {
+      size(); P = []; var n = Math.round(Math.min(34, Math.max(14, cv._w / 40)));
+      for (var i = 0; i < n; i++) P.push({ ch: L[Math.floor(Math.random() * L.length)], x: Math.random() * cv._w, y: Math.random() * cv._h, s: 30 + Math.random() * 60, vx: (Math.random() - .5) * .35, vy: -.15 - Math.random() * .3, r: Math.random() * 6, vr: (Math.random() - .5) * .006, g: i % 3 === 0, ox: 0, oy: 0 });
+    }
+    function draw() {
+      c.clearRect(0, 0, cv._w, cv._h); c.textAlign = 'center'; c.textBaseline = 'middle';
+      P.forEach(function (p) {
+        p.x += p.vx + p.ox; p.y += p.vy + p.oy; p.r += p.vr; p.ox *= .92; p.oy *= .92;
+        var dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
+        if (d2 < 19600) { var d = Math.sqrt(d2) || 1; p.ox += dx / d * .9; p.oy += dy / d * .9; }
+        if (p.y < -60) { p.y = cv._h + 60; p.x = Math.random() * cv._w; } if (p.x < -60) p.x = cv._w + 60; if (p.x > cv._w + 60) p.x = -60;
+        c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.font = '700 ' + p.s + 'px Amiri, serif';
+        c.fillStyle = p.g ? 'rgba(197,160,89,.22)' : 'rgba(20,59,43,.09)'; c.fillText(p.ch, 0, 0); c.restore();
+      });
+    }
+    function loop() { draw(); raf = vis && !reduced ? requestAnimationFrame(loop) : 0; }
+    init(); (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { draw(); });
+    addEventListener('resize', function () { init(); draw(); });
+    if (reduced) return;
+    hero.addEventListener('pointermove', function (e) { var r = hero.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
+    hero.addEventListener('pointerleave', function () { mx = my = -999; });
+    hero.addEventListener('pointerdown', function (e) { if (e.target.closest('a,button,input')) return; var r = hero.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; P.forEach(function (p) { var dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy) || 1; if (d < 260) { p.ox += dx / d * 7; p.oy += dy / d * 7; p.vr += (Math.random() - .5) * .05; } }); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { vis = es[0].isIntersecting; if (vis && !raf) loop(); }).observe(hero);
+    loop();
+  })();
+
+  /* ---------- Kids corner ---------- */
+  var LET = [
+    ['أ', 'ألف', 'Alif', 'أرنب', 'rabbit', '🐰'], ['ب', 'باء', 'Ba', 'بطة', 'duck', '🦆'], ['ت', 'تاء', 'Ta', 'تفاحة', 'apple', '🍎'], ['ث', 'ثاء', 'Tha', 'ثعلب', 'fox', '🦊'],
+    ['ج', 'جيم', 'Jeem', 'جمل', 'camel', '🐪'], ['ح', 'حاء', 'Ha', 'حصان', 'horse', '🐴'], ['خ', 'خاء', 'Kha', 'خروف', 'sheep', '🐑'], ['د', 'دال', 'Dal', 'دجاجة', 'hen', '🐔'],
+    ['ذ', 'ذال', 'Dhal', 'ذرة', 'corn', '🌽'], ['ر', 'راء', 'Ra', 'روبوت', 'robot', '🤖'], ['ز', 'زاي', 'Zay', 'زرافة', 'giraffe', '🦒'], ['س', 'سين', 'Seen', 'سمكة', 'fish', '🐟'],
+    ['ش', 'شين', 'Sheen', 'شمس', 'sun', '☀️'], ['ص', 'صاد', 'Sad', 'صاروخ', 'rocket', '🚀'], ['ض', 'ضاد', 'Dad', 'ضفدع', 'frog', '🐸'], ['ط', 'طاء', 'Ta (heavy)', 'طائرة', 'plane', '✈️'],
+    ['ظ', 'ظاء', 'Zha', 'ظرف', 'envelope', '✉️'], ['ع', 'عين', 'Ain', 'عنب', 'grapes', '🍇'], ['غ', 'غين', 'Ghain', 'غيمة', 'cloud', '☁️'], ['ف', 'فاء', 'Fa', 'فيل', 'elephant', '🐘'],
+    ['ق', 'قاف', 'Qaf', 'قمر', 'moon', '🌙'], ['ك', 'كاف', 'Kaf', 'كتاب', 'book', '📖'], ['ل', 'لام', 'Lam', 'ليمون', 'lemon', '🍋'], ['م', 'ميم', 'Meem', 'موز', 'banana', '🍌'],
+    ['ن', 'نون', 'Noon', 'نحلة', 'bee', '🐝'], ['ه', 'هاء', 'Ha (light)', 'هدية', 'gift', '🎁'], ['و', 'واو', 'Waw', 'وردة', 'rose', '🌹'], ['ي', 'ياء', 'Ya', 'يد', 'hand', '✋']
+  ];
+  var TILE = ['#143B2B', '#B8893A', '#2F7D6B', '#D9644A', '#3D84A8', '#8A5A9E', '#5B8C3E'];
+  var NOLEFT = 'أدذرزو';
+  var K = { tab: 'learn', sel: 0, q: 0, score: 0, order: [], opts: [], done: false, locked: false, picked: -1 };
+  var km = document.getElementById('kidsMount');
+  function kidsNewGame() { K.order = shuffle(LET.map(function (_, i) { return i; })).slice(0, 10); K.q = 0; K.score = 0; K.done = false; kidsOpts(); }
+  function kidsOpts() {
+    var cur = LET[K.order[K.q]], others = shuffle(LET.filter(function (l) { return l[0] !== cur[0]; })).slice(0, 2).map(function (l) { return l[0]; });
+    K.opts = shuffle([cur[0]].concat(others)); K.locked = false; K.picked = -1;
+  }
+  function stars(n, total, small) { var s = ''; for (var i = 0; i < total; i++) s += '<span class="kid-star' + (i < n ? ' on' : '') + '"' + (small ? ' style="font-size:1rem"' : '') + '>⭐</span>'; return s; }
+  function renderKids() {
+    if (!km) return;
+    var head = '<div class="text-center mb-8"><div class="inline-block px-4 py-1.5 rounded-full bg-white border-2 border-forest text-forest text-xs font-extrabold mb-3">' + T('🌟 ركن الصغار', '🌟 Kids Corner') + '</div>' +
+      '<h2 class="font-calligraphy text-3xl sm:text-5xl font-bold text-forest mb-2">' + T('تعلّم الحروف باللعب', 'Learn Arabic letters by playing') + '</h2>' +
+      '<p class="text-charcoal/80 max-w-xl mx-auto text-sm sm:text-base">' + T('اضغط على أي حرف لتتعرّف عليه، ثم العب واجمع النجوم!', 'Tap any letter to meet it, then play and collect stars!') + '</p></div>' +
+      '<div class="flex justify-center gap-3 mb-8" role="tablist"><button type="button" class="kid-tab" role="tab" data-kt="learn" aria-selected="' + (K.tab === 'learn') + '">' + T('📖 تعلّم', '📖 Learn') + '</button><button type="button" class="kid-tab" role="tab" data-kt="play" aria-selected="' + (K.tab === 'play') + '">' + T('🎮 العب', '🎮 Play') + '</button></div>';
+    var body = K.tab === 'learn' ? kidsLearn() : kidsPlay();
+    km.innerHTML = head + body;
+  }
+  function kidsLearn() {
+    var l = LET[K.sel], ch = l[0], z = '‍';
+    var conn = NOLEFT.indexOf(ch) < 0;
+    var forms = [[T('منفصل', 'Alone'), ch], [T('أول الكلمة', 'Start'), conn ? ch + z : ch], [T('وسط الكلمة', 'Middle'), conn ? z + ch + z : z + ch], [T('آخر الكلمة', 'End'), z + ch]];
+    var tiles = LET.map(function (x, i) { return '<button type="button" class="kid-tile" data-kl="' + i + '" aria-pressed="' + (i === K.sel) + '" aria-label="' + x[1] + '" style="background:' + TILE[i % TILE.length] + '">' + x[0] + '</button>'; }).join('');
+    return '<div class="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start"><div class="kid-card p-5 lg:col-span-2 text-center">' +
+      '<div class="font-calligraphy font-bold text-forest" style="font-size:7rem;line-height:1.1">' + ch + '</div>' +
+      '<div class="text-xl font-extrabold text-gold-dark mb-3">' + T(l[1], l[2]) + '</div>' +
+      '<div class="grid grid-cols-4 gap-2 mb-4">' + forms.map(function (f) { return '<div class="rounded-xl bg-cream border border-gold/40 py-2"><div class="font-calligraphy text-3xl text-forest">' + f[1] + '</div><div class="text-[10px] font-bold text-charcoal/60">' + f[0] + '</div></div>'; }).join('') + '</div>' +
+      '<div class="rounded-2xl bg-gold/15 py-3"><div class="kid-emoji" style="font-size:4.2rem">' + l[5] + '</div><div class="font-calligraphy text-3xl font-bold text-forest">' + l[3] + '</div>' + (ar() ? '' : '<div class="text-sm text-charcoal/70">' + l[4] + '</div>') + '</div>' +
+      '<button type="button" data-kspeak="1" class="mt-4 px-5 py-2.5 rounded-full bg-forest text-white font-bold text-sm">🔊 ' + T('استمع', 'Listen') + '</button></div>' +
+      '<div class="lg:col-span-3 grid grid-cols-4 sm:grid-cols-7 gap-3">' + tiles + '</div></div>';
+  }
+  function kidsPlay() {
+    if (K.done) {
+      var s = K.score, msg = s >= 9 ? T('بطل الحروف! 🏆', 'Letter champion! 🏆') : s >= 6 ? T('أحسنت! أداء رائع 🎉', 'Great job! 🎉') : T('محاولة جميلة! جرّب مرة أخرى 💪', 'Nice try! Play again 💪');
+      return '<div class="kid-card p-8 text-center max-w-xl mx-auto"><div class="text-5xl mb-2">🎉</div><h3 class="font-calligraphy text-3xl font-bold text-forest mb-2">' + msg + '</h3><div class="mb-4">' + stars(s, 10) + '</div><p class="text-sm text-charcoal/70 mb-5">' + T('جمعت ' + s + ' نجوم من 10', 'You collected ' + s + ' of 10 stars') + '</p>' +
+        '<div class="flex flex-wrap gap-3 justify-center"><button type="button" data-kagain="1" class="px-6 py-3 rounded-full bg-forest text-white font-extrabold">' + T('🔁 العب مرة أخرى', '🔁 Play again') + '</button><button type="button" onclick="openTrialModal()" class="px-6 py-3 rounded-full bg-gold text-forest-dark font-extrabold">' + T('🎁 حصة تجريبية مجانية لطفلك', '🎁 Free trial class for your child') + '</button></div></div>';
+    }
+    var cur = LET[K.order[K.q]];
+    var opts = K.opts.map(function (o, i) {
+      var cls = 'kid-opt'; if (K.locked) { if (o === cur[0]) cls += ' ok'; else if (i === K.picked) cls += ' no'; }
+      return '<button type="button" class="' + cls + '" data-ko="' + i + '"' + (K.locked ? ' disabled' : '') + '>' + o + '</button>';
+    }).join('');
+    return '<div class="kid-card p-6 max-w-xl mx-auto text-center"><div class="flex items-center justify-between mb-3 text-sm font-extrabold text-forest"><span>' + T('السؤال', 'Question') + ' ' + (K.q + 1) + '/10</span><span>' + stars(K.score, 10, true) + '</span></div>' +
+      '<div class="kid-emoji">' + cur[5] + '</div><div class="font-calligraphy text-4xl font-bold text-forest mt-2">' + cur[3] + '</div>' +
+      '<button type="button" data-kword="1" class="text-xs font-bold text-gold-dark underline mb-3">🔊 ' + T('استمع للكلمة', 'Hear the word') + '</button>' +
+      '<p class="font-extrabold text-forest mb-4">' + T('بأي حرف تبدأ هذه الكلمة؟', 'Which letter does this word start with?') + '</p><div class="grid grid-cols-3 gap-3">' + opts + '</div></div>';
+  }
+  if (km) {
+    kidsNewGame(); renderKids();
+    km.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-kt],[data-kl],[data-kspeak],[data-kword],[data-ko],[data-kagain]'); if (!t) return;
+      if (t.hasAttribute('data-kt')) { K.tab = t.getAttribute('data-kt'); if (K.tab === 'play' && (K.done || !K.order.length)) kidsNewGame(); renderKids(); }
+      else if (t.hasAttribute('data-kl')) { K.sel = +t.getAttribute('data-kl'); renderKids(); say(LET[K.sel][1]); }
+      else if (t.hasAttribute('data-kspeak')) say(LET[K.sel][1] + '، ' + LET[K.sel][3]);
+      else if (t.hasAttribute('data-kword')) say(LET[K.order[K.q]][3]);
+      else if (t.hasAttribute('data-kagain')) { kidsNewGame(); renderKids(); }
+      else if (t.hasAttribute('data-ko') && !K.locked) {
+        var i = +t.getAttribute('data-ko'), cur = LET[K.order[K.q]]; K.locked = true; K.picked = i;
+        if (K.opts[i] === cur[0]) { K.score++; confetti(36); }
+        renderKids();
+        setTimeout(function () { if (K.q >= 9) { K.done = true; if (K.score >= 7) confetti(140); } else { K.q++; kidsOpts(); } renderKids(); }, 1100);
+      }
+    });
+  }
+
+  /* ---------- Level quiz (adults) ---------- */
+  var QS = [
+    { q: 'ما حكم النون الساكنة إذا جاء بعدها حرف الباء؟', o: ['إظهار', 'إدغام', 'إقلاب', 'إخفاء'], a: 2, e: 'تُقلب النون الساكنة ميمًا مع الغنة وتُخفى عند الباء، وهذا يسمى الإقلاب.', qe: 'What is the rule for a silent noon followed by the letter ba?', oe: ['Idhhar', 'Idgham', 'Iqlab', 'Ikhfa'] },
+    { q: 'أي الحروف التالية من حروف الإظهار الحلقي؟', o: ['ع', 'ب', 'م', 'ل'], a: 0, e: 'حروف الإظهار الحلقي: ء هـ ع ح غ خ.', qe: 'Which of these is a throat letter (Idhhar Halqi)?', oe: ['ع', 'ب', 'م', 'ل'] },
+    { q: 'كم حركة مقدار المد الطبيعي؟', o: ['حركة واحدة', 'حركتان', 'أربع حركات', 'ست حركات'], a: 1, e: 'المد الطبيعي مقداره حركتان.', qe: 'How many counts is the natural madd?', oe: ['One', 'Two', 'Four', 'Six'] },
+    { q: 'ما إعراب كلمة «العلمَ» في جملة: إنّ العلمَ نورٌ؟', o: ['مبتدأ مرفوع', 'اسم إنّ منصوب', 'خبر إنّ مرفوع', 'فاعل مرفوع'], a: 1, e: 'إنّ تنصب المبتدأ ويسمى اسمها وترفع الخبر.', qe: 'What is the grammatical role of «العلمَ» in: إنّ العلمَ نورٌ؟', oe: ['Subject (nominative)', 'Noun of inna (accusative)', 'Predicate of inna', 'Doer of the verb'] },
+    { q: 'ما جمع كلمة «كتاب»؟', o: ['كاتبون', 'كُتُب', 'مكتوب', 'كتابات'], a: 1, e: 'جمع التكسير لكلمة كتاب هو كُتُب.', qe: 'What is the plural of «كتاب» (book)?', oe: ['كاتبون', 'كُتُب', 'مكتوب', 'كتابات'] },
+    { q: 'أي الجمل التالية صحيحة نحويًا؟', o: ['ذهبَ الطالبُ إلى المدرسةِ', 'ذهبَ الطالبَ إلى المدرسةُ', 'ذهبُ الطالبِ إلى المدرسةَ', 'ذهبَ الطالبِ إلى المدرسةِ'], a: 0, e: 'الفاعل مرفوع (الطالبُ) والاسم بعد حرف الجر مجرور (المدرسةِ).', qe: 'Which sentence is grammatically correct?', oe: ['ذهبَ الطالبُ إلى المدرسةِ', 'ذهبَ الطالبَ إلى المدرسةُ', 'ذهبُ الطالبِ إلى المدرسةَ', 'ذهبَ الطالبِ إلى المدرسةِ'] },
+    { q: 'أي الحروف التالية من حروف القلقلة؟', o: ['ق', 'س', 'ن', 'ي'], a: 0, e: 'حروف القلقلة خمسة: ق ط ب ج د.', qe: 'Which letter is a qalqalah letter?', oe: ['ق', 'س', 'ن', 'ي'] }
+  ];
+  var Q = { i: 0, score: 0, order: [], picked: -1, done: false, started: false };
+  var qm = document.getElementById('quizMount');
+  function quizStart() { Q.i = 0; Q.score = 0; Q.picked = -1; Q.done = false; Q.started = true; Q.order = QS.map(function (q) { var idx = shuffle([0, 1, 2, 3]); return idx; }); }
+  function renderQuiz() {
+    if (!qm) return;
+    var head = '<div class="text-center mb-8"><div class="inline-block px-4 py-1.5 rounded-full border border-gold/60 text-gold-dark text-xs font-extrabold mb-3">' + T('🧠 للكبار', '🧠 For adults') + '</div>' +
+      '<h2 class="font-calligraphy text-3xl sm:text-4xl font-bold text-forest mb-2">' + T('اختبر مستواك في دقيقة', 'Test your level in one minute') + '</h2>' +
+      '<p class="text-charcoal/70 text-sm sm:text-base">' + T('٧ أسئلة سريعة في التجويد والعربية، ونقترح عليك نقطة البداية المناسبة.', '7 quick questions on tajweed and Arabic, then we suggest the right starting point.') + '</p></div>';
+    var body;
+    if (!Q.started) {
+      body = '<div class="text-center"><button type="button" data-qs="1" class="px-8 py-4 rounded-2xl bg-forest hover:bg-forest-light text-white font-extrabold shadow-lg">' + T('ابدأ الاختبار ✒️', 'Start the quiz ✒️') + '</button></div>';
+    } else if (Q.done) {
+      var s = Q.score, lvl = s >= 6 ? [T('متقدم', 'Advanced'), T('مستواك ممتاز! ننصحك بالتعمّق: الإتقان والمراجعة والأسانيد على يد معلم مجاز.', 'Excellent level! We suggest going deeper: mastery, review and chains of transmission with a certified teacher.')] : s >= 3 ? [T('متوسط', 'Intermediate'), T('عندك أساس طيب. حصص فردية تثبّت القواعد وتصحّح الأخطاء الدقيقة.', 'You have a good base. One-to-one classes will solidify the rules and fix subtle mistakes.')] : [T('مبتدئ', 'Beginner'), T('البداية الصحيحة تصنع الفرق. نبدأ معك من الأساسيات خطوة بخطوة وبأسلوب ممتع.', 'A good start makes all the difference. We begin from the basics, step by step, in a fun way.')];
+      body = '<div class="rounded-3xl border-2 border-gold/50 bg-cream-light p-8 text-center"><div class="text-5xl mb-2">' + (s >= 6 ? '🏆' : s >= 3 ? '🌟' : '🌱') + '</div><div class="text-sm font-bold text-gold-dark">' + T('نتيجتك', 'Your score') + ': ' + s + '/7</div><h3 class="font-calligraphy text-4xl font-bold text-forest my-2">' + T('مستواك: ', 'Level: ') + lvl[0] + '</h3><p class="text-charcoal/80 mb-6">' + lvl[1] + '</p>' +
+        '<div class="flex flex-wrap gap-3 justify-center"><a href="#register" class="px-6 py-3 rounded-2xl bg-forest text-white font-extrabold">' + T('سجّل واحجز حصتك', 'Register and book') + '</a><button type="button" onclick="openTrialModal()" class="px-6 py-3 rounded-2xl bg-gold text-forest-dark font-extrabold">' + T('🎁 حصة تجريبية مجانية', '🎁 Free trial class') + '</button><button type="button" data-qs="1" class="px-6 py-3 rounded-2xl border-2 border-forest/40 text-forest font-bold">' + T('أعد الاختبار', 'Retake') + '</button></div></div>';
+    } else {
+      var q = QS[Q.i], order = Q.order[Q.i], opts = order.map(function (oi, pos) {
+        var cls = 'quiz-opt'; if (Q.picked >= 0) { if (oi === q.a) cls += ' ok'; else if (pos === Q.picked) cls += ' no'; }
+        return '<button type="button" class="' + cls + '" data-qo="' + pos + '"' + (Q.picked >= 0 ? ' disabled' : '') + '>' + esc(ar() ? q.o[oi] : q.oe[oi]) + '</button>';
+      }).join('');
+      var pct = Math.round(Q.i / 7 * 100);
+      body = '<div class="rounded-3xl border border-gold/40 bg-cream-light p-6 sm:p-8"><div class="h-2 rounded-full bg-gold/20 mb-5 overflow-hidden"><div class="h-full bg-gold" style="width:' + pct + '%;transition:width .4s"></div></div>' +
+        '<div class="text-xs font-bold text-gold-dark mb-2">' + T('السؤال', 'Question') + ' ' + (Q.i + 1) + ' / 7</div><h3 class="text-lg sm:text-xl font-extrabold text-forest mb-5 leading-relaxed">' + esc(ar() ? q.q : q.qe) + '</h3><div class="space-y-3">' + opts + '</div>' +
+        (Q.picked >= 0 ? '<div class="mt-5 p-3 rounded-xl bg-white border border-gold/30 text-sm text-charcoal/80">' + (ar() ? esc(q.e) : '') + '</div><div class="mt-4 text-end"><button type="button" data-qn="1" class="px-6 py-2.5 rounded-xl bg-forest text-white font-bold">' + (Q.i >= 6 ? T('النتيجة', 'See result') : T('التالي', 'Next')) + '</button></div>' : '') + '</div>';
+    }
+    qm.innerHTML = head + body;
+  }
+  if (qm) {
+    renderQuiz();
+    qm.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-qs],[data-qo],[data-qn]'); if (!t) return;
+      if (t.hasAttribute('data-qs')) { quizStart(); renderQuiz(); }
+      else if (t.hasAttribute('data-qo') && Q.picked < 0) { var pos = +t.getAttribute('data-qo'); Q.picked = pos; if (Q.order[Q.i][pos] === QS[Q.i].a) { Q.score++; confetti(30); } renderQuiz(); }
+      else if (t.hasAttribute('data-qn')) { if (Q.i >= 6) { Q.done = true; if (Q.score >= 6) confetti(150); } else { Q.i++; Q.picked = -1; } renderQuiz(); }
+    });
+  }
+
+  /* keep dynamic UI in sync with the language switch (the module's toggleLanguage runs window.__langHooks) */
+  (window.__langHooks = window.__langHooks || []).push(function () { renderKids(); renderQuiz(); });
+})();
+</script>
+
 </body>
 </html>
