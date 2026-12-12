@@ -204,6 +204,11 @@
     }
 
 
+
+    /* ===== Modals: never clip the top when content is taller than the screen ===== */
+    div[id$="Modal"].fixed.overflow-y-auto { align-items: flex-start; overscroll-behavior: contain; }
+    div[id$="Modal"].fixed.overflow-y-auto > div { margin-top: auto; margin-bottom: auto; }
+    #adminDashboardModal .adm-shell { max-height: 100%; min-height: 0; }
     /* ===== Header / menu fixes for desktop-mode on phones & tablets and small laptops ===== */
     html { scroll-padding-top: 5.75rem; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     @supports (overflow: clip) { html, body { overflow-x: clip; max-width: 100%; } }
@@ -323,8 +328,8 @@
     .rep-table tr:nth-child(even) td { background: #FCFBF7; }
   
     /* ===== Creative additions: hero reveal + ink trail + calligraphy tool ===== */
-    @keyframes qalamRevealRtl { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
-    @keyframes qalamRevealLtr { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+    @keyframes qalamRevealRtl { from { clip-path: inset(-.5em -.3em -.5em 100%); } to { clip-path: inset(-.5em -.3em -.5em -.3em); } }
+    @keyframes qalamRevealLtr { from { clip-path: inset(-.5em 100% -.5em -.3em); } to { clip-path: inset(-.5em -.3em -.5em -.3em); } }
     html[dir="rtl"] #hero h1 { animation: qalamRevealRtl 1.6s cubic-bezier(.65,0,.25,1) .2s both; }
     html[dir="ltr"] #hero h1 { animation: qalamRevealLtr 1.6s cubic-bezier(.65,0,.25,1) .2s both; }
     #inkTrail { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:5; }
@@ -498,15 +503,7 @@
               <span class="font-calligraphy text-base sm:text-lg text-forest font-bold">﴿ يَرْفَعِ اللَّهُ الَّذِينَ آمَنُوا مِنكُمْ وَالَّذِينَ أُوتُوا الْعِلْمَ دَرَجَاتٍ ﴾</span>
             </div>
 
-            <div class="flex justify-center lg:justify-start">
-              <button type="button" onclick="openTrialModal()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gold hover:bg-gold-light text-forest-dark font-bold text-sm sm:text-base shadow-gold transition-all hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-forest/30">
-                <span>🎁</span>
-                <span data-i18n="trial_badge">حصة تجريبية مجانية 30 دقيقة لكافة البرامج التعليمية</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-forest text-white text-xs" data-i18n="trial_book_now">احجزها الآن</span>
-              </button>
-            </div>
-
-            <h1 class="font-calligraphy text-4xl sm:text-5xl lg:text-6xl font-bold text-forest leading-tight" data-i18n="hero_title">
+            <h1 class="font-calligraphy text-3xl sm:text-4xl lg:text-5xl font-bold text-forest leading-[1.7] py-2 px-1" data-i18n="hero_title">
               رحلتك في التعلم تبدأ من هنا
             </h1>
 
@@ -755,7 +752,7 @@
       </div>
     </section>
     <div id="lhCertModal" class="hidden fixed inset-0 z-[10000] bg-black/70 flex items-center justify-center p-3" onclick="if(event.target===this)LHT.closeCert()">
-      <div class="bg-cream rounded-3xl w-full max-w-3xl max-h-[94vh] overflow-y-auto p-4 text-center">
+      <div class="bg-cream rounded-3xl w-full max-w-3xl max-h-full overflow-y-auto p-4 text-center">
         <div id="lhCertStatus" class="text-sm font-bold mb-2"></div>
         <canvas id="lhCertCv" class="w-full rounded-xl border border-gold/40 bg-white"></canvas>
         <div id="lhCertBtns" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3"></div>
@@ -763,7 +760,7 @@
       </div>
     </div>
     <div id="lhModal" class="hidden fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this)LH.close()">
-      <div class="bg-cream w-full sm:max-w-3xl h-[94vh] sm:h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-soft flex flex-col overflow-hidden">
+      <div class="bg-cream w-full sm:max-w-3xl h-full sm:h-[90%] rounded-t-3xl sm:rounded-3xl shadow-soft flex flex-col overflow-hidden">
         <div class="flex items-center justify-between gap-3 px-5 py-3 bg-forest text-cream">
           <h3 id="lhModalTitle" class="font-calligraphy text-xl font-bold truncate flex-1"></h3>
           <span id="lhTimer" class="hidden text-xs font-bold bg-white/15 rounded-full px-2.5 py-1 whitespace-nowrap" dir="ltr"></span>
@@ -1074,8 +1071,8 @@
 
   <!-- 2. Admin Login (Firebase Authentication) -->
   <!-- Students & Teachers portal: login + personal dashboard -->
-  <div id="studentPortalModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-4xl w-full p-5 sm:p-7 shadow-2xl border border-gold/40 relative my-4">
+  <div id="studentPortalModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-start justify-center p-3 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-4xl w-full p-5 sm:p-7 shadow-2xl border border-gold/40 relative my-auto">
       <button type="button" onclick="closeModal('studentPortalModal')" class="absolute top-3 end-3 w-9 h-9 rounded-full bg-cream hover:bg-gold/30 text-forest font-bold" aria-label="Close">✕</button>
 
       <div id="spLoginView">
@@ -1185,14 +1182,14 @@
 
   <!-- Program details modal -->
   <div id="programModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6" onclick="if(event.target===this)closeModal('programModal')">
-    <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl border border-gold/40">
+    <div class="bg-white rounded-3xl w-full max-w-2xl max-h-full overflow-y-auto shadow-2xl border border-gold/40">
       <div id="programModalBody"></div>
     </div>
   </div>
 
   <!-- 3. Full Admin Dashboard Modal -->
   <div id="adminDashboardModal" class="hidden fixed inset-0 z-50 bg-forest-dark/80 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
-    <div class="adm-shell bg-cream w-full max-w-[1440px] h-full sm:h-[94vh] sm:rounded-3xl flex overflow-hidden shadow-2xl border border-gold/40">
+    <div class="adm-shell bg-cream w-full max-w-[1440px] h-full sm:h-full sm:rounded-3xl flex overflow-hidden shadow-2xl border border-gold/40">
 
       <div id="admBackdrop" class="adm-backdrop" onclick="toggleAdminSidebar(false)"></div>
 
@@ -1236,7 +1233,7 @@
       </aside>
 
       <!-- Main column -->
-      <div class="flex-1 min-w-0 flex flex-col">
+      <div class="flex-1 min-w-0 min-h-0 flex flex-col">
         <div class="bg-white border-b border-gold/25 px-4 sm:px-6 py-3 flex items-center gap-3">
           <button type="button" onclick="toggleAdminSidebar(true)" class="adm-iconbtn lg:hidden !px-3 bg-forest text-white" aria-label="فتح القائمة">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
