@@ -716,13 +716,24 @@
         <div id="lhGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
       </div>
     </section>
+    <div id="lhCertModal" class="hidden fixed inset-0 z-[10000] bg-black/70 flex items-center justify-center p-3" onclick="if(event.target===this)LHT.closeCert()">
+      <div class="bg-cream rounded-3xl w-full max-w-3xl max-h-[94vh] overflow-y-auto p-4 text-center">
+        <div id="lhCertStatus" class="text-sm font-bold mb-2"></div>
+        <canvas id="lhCertCv" class="w-full rounded-xl border border-gold/40 bg-white"></canvas>
+        <div id="lhCertBtns" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3"></div>
+        <button type="button" onclick="LHT.closeCert()" class="mt-3 text-xs font-bold text-charcoal/60 hover:text-forest">إغلاق</button>
+      </div>
+    </div>
     <div id="lhModal" class="hidden fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this)LH.close()">
       <div class="bg-cream w-full sm:max-w-3xl h-[94vh] sm:h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-soft flex flex-col overflow-hidden">
         <div class="flex items-center justify-between gap-3 px-5 py-3 bg-forest text-cream">
-          <h3 id="lhModalTitle" class="font-calligraphy text-xl font-bold truncate"></h3>
+          <h3 id="lhModalTitle" class="font-calligraphy text-xl font-bold truncate flex-1"></h3>
+          <span id="lhTimer" class="hidden text-xs font-bold bg-white/15 rounded-full px-2.5 py-1 whitespace-nowrap" dir="ltr"></span>
           <button type="button" onclick="LH.close()" aria-label="close" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-xl leading-none">×</button>
         </div>
+        <div id="lhTrackMsg" class="px-4 py-2 text-xs font-bold text-center"></div>
         <div id="lhBody" class="flex-1 overflow-y-auto p-4 sm:p-6"></div>
+        <div id="lhFoot" class="hidden p-3 border-t border-gold/25 bg-cream-light text-center"><button type="button" onclick="LHT.manualDone()" id="lhFinishBtn" class="px-6 py-2.5 rounded-xl bg-gold text-forest-dark font-bold text-sm">✔ أنهيت النشاط</button></div>
       </div>
     </div>
 
@@ -3338,11 +3349,13 @@
           ${stat(cnt('absent'), sx('غياب', 'Absent'), 'bg-red-50 text-red-700')}
           ${stat(cnt('excused'), sx('غياب بإذن', 'Excused'), 'bg-gold/20 text-forest')}
         </div>
+        <div id="spLhBox" class="mb-5"></div>
         <h4 class="text-sm font-bold text-forest mb-2">${sx('حصصي القادمة', 'My upcoming sessions')}</h4>
         <div id="spSessions" class="space-y-2"></div>
         <h4 class="text-sm font-bold text-forest mt-5 mb-2">${sx('شهاداتي', 'My certificates')} 🏅</h4>
         <div id="spCerts" class="space-y-2"></div>`;
       loadStudentCerts();
+      if (window.LHT) window.LHT.mountStudent();
       renderStudentSessions();
       tickStudentDashboard();
     }
@@ -5854,17 +5867,17 @@
     const LH = window.LH = {};
     const LH_L = {
       ar: { badge: 'المكتبة التفاعلية', title: 'القصص والمصاحف والألعاب', sub: 'تعلّم بالمتعة: اقرأ قصة، استمع للمصحف، والعب وتعلّم', nav: 'المكتبة التفاعلية',
-        stories: 'القصص', mushafs: 'المصاحف', games: 'الألعاب', empty: 'لا يوجد محتوى بعد.', read: 'اقرأ القصة', open: 'افتح المصحف', play: 'العب الآن',
+        stories: 'القصص', mushafs: 'المصاحف', games: 'الألعاب', stats: 'الإحصائيات', empty: 'لا يوجد محتوى بعد.', read: 'اقرأ القصة', open: 'افتح المصحف', play: 'العب الآن',
         next: 'التالي', prev: 'السابق', listen: '🔊 اقرأ لي', quiz: 'اختبر نفسك', score: 'نتيجتك', again: 'إعادة', done: 'أحسنت! 🌟', skip: 'تخطي',
         surah: 'السورة', playAll: '▶ تشغيل الكل', stop: '⏹ إيقاف', page: 'صفحة', loadErr: 'تعذر تحميل المصحف. تأكد من الاتصال بالإنترنت.', noPages: 'لا توجد صفحات.',
         pdfOpen: 'افتح الملف في نافذة جديدة', hintLbl: 'تلميح', matchHelp: 'اضغط على كلمة من اليمين ثم ما يناسبها من اليسار', arrange: 'رتّب الحروف لتكوين الكلمة',
-        k_api: 'قرآن (نص + صوت)', k_images: 'صفحات مصوّرة', k_pdf: 'ملف PDF', k_quiz: 'اختبار', k_match: 'توصيل', k_memory: 'ذاكرة', k_scramble: 'ترتيب حروف', k_embed: 'لعبة خارجية', story: 'قصة' },
+        k_api: 'قرآن (نص + صوت)', k_images: 'صفحات مصوّرة', k_pdf: 'ملف PDF', k_quiz: 'اختبار', k_match: 'توصيل', k_memory: 'ذاكرة', k_scramble: 'ترتيب حروف', k_embed: 'لعبة خارجية', k_builtin: 'تفاعلي', story: 'قصة' },
       en: { badge: 'Interactive Library', title: 'Stories, Mushafs & Games', sub: 'Learn with fun: read a story, listen to the Quran, play and learn', nav: 'Interactive Library',
         stories: 'Stories', mushafs: 'Mushafs', games: 'Games', empty: 'No content yet.', read: 'Read story', open: 'Open mushaf', play: 'Play now',
         next: 'Next', prev: 'Previous', listen: '🔊 Read to me', quiz: 'Test yourself', score: 'Your score', again: 'Again', done: 'Well done! 🌟', skip: 'Skip',
         surah: 'Surah', playAll: '▶ Play all', stop: '⏹ Stop', page: 'Page', loadErr: 'Could not load the Mushaf. Check your connection.', noPages: 'No pages.',
         pdfOpen: 'Open file in a new tab', hintLbl: 'Hint', matchHelp: 'Tap a word on the right, then its match on the left', arrange: 'Arrange the letters to make the word',
-        k_api: 'Quran (text + audio)', k_images: 'Page images', k_pdf: 'PDF', k_quiz: 'Quiz', k_match: 'Matching', k_memory: 'Memory', k_scramble: 'Letters', k_embed: 'External game', story: 'Story' }
+        k_api: 'Quran (text + audio)', k_images: 'Page images', k_pdf: 'PDF', k_quiz: 'Quiz', k_match: 'Matching', k_memory: 'Memory', k_scramble: 'Letters', k_embed: 'External game', k_builtin: 'Interactive', story: 'Story' }
     };
     const lhT = (k) => LH_L[currentLang === 'ar' ? 'ar' : 'en'][k] || k;
     const lhE = escapeHtml;
@@ -5872,8 +5885,8 @@
     const lhTitle = (x) => lhAr() ? x.titleAr : (x.titleEn || x.titleAr);
     const lhDesc = (x) => x.descAr || '';
     const lhShuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    const LH_ICON = { stories: '📖', mushafs: '🕌', games: '🎮' };
-    const LH_GAME_ICON = { quiz: '❓', match: '🧩', memory: '🃏', scramble: '🔤', embed: '🎯' };
+    const LH_ICON = { stories: '📖', mushafs: '🕌', games: '🎮', stats: '📊' };
+    const LH_GAME_ICON = { builtin: '🎮', quiz: '❓', match: '🧩', memory: '🃏', scramble: '🔤', embed: '🎯' };
     const LH_RECITERS = [['ar.alafasy', 'مشاري العفاسي'], ['ar.husary', 'محمود الحصري'], ['ar.minshawi', 'محمد المنشاوي'], ['ar.abdulbasitmurattal', 'عبد الباسط (مرتل)'],
       ['ar.mahermuaiqly', 'ماهر المعيقلي'], ['ar.abdurrahmaansudais', 'عبد الرحمن السديس'], ['ar.saoodshuraym', 'سعود الشريم']];
     const LH_TRANS = [['', 'بدون ترجمة'], ['en.sahih', 'English (Saheeh International)'], ['fr.hamidullah', 'Français (Hamidullah)'], ['es.cortes', 'Español'],
@@ -5913,6 +5926,8 @@
     function lhItems(type, includeHidden) {
       let l = (state[type] && state[type].length) ? state[type] : LH_SEED[type];
       if (!includeHidden) l = l.filter(x => !x.hidden);
+      if (type === 'games') l = [...l, { id: 'builtin_letters', builtin: 'kids', kind: 'builtin', titleAr: 'تعلّم الحروف والكلمات', titleEn: 'Learn letters & words', descAr: 'اسمع الحروف وتعلّم نطقها والعب لعبة الحروف', order: -20 },
+        { id: 'builtin_level', builtin: 'home', kind: 'builtin', titleAr: 'اختبر مستواك', titleEn: 'Test your level', descAr: 'اختبارات المستوى في القراءة والقرآن', order: -10 }];
       return [...l].sort((a, b) => ((Number(a.order) || 0) - (Number(b.order) || 0)) || ((b.createdAtMs || 0) - (a.createdAtMs || 0)));
     }
     const lhFind = (type, id) => lhItems(type, true).find(x => x.id === id);
@@ -5950,20 +5965,23 @@
       try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
     };
     LH.close = function () {
-      LH.stop(); byId('lhBody').innerHTML = ''; byId('lhModal').classList.add('hidden'); document.body.style.overflow = '';
+      LHT.end(); LH.stop(); byId('lhBody').innerHTML = ''; byId('lhModal').classList.add('hidden'); document.body.style.overflow = '';
     };
     LH.open = function (type, id) {
       const x = lhFind(type, id); if (!x) return;
+      if (x.builtin) { window.openFunHubLegacy(x.builtin === 'kids' ? 'kids' : undefined); return; }
       lhCur = { type, id }; LH.stop();
       byId('lhModalTitle').textContent = lhTitle(x);
       byId('lhModal').classList.remove('hidden'); document.body.style.overflow = 'hidden';
       byId('lhBody').scrollTop = 0;
+      LHT.start(type, x);
       if (type === 'stories') return lhStory(x);
       if (type === 'mushafs') return lhMushaf(x);
       ({ quiz: lhGameQuiz, match: lhMatch, memory: lhMemory, scramble: lhScramble, embed: lhEmbed }[x.kind] || lhGameQuiz)(x);
     };
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && byId('lhModal') && !byId('lhModal').classList.contains('hidden')) LH.close(); });
     function lhWin(el, again) {
+      LHT.result(100);
       const d = document.createElement('div'); d.className = 'text-center py-6';
       d.innerHTML = `<div class="text-6xl mb-2">🎉</div><h4 class="font-calligraphy text-2xl text-forest mb-3">${lhT('done')}</h4><button type="button" class="px-5 py-2.5 rounded-xl bg-forest text-white font-bold text-sm">${lhT('again')}</button>`;
       d.querySelector('button').onclick = again; el.appendChild(d);
@@ -5971,13 +5989,13 @@
     const lhBtn = 'px-4 py-2.5 rounded-xl font-bold text-sm transition-all';
 
     // =========================== quiz engine (stories + quiz games) ===========================
-    function lhQuizRun(el, qs) {
+    function lhQuizRun(el, qs, onEnd) {
       let i = 0, score = 0, lock = false;
       const show = () => {
         if (i >= qs.length) {
           const pct = Math.round(score / qs.length * 100);
           el.innerHTML = `<div class="text-center py-8"><div class="text-6xl mb-3">${pct >= 70 ? '🌟' : '💪'}</div><h4 class="font-calligraphy text-2xl text-forest mb-4">${lhT('score')}: ${score} / ${qs.length}</h4><button type="button" id="lhQAgain" class="${lhBtn} bg-forest text-white">${lhT('again')}</button></div>`;
-          byId('lhQAgain').onclick = () => { i = 0; score = 0; show(); }; return;
+          byId('lhQAgain').onclick = () => { i = 0; score = 0; show(); }; if (onEnd) onEnd(pct); return;
         }
         const q = qs[i], opts = lhShuffle(q.o.map((t, k) => ({ t, k })));
         el.innerHTML = `<div class="text-xs font-bold text-gold-dark mb-2">${i + 1} / ${qs.length}</div>
@@ -5998,7 +6016,7 @@
     function lhGameQuiz(x) {
       const qs = lhQuiz(x.quizText), body = byId('lhBody');
       if (!qs.length) { body.innerHTML = `<p class="text-center py-10 text-charcoal/60">${lhT('empty')}</p>`; return; }
-      body.innerHTML = '<div id="lhQ"></div>'; lhQuizRun(byId('lhQ'), lhShuffle(qs));
+      body.innerHTML = '<div id="lhQ"></div>'; lhQuizRun(byId('lhQ'), lhShuffle(qs), (p) => LHT.result(p));
     }
 
     // =========================== STORY reader ===========================
@@ -6013,7 +6031,7 @@
       const { pages, i, quiz } = ST, el = byId('stPage'); window.speechSynthesis && window.speechSynthesis.cancel();
       if (!pages.length) { el.innerHTML = `<p class="text-center py-10 text-charcoal/60">${lhT('noPages')}</p>`; return; }
       if (i >= pages.length) {
-        if (quiz.length) { el.innerHTML = `<h4 class="font-calligraphy text-2xl text-forest text-center mb-4">${lhT('quiz')} 📝</h4><div id="lhQ"></div>`; lhQuizRun(byId('lhQ'), quiz); }
+        if (quiz.length) { el.innerHTML = `<h4 class="font-calligraphy text-2xl text-forest text-center mb-4">${lhT('quiz')} 📝</h4><div id="lhQ"></div>`; lhQuizRun(byId('lhQ'), quiz, (p) => LHT.result(p)); }
         else { el.innerHTML = ''; lhWin(el, () => { ST.i = 0; stPaint(); }); }
         return;
       }
@@ -6162,7 +6180,7 @@
           LH_Q.cache[key] = (await r.json()).data;
         }
         const ed = LH_Q.cache[key], ar = ed[0].ayahs, tr = ed[1] ? ed[1].ayahs : null, rtl = /^(ur|ar|fa)\./.test(x.translation || '');
-        LH_Q.ayahs = ar;
+        LH_Q.ayahs = ar; LH_Q.surah = n;
         box.className = ''; 
         box.innerHTML = (n !== 1 && n !== 9 ? '<div class="text-center font-calligraphy text-3xl text-gold-dark mb-4">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>' : '') +
           ar.map((a, k) => {
@@ -6182,7 +6200,7 @@
       const row = document.querySelector(`.lh-ayah[data-ay="${k}"]`); if (row) { row.classList.add('bg-gold/25'); row.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
       const rec = LH_Q.x.reciter || 'ar.alafasy';
       lhAudio = new Audio(`https://cdn.islamic.network/quran/audio/128/${rec}/${a.number}.mp3`);
-      lhAudio.onended = () => { if (LH_Q.all) LH.qPlay(k + 1); else if (row) row.classList.remove('bg-gold/25'); };
+      lhAudio.onended = () => { LHT.heard(LH_Q.surah, a.numberInSurah, LH_Q.ayahs.length); if (LH_Q.all) LH.qPlay(k + 1); else if (row) row.classList.remove('bg-gold/25'); };
       lhAudio.onerror = () => showToast('تعذر تشغيل الصوت لهذا القارئ.', 'error');
       lhAudio.play().catch(() => { });
     };
@@ -6192,6 +6210,294 @@
       LH_Q.all = true; btn.textContent = lhT('stop'); LH.qPlay(Math.max(0, LH_Q.idx));
     };
 
+    // =========================== TRACKING: real-time attendance / progress / achievements ===========================
+    // Counts ONLY real engagement: tab visible + (recent interaction OR audio playing). Merely opening a page counts nothing.
+    // Writes are bounded server-side by firestore.rules (time can't grow faster than the server clock).
+    const LHT = window.LHT = {};
+    const TK = { cur: null, day: null, lastAct: 0 };
+    const TQ = { map: {} };
+    const DAY_MIN_SEC = 120; // minimum real active seconds for a day to count as "attended"
+    const TKL = {
+      ar: { guest: 'سجّل دخولك كطالب ليُحفظ تقدمك وحضورك وإنجازاتك', login: 'تسجيل الدخول', demo: 'محتوى تجريبي — لا يُحفظ فيه تقدم', on: '✅ يُحفظ تقدمك تلقائيًا (يُحتسب وقت التفاعل الفعلي فقط)',
+        done: '🎉 تم احتساب الإنجاز وحفظه!', cert: '🏅 تم احتساب الإنجاز وأُصدرت شهادتك!', viewCert: 'عرض الشهادة', low: 'النتيجة أقل من المطلوب للإنجاز — حاول مرة أخرى', short: '⏳ لم يُحتسب الإنجاز بعد: يلزم تفاعل فعلي لمدة {n} ثانية أخرى', err: 'تعذر حفظ التقدم الآن',
+        finish: '✔ أنهيت النشاط', mine: 'إنجازاتي', days: 'أيام الحضور', time: 'وقت التعلّم', acts: 'أنشطة مكتملة', ayahs: 'آيات استمعت لها', surahs: 'سور مكتملة', none: 'لم تُكمل أي نشاط بعد — ابدأ من المكتبة التفاعلية!' },
+      en: { guest: 'Sign in as a student to save your progress, attendance and achievements', login: 'Sign in', demo: 'Demo content — progress is not saved', on: '✅ Your progress is saved automatically (only real interaction time counts)',
+        done: '🎉 Achievement recorded!', cert: '🏅 Achievement recorded and your certificate is ready!', viewCert: 'View certificate', low: 'Score is below the required level — try again', short: '⏳ Not counted yet: {n} more seconds of real interaction needed', err: 'Could not save progress right now',
+        finish: '✔ I finished', mine: 'My achievements', days: 'Days attended', time: 'Learning time', acts: 'Activities completed', ayahs: 'Ayahs heard', surahs: 'Surahs completed', none: 'No completed activity yet — start from the Interactive Library!' }
+    };
+    const tl = (k, n) => (TKL[currentLang === 'ar' ? 'ar' : 'en'][k] || k).replace('{n}', n);
+    const tkUid = () => (studentUser && portalRole === 'student' && db && isFirebaseConnected) ? studentUser.uid : null;
+    const tkDayNum = () => { const d = new Date(); return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); };
+    const tkFmt = (s) => { s = Math.max(0, Math.round(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+
+    function tkMsg(kind, n) {
+      const el = byId('lhTrackMsg'); if (!el) return;
+      const cls = { guest: 'bg-gold/25 text-forest-dark', demo: 'bg-cream-dark text-charcoal/70', on: 'bg-emerald-50 text-emerald-800', done: 'bg-emerald-200 text-emerald-900', cert: 'bg-emerald-200 text-emerald-900',
+        low: 'bg-red-50 text-red-700', short: 'bg-gold/25 text-forest-dark', err: 'bg-red-50 text-red-700' }[kind] || '';
+      el.className = 'px-4 py-2 text-xs font-bold text-center ' + cls;
+      el.innerHTML = lhE(tl(kind, n)) + (kind === 'cert' ? ` <button type="button" onclick="LHT.showCert('${lhE(n)}')" class="ms-2 px-3 py-1 rounded-full bg-forest text-white">${lhE(tl('viewCert'))}</button>` : '') + (kind === 'guest' ? ` <button type="button" onclick="LHT.login()" class="ms-2 px-3 py-1 rounded-full bg-forest text-white">${lhE(tl('login'))}</button>` : '');
+    }
+    LHT.login = function () { LH.close(); if (window.openStudentPortal) window.openStudentPortal(); };
+
+    // ---- engagement detection ----
+    ['pointerdown', 'keydown', 'touchstart', 'wheel', 'scroll'].forEach(ev => document.addEventListener(ev, (e) => {
+      const m = byId('lhModal'); if (!m || m.classList.contains('hidden') || !m.contains(e.target)) return;
+      TK.lastAct = Date.now(); if (TK.cur) TK.cur.inter++;
+    }, { passive: true, capture: true }));
+    const tkAudio = () => (lhAudio && !lhAudio.paused && !lhAudio.ended) || (window.speechSynthesis && window.speechSynthesis.speaking) ||
+      [...document.querySelectorAll('#lhBody audio')].some(a => !a.paused && !a.ended);
+    function tkTick() {
+      const s = TK.cur, m = byId('lhModal'), chip = byId('lhTimer');
+      if (!s || !m || m.classList.contains('hidden')) return;
+      const active = document.visibilityState === 'visible' && (Date.now() - TK.lastAct < 30000 || tkAudio());
+      if (active) { s.pending++; if (TK.day) TK.day.pending++; }
+      if (chip && !s.off) { chip.classList.remove('hidden'); chip.textContent = (active ? '⏱ ' : '⏸ ') + tkFmt(s.activeSec + s.pending); }
+    }
+    setInterval(tkTick, 1000);
+    setInterval(() => { LHT.flush(); }, 15000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') LHT.flush(); });
+    window.addEventListener('pagehide', () => { LHT.flush(); });
+
+    // ---- generic bounded flush (progress doc or day doc) ----
+    async function tkFlushDoc(o, extra) {
+      if (!o || !o.ready || o.busy) return false;
+      const now = Date.now(), maxD = Math.max(0, Math.floor((now - o.lastFlush) / 1000) - 2), d = Math.min(o.pending, maxD);
+      const ex = extra ? extra(o, d) : { fields: {} };
+      if (d <= 0 && !ex.force) return false;
+      o.busy = true;
+      try {
+        await updateDoc(o.ref, Object.assign({ activeSec: o.activeSec + d, lastTs: serverTimestamp(), updatedAtMs: now }, ex.fields));
+        o.activeSec += d; o.pending -= d; o.lastFlush = Date.now(); o.err = null; if (ex.onOk) ex.onOk(); return true;
+      } catch (e) { console.warn('track flush:', e.code || e); o.err = e; return false; }
+      finally { o.busy = false; }
+    }
+    function tkProgressExtra(o, d) {
+      const f = { interactions: o.inter }; let force = false, comp = false, code = '';
+      if (o.dirty) { Object.assign(f, o.dirty); force = true; }
+      if (o.wantComplete && !o.completed && (o.activeSec + d) >= o.minSec && Math.max(o.bestScore, f.bestScore || 0) >= o.passPct) {
+        f.completed = true; f.completedAtMs = Date.now(); comp = true; force = true;
+        if (o.certOn && !o.certCode) { code = tkCode(); f.certCode = code; }
+      }
+      return { force, fields: f, onOk: () => {
+        if (o.dirty) { o.bestScore = o.dirty.bestScore; o.attempts = o.dirty.attempts; o.dirty = null; }
+        if (comp) { o.completed = true; o.wantComplete = false; tkMsg('done'); if (code) { o.certCode = code; LHT.issueCert(o, code); } }
+      } };
+    }
+    async function tkQFlush() {
+      const uid = tkUid(); if (!uid) return;
+      for (const q of Object.values(TQ.map)) {
+        if (!q.ready || q.busy || !q.pend.size) continue;
+        const fresh = [...q.pend].filter(v => !q.heard.has(v)); q.pend.clear(); fresh.forEach(v => q.pend.add(v));
+        if (!fresh.length) continue;
+        const now = Date.now(), allow = q.exists ? Math.floor((now - q.lastFlush) / 2500) : 1, take = fresh.slice(0, allow);
+        if (!take.length) continue;
+        const heard = [...q.heard, ...take]; q.busy = true;
+        try {
+          if (!q.exists) await setDoc(q.ref, { uid, surah: q.surah, total: q.total, heard, lastTs: serverTimestamp(), updatedAtMs: now });
+          else await updateDoc(q.ref, { heard, lastTs: serverTimestamp(), updatedAtMs: now });
+          take.forEach(v => { q.heard.add(v); q.pend.delete(v); }); q.exists = true; q.lastFlush = Date.now();
+          if (q.heard.size >= q.total && TK.cur && TK.cur.type === 'mushafs' && !TK.cur.off) LHT.result(100);
+        } catch (e) { console.warn('quran flush:', e.code || e); } finally { q.busy = false; }
+      }
+    }
+    LHT.flush = async function () {
+      const s = TK.cur; if (s && !s.off) await tkFlushDoc(s, tkProgressExtra);
+      if (TK.day) await tkFlushDoc(TK.day);
+      await tkQFlush();
+    };
+    async function tkDay() {
+      const uid = tkUid(), n = tkDayNum(); if (!uid || (TK.day && TK.day.n === n)) return;
+      const ref = doc(db, 'platformDays', `${uid}_${n}`), o = TK.day = { n, ref, pending: 0, activeSec: 0, ready: false, busy: false, lastFlush: Date.now() };
+      const snap = await getDoc(ref);
+      if (snap.exists()) o.activeSec = snap.data().activeSec || 0;
+      else await setDoc(ref, { uid, dayNum: n, activeSec: 0, firstTs: serverTimestamp(), lastTs: serverTimestamp(), updatedAtMs: Date.now() });
+      o.pending = 0; o.lastFlush = Date.now(); o.ready = true;
+    }
+
+    // ---- session lifecycle (called by LH.open / LH.close) ----
+    LHT.start = async function (type, x) {
+      LHT.end();
+      const uid = tkUid(), foot = byId('lhFoot'), chip = byId('lhTimer');
+      const timeBased = (type === 'mushafs' && x.kind !== 'api') || (type === 'games' && x.kind === 'embed');
+      if (foot) foot.classList.toggle('hidden', !timeBased);
+      if (chip) chip.classList.add('hidden');
+      const s = TK.cur = { type, id: x.id, uid, pending: 0, activeSec: 0, bestScore: 0, attempts: 0, completed: false, inter: 0, ready: false, busy: false, off: false, lastFlush: Date.now(),
+        certOn: x.certOn === true, certCode: '', minSec: Number(x.minSec) > 0 ? Number(x.minSec) : 20, passPct: Number(x.passPct) > 0 ? Number(x.passPct) : 60, title: String(x.titleAr || '').slice(0, 120) };
+      TK.lastAct = Date.now();
+      if (String(x.id).startsWith('seed_')) { s.off = true; tkMsg('demo'); return; }
+      if (!uid) { s.off = true; tkMsg('guest'); return; }
+      tkMsg('on');
+      try {
+        s.ref = doc(db, 'progress', `${uid}_${type}_${x.id}`);
+        const snap = await getDoc(s.ref);
+        if (snap.exists()) { const d = snap.data(); s.activeSec = d.activeSec || 0; s.bestScore = d.bestScore || 0; s.attempts = d.attempts || 0; s.completed = !!d.completed; s.inter = d.interactions || 0; s.certCode = d.certCode || ''; }
+        else await setDoc(s.ref, { uid, type, itemId: x.id, title: s.title, activeSec: 0, interactions: 0, completed: false, bestScore: 0, attempts: 0, startedAt: serverTimestamp(), lastTs: serverTimestamp(), updatedAtMs: Date.now() });
+        if (TK.cur !== s) return;
+        s.pending = 0; s.lastFlush = Date.now(); s.ready = true;
+        await tkDay();
+      } catch (e) { console.warn('track start:', e.code || e); s.off = true; tkMsg('err'); }
+    };
+    LHT.end = function () {
+      const s = TK.cur; TK.cur = null; const chip = byId('lhTimer'); if (chip) chip.classList.add('hidden');
+      if (s && !s.off) tkFlushDoc(s, tkProgressExtra).then(() => tkQFlush());
+    };
+    const tkSleep = (ms) => new Promise(r => setTimeout(r, ms));
+    LHT.result = async function (pct) {
+      const s = TK.cur; if (!s || s.off) return;
+      pct = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+      s.dirty = { bestScore: Math.max(s.bestScore, pct), attempts: s.attempts + 1 };
+      s.wantComplete = pct >= s.passPct;
+      for (let i = 0; i < 30 && (s.busy || !s.ready); i++) await tkSleep(150);
+      await tkFlushDoc(s, tkProgressExtra);
+      if (TK.cur !== s) return;
+      if (s.completed) tkMsg('done');
+      else if (s.err) tkMsg('err');
+      else if (pct < s.passPct) tkMsg('low');
+      else tkMsg('short', Math.max(1, s.minSec - (s.activeSec + s.pending)));
+    };
+    LHT.manualDone = () => LHT.result(100);
+    LHT.heard = function (surah, n, total) {
+      const uid = tkUid(); if (!uid || (TK.cur && TK.cur.off)) return;
+      const id = `${uid}_${surah}`; let q = TQ.map[id];
+      if (!q) {
+        q = TQ.map[id] = { surah, total, heard: new Set(), pend: new Set(), ready: false, busy: false, exists: false, lastFlush: Date.now(), ref: doc(db, 'quranProgress', id) };
+        getDoc(q.ref).then(sn => { if (sn.exists()) { (sn.data().heard || []).forEach(v => q.heard.add(v)); q.exists = true; } q.lastFlush = Date.now(); q.ready = true; }).catch(() => { });
+      }
+      q.pend.add(n);
+    };
+
+    // ---- student portal: "My achievements" ----
+    LHT.mountStudent = async function () {
+      const box = byId('spLhBox'), uid = studentUser && studentUser.uid; if (!box || !uid || !db) return;
+      try {
+        const [pg, dy, qp, ac] = await Promise.all(['progress', 'platformDays', 'quranProgress', 'achievementCerts'].map(c => getDocs(query(collection(db, c), where('uid', '==', uid)))));
+        const C = ac.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.issuedAtMs || 0) - (a.issuedAtMs || 0));
+        const P = pg.docs.map(d => d.data()), D = dy.docs.map(d => d.data()), Q = qp.docs.map(d => d.data());
+        const days = D.filter(d => (d.activeSec || 0) >= DAY_MIN_SEC).length, tot = P.reduce((n, p) => n + (p.activeSec || 0), 0);
+        const done = P.filter(p => p.completed), ayahs = Q.reduce((n, q) => n + (q.heard || []).length, 0), surahs = Q.filter(q => (q.heard || []).length >= q.total).length;
+        const tile = (v, l, c) => `<div class="rounded-2xl ${c} p-3 text-center"><div class="text-xl font-bold">${v}</div><div class="text-[11px] font-bold mt-0.5">${lhE(l)}</div></div>`;
+        const ic = { stories: '📖', mushafs: '🕌', games: '🎮' };
+        box.innerHTML = `<h4 class="text-sm font-bold text-forest mb-2">${lhE(tl('mine'))} ⭐</h4>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3">${tile(days, tl('days'), 'bg-emerald-50 text-emerald-800')}${tile(tkFmt(tot), tl('time'), 'bg-gold/20 text-forest')}${tile(done.length, tl('acts'), 'bg-forest-50 text-forest')}
+          ${tile(ayahs, tl('ayahs'), 'bg-gold/20 text-forest')}${tile(surahs, tl('surahs'), 'bg-emerald-50 text-emerald-800')}</div>
+          <div class="space-y-1.5">${done.length ? done.sort((a, b) => (b.completedAtMs || 0) - (a.completedAtMs || 0)).slice(0, 12).map(p => `<div class="flex items-center justify-between gap-2 rounded-xl bg-white border border-gold/25 px-3 py-2 text-xs"><span class="font-bold text-forest">${ic[p.type] || '⭐'} ${lhE(p.title || '')}</span><span class="text-gold-dark font-bold">${p.bestScore || 0}%</span></div>`).join('') : `<p class="text-xs text-charcoal/60">${lhE(tl('none'))}</p>`}</div>
+          ${C.length ? `<h4 class="text-sm font-bold text-forest mt-4 mb-2">🏅 ${lhAr() ? 'شهاداتي من المنصة' : 'My platform certificates'}</h4><div class="space-y-1.5">${C.map(c => `<div class="flex items-center justify-between gap-2 rounded-xl bg-gradient-to-l from-gold/10 to-white border border-gold/40 px-3 py-2 text-xs"><span class="font-bold text-forest">${lhE(c.itemTitle)}</span><button type="button" onclick="LHT.showCert('${lhE(c.id)}')" class="px-3 py-1 rounded-full bg-forest text-white font-bold">${lhAr() ? 'عرض ومشاركة' : 'View & share'}</button></div>`).join('')}</div>` : ''}`;
+      } catch (e) { console.warn('mountStudent:', e); }
+    };
+
+    // ---- admin: statistics & reports ----
+    LHT.adminStats = async function (box) {
+      box.innerHTML = '<p class="text-sm text-charcoal/60 py-6 text-center">جارٍ تحميل الإحصائيات…</p>';
+      try {
+        const [pg, dy, qp, st, ac] = await Promise.all(['progress', 'platformDays', 'quranProgress', 'students', 'achievementCerts'].map(c => getDocs(collection(db, c))));
+        const CE = ac.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.issuedAtMs || 0) - (a.issuedAtMs || 0)).slice(0, 20);
+        const P = pg.docs.map(d => d.data()), D = dy.docs.map(d => d.data()), Q = qp.docs.map(d => d.data()), names = {};
+        st.docs.forEach(d => { names[d.id] = d.data().name || d.id; });
+        const students = new Set(P.map(p => p.uid).concat(D.map(d => d.uid))), tot = P.reduce((n, p) => n + (p.activeSec || 0), 0), done = P.filter(p => p.completed);
+        const ayahs = Q.reduce((n, q) => n + (q.heard || []).length, 0);
+        const tile = (v, l) => `<div class="bg-white rounded-2xl border border-gold/30 p-4 text-center"><div class="text-2xl font-bold text-forest">${v}</div><div class="text-[11px] font-bold text-gold-dark mt-1">${l}</div></div>`;
+        // attendance per day (last 14 days)
+        const byDay = {}; D.forEach(d => { if ((d.activeSec || 0) >= DAY_MIN_SEC) byDay[d.dayNum] = (byDay[d.dayNum] || 0) + 1; });
+        const days = []; for (let i = 13; i >= 0; i--) { const t = new Date(Date.now() - i * 864e5); days.push(t.getUTCFullYear() * 10000 + (t.getUTCMonth() + 1) * 100 + t.getUTCDate()); }
+        const mx = Math.max(1, ...days.map(d => byDay[d] || 0));
+        const bars = days.map(d => `<div class="flex-1 flex flex-col items-center gap-1"><div class="text-[10px] font-bold text-forest">${byDay[d] || 0}</div><div class="w-full bg-gold rounded-t" style="height:${Math.round((byDay[d] || 0) / mx * 70) + 2}px"></div><div class="text-[9px] text-charcoal/60">${String(d).slice(6)}</div></div>`).join('');
+        // per student
+        const per = {}; P.forEach(p => { const r = per[p.uid] = per[p.uid] || { t: 0, c: 0 }; r.t += p.activeSec || 0; if (p.completed) r.c++; });
+        const top = Object.entries(per).sort((a, b) => (b[1].c - a[1].c) || (b[1].t - a[1].t)).slice(0, 15);
+        // per item
+        const it = {}; P.forEach(p => { const k = p.type + '|' + p.itemId, r = it[k] = it[k] || { title: p.title, type: p.type, n: 0, c: 0, sc: 0, t: 0 }; r.n++; r.t += p.activeSec || 0; if (p.completed) { r.c++; r.sc += p.bestScore || 0; } });
+        const items = Object.values(it).sort((a, b) => b.n - a.n).slice(0, 20), ic = { stories: '📖', mushafs: '🕌', games: '🎮' };
+        const th = 'px-3 py-2 text-start text-[11px] font-bold text-gold-dark', td = 'px-3 py-2 text-xs';
+        box.innerHTML = `<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">${tile(students.size, 'طلاب نشطون')}${tile(Math.round(tot / 360) / 10 + ' س', 'إجمالي وقت التعلّم')}${tile(done.length, 'أنشطة مكتملة')}${tile(ayahs, 'آيات تم الاستماع لها')}${tile(ac.docs.length, 'شهادات صادرة')}</div>
+          <div class="bg-white rounded-2xl border border-gold/30 p-4 mb-4"><h5 class="font-bold text-forest text-sm mb-1">الحضور اليومي — آخر 14 يومًا</h5><p class="text-[11px] text-charcoal/60 mb-3">يُحتسب الحضور فقط عند ${DAY_MIN_SEC} ثانية تفاعل فعلي على الأقل في اليوم (بتوقيت UTC).</p><div class="flex items-end gap-1 h-24">${bars}</div></div>
+          <div class="grid lg:grid-cols-2 gap-4"><div class="bg-white rounded-2xl border border-gold/30 p-4 overflow-x-auto"><h5 class="font-bold text-forest text-sm mb-2">أنشط الطلاب</h5>
+            <table class="w-full"><tr><th class="${th}">الطالب</th><th class="${th}">مكتمل</th><th class="${th}">الوقت</th></tr>${top.map(([u, r]) => `<tr class="border-t border-gold/15"><td class="${td} font-bold text-forest">${lhE(names[u] || u)}</td><td class="${td}">${r.c}</td><td class="${td}">${tkFmt(r.t)}</td></tr>`).join('') || `<tr><td class="${td}" colspan="3">لا توجد بيانات بعد.</td></tr>`}</table></div>
+          <div class="bg-white rounded-2xl border border-gold/30 p-4 overflow-x-auto"><h5 class="font-bold text-forest text-sm mb-2">أكثر الأنشطة استخدامًا</h5>
+            <table class="w-full"><tr><th class="${th}">النشاط</th><th class="${th}">بدأ</th><th class="${th}">أكمل</th><th class="${th}">متوسط النتيجة</th></tr>${items.map(r => `<tr class="border-t border-gold/15"><td class="${td} font-bold text-forest">${ic[r.type] || ''} ${lhE(r.title)}</td><td class="${td}">${r.n}</td><td class="${td}">${r.c}</td><td class="${td}">${r.c ? Math.round(r.sc / r.c) + '%' : '—'}</td></tr>`).join('') || `<tr><td class="${td}" colspan="4">لا توجد بيانات بعد.</td></tr>`}</table></div></div>
+          <div class="bg-white rounded-2xl border border-gold/30 p-4 mt-4 overflow-x-auto"><h5 class="font-bold text-forest text-sm mb-2">آخر الشهادات الصادرة</h5><table class="w-full"><tr><th class="${th}">الرقم</th><th class="${th}">الطالب</th><th class="${th}">النشاط</th><th class="${th}"></th></tr>${CE.map(c => `<tr class="border-t border-gold/15"><td class="${td}" dir="ltr">${lhE(c.id)}</td><td class="${td} font-bold text-forest">${lhE(c.studentName)}</td><td class="${td}">${lhE(c.itemTitle)}</td><td class="${td} whitespace-nowrap"><button type="button" onclick="LHT.showCert('${lhE(c.id)}',true)" class="px-2 py-1 rounded-lg bg-cream text-forest font-bold">عرض</button> <button type="button" onclick="LHT.revoke('${lhE(c.id)}','${lhE(c.uid)}','${lhE(c.itemType)}','${lhE(c.itemId)}')" class="px-2 py-1 rounded-lg bg-red-50 text-red-700 font-bold">سحب</button></td></tr>`).join('') || `<tr><td class="${td}" colspan="4">لا توجد شهادات بعد.</td></tr>`}</table></div>
+          <button type="button" id="lhCsv" class="mt-4 px-4 py-2 rounded-xl bg-forest text-white text-xs font-bold">تصدير التقدم CSV</button>`;
+        byId('lhCsv').onclick = () => {
+          const esc = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+          const rows = [['الطالب', 'النوع', 'النشاط', 'الوقت (ث)', 'أفضل نتيجة', 'المحاولات', 'مكتمل']].concat(P.map(p => [names[p.uid] || p.uid, p.type, p.title, p.activeSec, p.bestScore, p.attempts, p.completed ? 'نعم' : 'لا']));
+          const blob = new Blob(['﻿' + rows.map(r => r.map(esc).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'progress.csv'; a.click();
+        };
+      } catch (e) { console.warn(e); box.innerHTML = '<p class="text-sm text-red-600 py-6 text-center">تعذر تحميل الإحصائيات — تأكد من نشر قواعد Firestore الجديدة (progress / platformDays / quranProgress).</p>'; }
+    };
+
+    // =========================== AUTO CERTIFICATES + public verification + sharing ===========================
+    // Issued only when the progress doc is completed (rules enforce time + score) and the item has "certOn".
+    const tkCode = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(10)); return 'QA-' + [...r].map(v => a[v % a.length]).join(''); };
+    LHT.verifyUrl = (code) => (((state.settings && state.settings.siteUrl) || '').trim().replace(/[?#].*$/, '') || location.href.split('#')[0].split('?')[0]) + '?verify=' + encodeURIComponent(code);
+    LHT.issueCert = async function (o, code) {
+      try {
+        const st = await getDoc(doc(db, 'students', o.uid));
+        await setDoc(doc(db, 'achievementCerts', code), { uid: o.uid, studentName: st.exists() ? (st.data().name || '') : '', itemType: o.type, itemId: o.id, itemTitle: o.title,
+          score: o.bestScore, activeSec: Math.round(o.activeSec), issuedAtMs: Date.now() });
+        if (TK.cur === o) tkMsg('cert', code);
+      } catch (e) { console.warn('issueCert:', e.code || e); }
+    };
+    LHT.drawCert = async function (cv, c, code) {
+      const iso = new Date(c.issuedAtMs || Date.now()).toISOString().slice(0, 10);
+      const d = { type: '', typeLabel: '', name: c.studentName, gender: 'm', detail: c.itemTitle, title: 'شهادة إنجاز', intro: 'تشهد أكاديمية القلم بأن',
+        body: `قد أتمّ بنجاح «${c.itemTitle}» بنتيجة ${c.score}%، وذلك بتفاعل فعلي موثّق على منصة الأكاديمية.`, en: 'Certificate of Achievement', date: iso, hijri: false, no: code,
+        nameFont: '', theme: 'green', signerName: 'إدارة الأكاديمية', signerTitle: 'أكاديمية القلم' };
+      try { await document.fonts.ready; } catch (e) { /* ignore */ }
+      window.QalamCert.paint(cv, d, null);
+      if (window.QRCode) {
+        try {
+          const tmp = document.createElement('div'); tmp.style.cssText = 'position:fixed;left:-9999px;top:0';
+          document.body.appendChild(tmp);
+          new window.QRCode(tmp, { text: LHT.verifyUrl(code), width: 256, height: 256, colorDark: '#143B2B', colorLight: '#ffffff', correctLevel: window.QRCode.CorrectLevel.M });
+          const q = tmp.querySelector('canvas'), x = cv.getContext('2d');
+          if (q) { x.fillStyle = '#fff'; x.fillRect(1722, 1152, 176, 176); x.drawImage(q, 1730, 1160, 160, 160); }
+          tmp.remove();
+        } catch (e) { console.warn('QR:', e); }
+      }
+    };
+    LHT.showCert = async function (code, verifyMode) {
+      const m = byId('lhCertModal'), st = byId('lhCertStatus'), cv = byId('lhCertCv'), bt = byId('lhCertBtns');
+      m.classList.remove('hidden'); st.className = 'text-sm font-bold mb-2 text-charcoal/70'; st.textContent = '…'; bt.innerHTML = ''; cv.classList.add('hidden');
+      try {
+        const sn = await getDoc(doc(db, 'achievementCerts', code));
+        if (!sn.exists()) { st.className = 'text-sm font-bold mb-2 text-red-600'; st.textContent = lhAr() ? '❌ لم يتم العثور على شهادة بهذا الرقم' : '❌ No certificate found with this number'; return; }
+        const c = sn.data(); LHT._cur = { code, title: c.itemTitle, name: c.studentName };
+        cv.classList.remove('hidden'); await LHT.drawCert(cv, c, code);
+        st.className = 'text-sm font-bold mb-2 ' + (verifyMode ? 'text-emerald-700' : 'text-forest');
+        st.textContent = verifyMode ? (lhAr() ? '✅ شهادة صحيحة ومسجّلة لدى أكاديمية القلم' : '✅ Valid certificate registered at Al Qalam Academy') : '🏅 ' + (lhAr() ? 'شهادتك' : 'Your certificate');
+        const b = 'px-3 py-2.5 rounded-xl text-xs font-bold ';
+        bt.innerHTML = `<button type="button" onclick="LHT.share('dl')" class="${b}bg-forest text-white">⬇ ${lhAr() ? 'تحميل' : 'Download'}</button>
+          <button type="button" onclick="LHT.share('wa')" class="${b}bg-emerald-600 text-white">واتساب</button>
+          <button type="button" onclick="LHT.share('fb')" class="${b}bg-blue-600 text-white">فيسبوك</button>
+          <button type="button" onclick="LHT.share('cp')" class="${b}bg-cream-dark text-forest">🔗 ${lhAr() ? 'نسخ الرابط' : 'Copy link'}</button>`;
+      } catch (e) { console.warn(e); st.className = 'text-sm font-bold mb-2 text-red-600'; st.textContent = lhT('err') === 'err' ? 'Error' : tl('err'); }
+    };
+    LHT.closeCert = () => byId('lhCertModal').classList.add('hidden');
+    LHT.share = function (kind) {
+      const c = LHT._cur; if (!c) return; const url = LHT.verifyUrl(c.code);
+      const txt = (lhAr() ? `حصلت على شهادة إنجاز من أكاديمية القلم: ${c.title} 🏅\nتحقق من الشهادة: ` : `I earned a certificate of achievement from Al Qalam Academy: ${c.title} 🏅\nVerify it: `) + url;
+      if (kind === 'wa') window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+      else if (kind === 'fb') window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url) + '&quote=' + encodeURIComponent(txt.split('\n')[0]), '_blank', 'noopener');
+      else if (kind === 'cp') { (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => showToast(lhAr() ? 'تم نسخ الرابط' : 'Link copied')).catch(() => prompt('', url)); }
+      else byId('lhCertCv').toBlob(bl => { const a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = c.code + '.png'; a.click(); }, 'image/png');
+    };
+    LHT.verify = (code) => { if (/^[A-Za-z0-9-]{8,24}$/.test(code)) LHT.showCert(code, true); };
+    LHT.revoke = async function (id, uid, type, itemId) {
+      if (!confirm('سحب الشهادة؟ سيُعاد ضبط إنجاز الطالب لهذا النشاط أيضًا.')) return;
+      try { await deleteDoc(doc(db, 'achievementCerts', id)); await deleteDoc(doc(db, 'progress', `${uid}_${type}_${itemId}`)); showToast('تم سحب الشهادة.'); LH.admTab('stats'); }
+      catch (e) { showToast('تعذر السحب.', 'error'); }
+    };
+    // open a verification link (?verify=CODE) as soon as Firestore is ready
+    (function () {
+      const code = new URLSearchParams(location.search).get('verify'); if (!code) return;
+      let n = 0; const iv = setInterval(() => { if (db && isFirebaseConnected) { clearInterval(iv); LHT.verify(code); } else if (++n > 40) clearInterval(iv); }, 300);
+    })();
+
+    // ---- single entrance: the old 🎮 button / menu link now lead to the one library; the old kids corner is kept as built-in games ----
+    const legacyFun = window.openFunHub;
+    window.openFunHubLegacy = function (v) { if (legacyFun) legacyFun(v); };
+    window.openFunHub = function () { lhTab = 'games'; renderLh(); const h = byId('hub'); if (h) h.scrollIntoView({ behavior: 'smooth' }); };
+
     // =========================== ADMIN ===========================
     let lhAdm = 'stories';
     const KINDS_G = [['quiz', 'اختبار (اختيار من متعدد)'], ['match', 'توصيل (مطابقة)'], ['memory', 'بطاقات الذاكرة'], ['scramble', 'ترتيب الحروف'], ['embed', 'لعبة خارجية (رابط)']];
@@ -6199,6 +6505,8 @@
       stories: [
         { k: 'titleAr', l: 'عنوان القصة (عربي) *', t: 'text', req: 1 }, { k: 'titleEn', l: 'Title (English)', t: 'text', ltr: 1 },
         { k: 'cover', l: 'رابط صورة الغلاف', t: 'url', ltr: 1 }, { k: 'age', l: 'الفئة العمرية (مثال: 4-8)', t: 'text' },
+        { k: 'certOn', l: 'إصدار شهادة تلقائيًا عند الإكمال؟', t: 'sel', opts: [['no', 'لا'], ['yes', 'نعم — شهادة بـ QR للتحقق']] },
+        { k: 'minSec', l: 'أقل وقت تفاعل فعلي لاحتساب الإنجاز (ثانية)', t: 'num', def: 30 }, { k: 'passPct', l: 'نسبة النجاح في أسئلة القصة %', t: 'num', def: 60 },
         { k: 'descAr', l: 'وصف مختصر', t: 'text', full: 1 }, { k: 'audioUrl', l: 'رابط تسجيل صوتي للقصة (اختياري mp3)', t: 'url', ltr: 1, full: 1 },
         { k: 'pagesText', l: 'صفحات القصة *', t: 'area', rows: 9, full: 1, req: 1, help: 'افصل بين الصفحات بسطر فيه --- فقط. لإضافة صورة للصفحة اكتب في أول سطرها: img: https://رابط-الصورة' },
         { k: 'quizText', l: 'أسئلة بعد القصة (اختياري)', t: 'area', rows: 6, full: 1, help: 'اكتب السؤال في سطر، وتحته الاختيارات كل واحد في سطر، وضع * قبل الإجابة الصحيحة. اترك سطرًا فارغًا بين كل سؤال والآخر.' }],
@@ -6206,6 +6514,8 @@
         { k: 'titleAr', l: 'اسم المصحف (عربي) *', t: 'text', req: 1 }, { k: 'titleEn', l: 'Title (English)', t: 'text', ltr: 1 },
         { k: 'cover', l: 'رابط صورة الغلاف', t: 'url', ltr: 1 }, { k: 'kind', l: 'نوع المصحف', t: 'sel', opts: [['api', 'قرآن نصي + صوت (تلقائي)'], ['images', 'صفحات مصوّرة (صور)'], ['pdf', 'ملف PDF']] },
         { k: 'descAr', l: 'وصف مختصر', t: 'text', full: 1 },
+        { k: 'certOn', l: 'إصدار شهادة تلقائيًا عند الإكمال؟', t: 'sel', opts: [['no', 'لا'], ['yes', 'نعم — شهادة بـ QR للتحقق']] },
+        { k: 'minSec', l: 'أقل وقت تفاعل فعلي لاحتساب الإنجاز (ثانية)', t: 'num', def: 60 },
         { k: 'reciter', l: 'القارئ', t: 'sel', opts: LH_RECITERS, show: ['api'] }, { k: 'translation', l: 'الترجمة (اختياري)', t: 'sel', opts: LH_TRANS, show: ['api'] },
         { k: 'imagesText', l: 'روابط صور الصفحات (رابط في كل سطر بالترتيب)', t: 'area', rows: 8, full: 1, ltr: 1, show: ['images'] },
         { k: 'pdfUrl', l: 'رابط ملف PDF (يدعم روابط Google Drive)', t: 'url', ltr: 1, full: 1, show: ['pdf'] }],
@@ -6213,6 +6523,8 @@
         { k: 'titleAr', l: 'اسم اللعبة (عربي) *', t: 'text', req: 1 }, { k: 'titleEn', l: 'Title (English)', t: 'text', ltr: 1 },
         { k: 'cover', l: 'رابط صورة الغلاف', t: 'url', ltr: 1 }, { k: 'kind', l: 'نوع اللعبة', t: 'sel', opts: KINDS_G },
         { k: 'descAr', l: 'وصف مختصر', t: 'text', full: 1 },
+        { k: 'certOn', l: 'إصدار شهادة تلقائيًا عند الإكمال؟', t: 'sel', opts: [['no', 'لا'], ['yes', 'نعم — شهادة بـ QR للتحقق']] },
+        { k: 'minSec', l: 'أقل وقت تفاعل فعلي لاحتساب الإنجاز (ثانية)', t: 'num', def: 20 }, { k: 'passPct', l: 'نسبة النجاح في الاختبار %', t: 'num', def: 60 },
         { k: 'quizText', l: 'الأسئلة', t: 'area', rows: 8, full: 1, show: ['quiz'], help: 'السؤال في سطر، تحته الاختيارات كل واحد في سطر، و * قبل الصحيح. سطر فارغ بين الأسئلة.' },
         { k: 'pairsText', l: 'الأزواج', t: 'area', rows: 8, full: 1, show: ['match', 'memory'], help: 'كل زوج في سطر بهذا الشكل: الكلمة | ما يناسبها (حد أقصى 8 أزواج)' },
         { k: 'wordsText', l: 'الكلمات', t: 'area', rows: 6, full: 1, show: ['scramble'], help: 'كل كلمة في سطر، ويمكن إضافة تلميح بعد |  مثال: قرآن | كتاب الله' },
@@ -6223,12 +6535,14 @@
     LH.admTab = (k) => { lhAdm = k; lhAdminPaint(); };
     function lhAdminPaint() {
       const m = byId('adminHubMount'); if (!m) return;
-      const tabs = ['stories', 'mushafs', 'games'].map(k => `<button type="button" onclick="LH.admTab('${k}')" class="px-4 py-2 rounded-xl text-sm font-bold ${k === lhAdm ? 'bg-forest text-white' : 'bg-cream text-forest hover:bg-cream-dark'}">${LH_ICON[k]} ${LH_L.ar[k]}</button>`).join('');
+      const tabs = ['stories', 'mushafs', 'games', 'stats'].map(k => `<button type="button" onclick="LH.admTab('${k}')" class="px-4 py-2 rounded-xl text-sm font-bold ${k === lhAdm ? 'bg-forest text-white' : 'bg-cream text-forest hover:bg-cream-dark'}">${LH_ICON[k]} ${LH_L.ar[k]}</button>`).join('');
+      if (lhAdm === 'stats') { m.innerHTML = `<div class="flex flex-wrap gap-2 mb-4">${tabs}</div><div id="lhStatsBox"></div>`; LHT.adminStats(byId('lhStatsBox')); return; }
       const fields = LH_FIELDS[lhAdm].map(f => {
         const id = 'lhf_' + f.k, dir = f.ltr ? ' dir="ltr"' : '', wrap = `class="${f.full ? 'sm:col-span-2' : ''}" ${f.show ? `data-show="${f.show.join(',')}"` : ''}`;
         let c;
         if (f.t === 'area') c = `<textarea id="${id}" rows="${f.rows || 3}"${dir} class="${lhInp}"></textarea>`;
         else if (f.t === 'sel') c = `<select id="${id}" class="${lhInp}" ${f.k === 'kind' ? 'onchange="LH.vis()"' : ''}>${f.opts.map(o => `<option value="${lhE(o[0])}">${lhE(o[1])}</option>`).join('')}</select>`;
+        else if (f.t === 'num') c = `<input type="number" min="1" id="${id}" placeholder="${f.def}" class="${lhInp}" />`;
         else c = `<input type="${f.t === 'url' ? 'url' : 'text'}" id="${id}"${dir} class="${lhInp}" />`;
         return `<div ${wrap}><label for="${id}" class="block text-xs font-bold text-forest mb-1">${f.l}</label>${c}${f.help ? `<p class="text-[11px] text-charcoal/60 mt-1">${f.help}</p>` : ''}</div>`;
       }).join('');
@@ -6266,7 +6580,7 @@
     LH.edit = function (id) {
       const x = state[lhAdm].find(v => v.id === id); if (!x) return;
       byId('lhEditId').value = x.id;
-      LH_FIELDS[lhAdm].forEach(f => { byId('lhf_' + f.k).value = x[f.k] || (f.t === 'sel' ? f.opts[0][0] : ''); });
+      LH_FIELDS[lhAdm].forEach(f => { byId('lhf_' + f.k).value = f.k === 'certOn' ? (x.certOn ? 'yes' : 'no') : (x[f.k] || (f.t === 'sel' ? f.opts[0][0] : '')); });
       byId('lhf_order').value = x.order ?? ''; byId('lhf_hidden').checked = !!x.hidden;
       const b = byId('lhEditBanner'); b.textContent = '✏️ جاري تعديل: ' + x.titleAr; b.classList.remove('hidden');
       byId('lhSubmit').textContent = 'حفظ التعديلات'; LH.vis(); highlightEditCard('lhFormCard');
@@ -6278,7 +6592,8 @@
     LH.save = async function (e) {
       e.preventDefault(); const editId = byId('lhEditId').value, ex = editId ? state[lhAdm].find(v => v.id === editId) : null;
       const d = { id: editId || ('lh_' + Date.now()), createdAtMs: ex ? (ex.createdAtMs || Date.now()) : Date.now(), order: Number(byId('lhf_order').value) || 0, hidden: byId('lhf_hidden').checked };
-      LH_FIELDS[lhAdm].forEach(f => { d[f.k] = byId('lhf_' + f.k).value.trim(); });
+      LH_FIELDS[lhAdm].forEach(f => { d[f.k] = byId('lhf_' + f.k).value.trim(); if (f.t === 'num') d[f.k] = Number(d[f.k]) > 0 ? Math.min(100000, Number(d[f.k])) : f.def; });
+      d.certOn = d.certOn === 'yes';
       const bad = (m) => { showToast(m, 'error'); return false; };
       if (!d.titleAr) return bad('اكتب العنوان.');
       for (const f of LH_FIELDS[lhAdm]) if (f.t === 'url' && d[f.k] && !isHttpUrl(d[f.k])) return bad('الروابط يجب أن تبدأ بـ https://');
