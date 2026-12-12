@@ -6022,13 +6022,25 @@
     // =========================== STORY reader ===========================
     let ST = null;
     function lhStory(x) {
-      ST = { x, pages: lhPages(x.pagesText), quiz: lhQuiz(x.quizText), i: 0, inQuiz: false };
+      const sp = String(x.speakers || 'هدى|عمر').split('|').map(v => v.trim()); ST = { x, pages: lhPages(x.pagesText), quiz: lhQuiz(x.quizText), i: 0, inQuiz: false, dlg: x.style === 'dialog', names: [sp[0] || 'هدى', sp[1] || 'عمر'], timers: [] };
       const body = byId('lhBody');
       body.innerHTML = `${x.audioUrl && isHttpUrl(x.audioUrl) ? `<audio controls preload="none" src="${lhE(x.audioUrl)}" class="w-full mb-4"></audio>` : ''}<div id="stPage"></div>`;
       stPaint();
     }
+    const lhDlg = (text, names) => String(text || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+      for (let k = 0; k < 2; k++) { const n = names[k]; if (l.startsWith(n + ':') || l.startsWith(n + '：')) return { w: k, t: l.slice(n.length + 1).trim() }; }
+      return { w: -1, t: l };
+    });
+    function stBubbles(text) {
+      return lhDlg(text, ST.names).map(m => m.w < 0 ? `<div class="lh-msg opacity-0 translate-y-2 transition-all duration-500 text-center text-xs font-bold text-gold-dark">${lhE(m.t)}</div>` :
+        `<div class="lh-msg opacity-0 translate-y-2 transition-all duration-500 flex items-end gap-2 ${m.w === 1 ? 'flex-row-reverse' : ''}">
+          <div class="shrink-0 w-11 h-11 rounded-full flex items-center justify-center text-2xl ${m.w === 1 ? 'bg-forest-50 border border-forest/20' : 'bg-gold/25 border border-gold/50'}">${m.w === 1 ? '👦' : '🧕'}</div>
+          <div class="max-w-[80%]"><div class="text-[10px] font-bold text-charcoal/55 mb-0.5 ${m.w === 1 ? 'text-end' : ''}">${lhE(ST.names[m.w])}</div>
+          <div class="px-4 py-2.5 rounded-2xl text-base sm:text-lg leading-loose font-bold ${m.w === 1 ? 'bg-forest text-white rounded-te-sm' : 'bg-white border border-gold/40 text-forest rounded-ts-sm'}">${lhE(m.t)}</div></div></div>`).join('');
+    }
     function stPaint() {
       const { pages, i, quiz } = ST, el = byId('stPage'); window.speechSynthesis && window.speechSynthesis.cancel();
+      ST.timers.forEach(clearTimeout); ST.timers = [];
       if (!pages.length) { el.innerHTML = `<p class="text-center py-10 text-charcoal/60">${lhT('noPages')}</p>`; return; }
       if (i >= pages.length) {
         if (quiz.length) { el.innerHTML = `<h4 class="font-calligraphy text-2xl text-forest text-center mb-4">${lhT('quiz')} 📝</h4><div id="lhQ"></div>`; lhQuizRun(byId('lhQ'), quiz, (p) => LHT.result(p)); }
@@ -6038,19 +6050,22 @@
       const p = pages[i], last = i === pages.length - 1;
       el.innerHTML = `<div class="h-2 rounded-full bg-forest/10 mb-4 overflow-hidden"><div class="h-full bg-gold" style="width:${Math.round((i + 1) / pages.length * 100)}%"></div></div>
         ${p.img && isHttpUrl(p.img) ? `<img src="${lhE(p.img)}" alt="" class="w-full max-h-72 object-contain rounded-2xl bg-white border border-gold/20 mb-4" />` : ''}
-        ${p.text ? `<p class="font-calligraphy text-2xl sm:text-3xl leading-[2.1] text-forest text-center whitespace-pre-line mb-6">${lhE(p.text)}</p>` : ''}
+        ${p.text ? (ST.dlg ? `<div id="stDlg" class="space-y-3 mb-6">${stBubbles(p.text)}</div>` : `<p class="font-calligraphy text-2xl sm:text-3xl leading-[2.1] text-forest text-center whitespace-pre-line mb-6">${lhE(p.text)}</p>`) : ''}
         <div class="flex items-center justify-between gap-2">
           <button type="button" onclick="LH.stPrev()" ${i === 0 ? 'disabled' : ''} class="${lhBtn} bg-white border border-gold/40 text-forest disabled:opacity-30">${lhT('prev')}</button>
           ${p.text ? `<button type="button" onclick="LH.stSpeak()" class="${lhBtn} bg-gold/25 text-forest-dark">${lhT('listen')}</button>` : ''}
           <button type="button" onclick="LH.stNext()" class="${lhBtn} bg-forest text-white">${last ? (quiz.length ? lhT('quiz') : lhT('done')) : lhT('next')}</button>
         </div><div class="text-center text-xs text-charcoal/55 mt-3">${i + 1} / ${pages.length}</div>`;
+      if (ST.dlg) el.querySelectorAll('.lh-msg').forEach((m, j) => { ST.timers.push(setTimeout(() => { m.classList.remove('opacity-0', 'translate-y-2'); m.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 250 + j * 1100)); });
     }
     LH.stPrev = () => { if (ST.i > 0) { ST.i--; stPaint(); } };
     LH.stNext = () => { ST.i++; stPaint(); };
     LH.stSpeak = function () {
       if (!('speechSynthesis' in window)) { showToast('المتصفح لا يدعم القراءة الصوتية.', 'error'); return; }
       const txt = ST.pages[ST.i].text; window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(txt); u.lang = /[؀-ۿ]/.test(txt) ? 'ar-SA' : 'en-US'; u.rate = 0.85; window.speechSynthesis.speak(u);
+      (ST.dlg ? lhDlg(txt, ST.names) : [{ w: -1, t: txt }]).forEach(m => {
+        const u = new SpeechSynthesisUtterance(m.t); u.lang = /[\u0600-\u06FF]/.test(m.t) ? 'ar-SA' : 'en-US'; u.rate = 0.85; u.pitch = m.w === 1 ? 1.5 : (m.w === 0 ? 1.15 : 1); window.speechSynthesis.speak(u);
+      });
     };
 
     // =========================== GAMES ===========================
@@ -6498,6 +6513,64 @@
     window.openFunHubLegacy = function (v) { if (legacyFun) legacyFun(v); };
     window.openFunHub = function () { lhTab = 'games'; renderLh(); const h = byId('hub'); if (h) h.scrollIntoView({ behavior: 'smooth' }); };
 
+    // ---- Starter pack: stories of the prophets as a dialogue between Huda (the aunt) and her nephew Omar. Editable after import. ----
+    const LH_P = (id, order, tAr, tEn, dAr, pages, quiz) => ({ id, order, titleAr: tAr, titleEn: tEn, descAr: dAr, style: 'dialog', speakers: 'هدى|عمر',
+      pagesText: pages.map(p => p.map(l => l.replace(/^ه:/, 'هدى: ').replace(/^ع:/, 'عمر: ')).join('\n')).join('\n---\n'), quizText: quiz.map(q => q.join('\n')).join('\n\n') });
+    const LH_PROPHETS = [
+      LH_P('lh_prophet_adam', 10, 'سيدنا آدم عليه السلام', 'Prophet Adam (peace be upon him)', 'حوار شيّق عن أول إنسان خلقه الله وأول نبي', [
+        ["ه:عمر، هل تعرف من هو أول إنسان خلقه الله؟", "ع:لا يا عمتي هدى، من هو؟", "ه:إنه سيدنا آدم عليه السلام، خلقه الله من طين، وهو أبو البشر وأول الأنبياء."],
+        ["ع:وماذا فعلت الملائكة عندما خلقه الله؟", "ه:أمر الله الملائكة بالسجود لآدم تكريمًا له، فسجدوا جميعًا إلا إبليس.", "ع:ولماذا لم يسجد؟", "ه:تكبّر وقال إنه خير من آدم، فطرده الله من رحمته."],
+        ["ه:وأسكن الله آدم وزوجه حواء الجنة، وقال لهما: كلا من أي مكان شئتما، ولا تقربا هذه الشجرة.", "ع:وهل أطاعا الله؟", "ه:وسوس لهما الشيطان وزيّن لهما الأكل منها، فأكلا ونسيا نهي الله."],
+        ["ع:يا الله! وماذا فعل آدم بعد ذلك؟", "ه:ندم وقال هو وزوجه: «ربنا ظلمنا أنفسنا وإن لم تغفر لنا وترحمنا لنكونن من الخاسرين».", "ع:وهل سامحهما الله؟", "ه:نعم، تاب الله عليهما، ثم أنزلهما إلى الأرض ليعمّراها ويعبدا الله."],
+        ["ه:ما الدرس يا عمر؟", "ع:أن الشيطان عدو لنا، وأن الإنسان إذا أخطأ فعليه أن يتوب ويستغفر.", "ه:أحسنت يا بطل! والله يحب التوّابين."]],
+        [["من أول إنسان خلقه الله؟", "*آدم عليه السلام", "نوح عليه السلام", "موسى عليه السلام"], ["من الذي رفض السجود لآدم؟", "جبريل", "*إبليس", "ميكائيل"], ["ماذا فعل آدم بعد أن أخطأ؟", "أصرّ على الخطأ", "هرب", "*تاب واستغفر"]]),
+      LH_P('lh_prophet_nuh', 20, 'سيدنا نوح عليه السلام', 'Prophet Nuh (Noah)', 'حوار عن الصبر والسفينة والطوفان', [
+        ["ع:عمتي، حدّثيني عن نبي صبر صبرًا طويلًا.", "ه:إنه سيدنا نوح عليه السلام، دعا قومه إلى عبادة الله وحده زمنًا طويلًا، مكث فيهم ألف سنة إلا خمسين عامًا."],
+        ["ع:وهل آمن به قومه؟", "ه:آمن به قليلون فقط، وسخر منه الأكثرون وقالوا له أشياء مؤلمة، لكنه لم يتوقف عن الدعوة."],
+        ["ه:وأخيرًا أوحى الله إليه أن يصنع سفينة.", "ع:وهو في الصحراء بعيد عن البحر؟", "ه:نعم! وكان قومه يضحكون عليه كلما مرّوا به، لكنه كان واثقًا بوعد الله."],
+        ["ه:ثم جاء أمر الله وفار الماء من الأرض ونزل المطر غزيرًا. فحمل نوح في السفينة المؤمنين، ومن كل نوع من الحيوان زوجين اثنين.", "ع:وابنه، هل ركب معه؟", "ه:للأسف لا، فقد رفض الإيمان وقال إنه سيلجأ إلى جبل، فكان من المغرقين."],
+        ["ه:وبعد أن انتهى الطوفان، رست السفينة على جبل الجودي، ونزل نوح والمؤمنون بسلام.", "ع:تعلمت أن نصبر على الخير حتى لو سخر منا الناس!", "ه:بارك الله فيك، فالعاقبة للمتقين."]],
+        [["كم مكث نوح في قومه يدعوهم؟", "مئة سنة", "*ألف سنة إلا خمسين عامًا", "عشر سنوات"], ["ماذا أمر الله نوحًا أن يصنع؟", "قصرًا", "جسرًا", "*سفينة"], ["على أي جبل رست السفينة؟", "*الجودي", "أُحد", "سيناء"]]),
+      LH_P('lh_prophet_ibrahim', 30, 'سيدنا إبراهيم عليه السلام', 'Prophet Ibrahim (Abraham)', 'حوار عن التوحيد والنار التي صارت بردًا وبناء الكعبة', [
+        ["ه:اليوم سأحكي لك عن خليل الله، سيدنا إبراهيم عليه السلام.", "ع:لماذا يسمونه خليل الله؟", "ه:لأنه أحب الله حبًّا عظيمًا، وصدق مع الله في كل أمر."],
+        ["ه:كان قومه يعبدون الأصنام، وأبوه كان منهم. فقال لهم: كيف تعبدون ما لا يسمع ولا يبصر ولا ينفع ولا يضر؟", "ع:وبماذا ردّوا؟", "ه:قالوا: وجدنا آباءنا يفعلون ذلك."],
+        ["ه:وفي يوم خرج القوم إلى عيدهم، فحطّم إبراهيم الأصنام وترك كبيرها. ولما سألوه، قال لهم: اسألوا كبيرهم إن كانوا ينطقون!", "ع:ذكاء رائع! وماذا فعلوا به؟", "ه:غضبوا وأشعلوا نارًا عظيمة ليلقوه فيها."],
+        ["ه:فقال الله للنار: «يا نار كوني بردًا وسلامًا على إبراهيم» فلم تحرقه.", "ع:سبحان الله! الله ينصر من يتوكل عليه!"],
+        ["ه:ثم رزقه الله ابنه إسماعيل عليه السلام، وبنيا معًا الكعبة المشرّفة في مكة.", "ع:وكانا يدعوان الله وهما يبنيانها؟", "ه:نعم، قالا: «ربنا تقبل منا إنك أنت السميع العليم». والكعبة اليوم قبلة المسلمين في صلاتهم."]],
+        [["بماذا لُقّب إبراهيم عليه السلام؟", "*خليل الله", "كليم الله", "روح الله"], ["ماذا قال الله للنار؟", "كوني حارة", "*كوني بردًا وسلامًا", "اشتعلي"], ["من بنى الكعبة مع إبراهيم؟", "*ابنه إسماعيل", "ابنه إسحاق", "يوسف"]]),
+      LH_P('lh_prophet_yusuf', 40, 'سيدنا يوسف عليه السلام', 'Prophet Yusuf (Joseph)', 'أحسن القصص: الرؤيا والبئر والعفو عند المقدرة', [
+        ["ه:سأحكي لك الآن أحسن القصص كما سمّاها الله، قصة سيدنا يوسف عليه السلام.", "ع:ما بدايتها؟", "ه:رأى يوسف في منامه أحد عشر كوكبًا والشمس والقمر ساجدين له، فحكى لأبيه يعقوب عليه السلام، فقال له: لا تحكِ رؤياك لإخوتك."],
+        ["ع:ولماذا؟", "ه:لأن إخوته كانوا يغارون منه لشدة حب أبيهم له. فاتفقوا على أن يُلقوه في بئر، وقالوا لأبيهم: أكله الذئب!", "ع:يا لهم من قساة! وماذا فعل يعقوب؟", "ه:صبر صبرًا جميلًا."],
+        ["ه:التقطته قافلة وباعوه في مصر، فاشتراه عزيز مصر، ثم تعرّض يوسف لفتنة امرأة العزيز، فقال: «معاذ الله»، وفضّل السجن على المعصية.", "ع:ما أعظم تقواه!"],
+        ["ه:وفي السجن فسّر رؤيا لصاحبيه، ثم فسّر رؤيا الملك: سبع بقرات سمان يأكلهن سبع عجاف. فأمر الملك بإخراجه وجعله على خزائن مصر.", "ع:وهل جاء إخوته؟", "ه:نعم، جاؤوا في سنوات القحط يطلبون الطعام، فعرفهم وهم لا يعرفونه."],
+        ["ه:وعندما عرّفهم بنفسه قال لهم: «لا تثريب عليكم اليوم، يغفر الله لكم وهو أرحم الراحمين».", "ع:عفا عنهم وهو قادر على عقابهم؟", "ه:نعم، وتحققت رؤياه، واجتمع بأبيه وإخوته."]],
+        [["كم كوكبًا رأى يوسف في الرؤيا؟", "سبعة", "*أحد عشر", "عشرة"], ["ماذا قال يوسف لإخوته عندما عرفوه؟", "لن أسامحكم", "*لا تثريب عليكم اليوم", "ابتعدوا عني"], ["أين تولّى يوسف خزائن الأرض؟", "الشام", "*مصر", "الحجاز"]]),
+      LH_P('lh_prophet_musa', 50, 'سيدنا موسى عليه السلام', 'Prophet Musa (Moses)', 'حوار عن الطفل الذي حفظه الله في النيل ثم نجّاه من فرعون', [
+        ["ع:عمتي، أريد قصة عن نبي حفظه الله وهو صغير.", "ه:إنه سيدنا موسى عليه السلام. كان فرعون ظالمًا يقتل مواليد بني إسرائيل الذكور، فأوحى الله إلى أم موسى أن تضعه في صندوق وتلقيه في النيل ولا تخاف."],
+        ["ع:ثم ماذا؟", "ه:التقطه آل فرعون، وأحبته امرأة فرعون وقالت: «قرة عين لي ولك لا تقتلوه». ثم ردّه الله إلى أمه لتطمئن وتقرّ عينها.", "ع:ما أرحم الله!"],
+        ["ه:وكبر موسى في بيت فرعون، ثم خرج إلى مدين وتزوّج، وفي طريق عودته رأى نارًا عند جبل الطور فكلّمه الله.", "ع:الله كلّمه مباشرة؟", "ه:نعم، ولذلك يُقال له كليم الله، وأعطاه آيات منها العصا واليد البيضاء."],
+        ["ه:ذهب موسى وأخوه هارون إلى فرعون ليدعواه إلى الله، فكذّب فرعون وتكبّر وجمع السحرة. فألقى موسى عصاه فإذا هي تبتلع ما صنعوا، فآمن السحرة وسجدوا.", "ع:وفرعون؟ بقي على كفره؟"],
+        ["ه:نعم. فأمر الله موسى أن يخرج ببني إسرائيل ليلًا، فلحقهم فرعون وجنوده حتى وصلوا إلى البحر. فأوحى الله إليه: «اضرب بعصاك البحر» فانفلق كل جانب كالجبل العظيم، فعبروا ونجوا، وأغرق الله فرعون وجنوده.", "ع:الحمد لله الذي ينصر المؤمنين!"]],
+        [["أين وضعت أم موسى ابنها؟", "في بيت", "*في صندوق في النيل", "في غابة"], ["ماذا ضرب موسى بعصاه فانفلق؟", "الجبل", "النهر الصغير", "*البحر"], ["بماذا لُقّب موسى عليه السلام؟", "خليل الله", "*كليم الله", "روح الله"]]),
+      LH_P('lh_prophet_yunus', 60, 'سيدنا يونس عليه السلام', 'Prophet Yunus (Jonah)', 'حوار عن الحوت ودعاء الكرب وسعة رحمة الله', [
+        ["ع:عمتي، ما هذه القصة التي فيها حوت كبير؟", "ه:إنها قصة سيدنا يونس عليه السلام، أرسله الله إلى قومه في نينوى ليدعوهم إلى الإيمان."],
+        ["ه:دعاهم زمنًا فلم يستجيبوا، فغضب وخرج من بينهم قبل أن يأذن له الله، وركب سفينة في البحر.", "ع:وماذا حدث؟", "ه:هاجت الأمواج، فاقترعوا لتخفيف حمل السفينة، فوقعت القرعة على يونس فألقوه في البحر."],
+        ["ه:فابتلعه حوت عظيم، فنادى يونس في الظلمات: «لا إله إلا أنت سبحانك إني كنت من الظالمين».", "ع:وهل استجاب الله له؟", "ه:نعم، فنجّاه الله من الكرب وقذفه الحوت إلى الشاطئ، وأنبت الله عليه شجرة من يقطين."],
+        ["ه:وأما قومه فقد آمنوا بعد ذهابه فكشف الله عنهم العذاب، وأرسله الله إلى مئة ألف أو يزيدون فآمنوا فمتّعهم الله إلى حين.", "ع:عجيب!", "ه:وهذا الدعاء من أعظم أدعية الكرب، فكلما ضاق بنا الحال نقول: لا إله إلا أنت سبحانك إني كنت من الظالمين."]],
+        [["من ابتلعه الحوت؟", "موسى", "*يونس", "يوسف"], ["ماذا قال يونس في الظلمات؟", "اللهم ارحمنا", "*لا إله إلا أنت سبحانك إني كنت من الظالمين", "الحمد لله رب العالمين"], ["كيف كانت نهاية قوم يونس؟", "*آمنوا فكشف الله عنهم العذاب", "هلكوا جميعًا", "هاجروا بعيدًا"]])
+    ];
+    LH.importProphets = async function () {
+      if (!confirm('سيتم إضافة 6 قصص حوارية للأنبياء (آدم، نوح، إبراهيم، يوسف، موسى، يونس) ويمكنك تعديلها أو حذفها لاحقًا. متابعة؟')) return;
+      let n = 0;
+      try {
+        for (const s of LH_PROPHETS) {
+          if (state.stories.some(x => x.id === s.id)) continue;
+          await saveItem('stories', 'stories', Object.assign({ cover: '', audioUrl: '', age: '6-12', minSec: 45, passPct: 60, certOn: false, hidden: false, createdAtMs: Date.now() }, s)); n++;
+        }
+        showToast(n ? `تمت إضافة ${n} قصص.` : 'القصص مضافة من قبل.');
+      } catch (e) { console.warn(e); showToast('تعذرت الإضافة — تأكد من نشر قواعد Firestore.', 'error'); }
+    };
+
     // =========================== ADMIN ===========================
     let lhAdm = 'stories';
     const KINDS_G = [['quiz', 'اختبار (اختيار من متعدد)'], ['match', 'توصيل (مطابقة)'], ['memory', 'بطاقات الذاكرة'], ['scramble', 'ترتيب الحروف'], ['embed', 'لعبة خارجية (رابط)']];
@@ -6505,6 +6578,8 @@
       stories: [
         { k: 'titleAr', l: 'عنوان القصة (عربي) *', t: 'text', req: 1 }, { k: 'titleEn', l: 'Title (English)', t: 'text', ltr: 1 },
         { k: 'cover', l: 'رابط صورة الغلاف', t: 'url', ltr: 1 }, { k: 'age', l: 'الفئة العمرية (مثال: 4-8)', t: 'text' },
+        { k: 'style', l: 'شكل القصة', t: 'sel', opts: [['normal', 'عادية (نص وصور)'], ['dialog', 'حوارية (محادثة بين شخصين)']] },
+        { k: 'speakers', l: 'اسما المتحاورين (مثال: هدى|عمر)', t: 'text', show: ['dialog'], by: 'style', help: 'اكتب كل جملة في سطر بهذا الشكل  هدى: نص الكلام  — والسطر بدون اسم يظهر كتعليق في المنتصف.' },
         { k: 'certOn', l: 'إصدار شهادة تلقائيًا عند الإكمال؟', t: 'sel', opts: [['no', 'لا'], ['yes', 'نعم — شهادة بـ QR للتحقق']] },
         { k: 'minSec', l: 'أقل وقت تفاعل فعلي لاحتساب الإنجاز (ثانية)', t: 'num', def: 30 }, { k: 'passPct', l: 'نسبة النجاح في أسئلة القصة %', t: 'num', def: 60 },
         { k: 'descAr', l: 'وصف مختصر', t: 'text', full: 1 }, { k: 'audioUrl', l: 'رابط تسجيل صوتي للقصة (اختياري mp3)', t: 'url', ltr: 1, full: 1 },
@@ -6538,10 +6613,10 @@
       const tabs = ['stories', 'mushafs', 'games', 'stats'].map(k => `<button type="button" onclick="LH.admTab('${k}')" class="px-4 py-2 rounded-xl text-sm font-bold ${k === lhAdm ? 'bg-forest text-white' : 'bg-cream text-forest hover:bg-cream-dark'}">${LH_ICON[k]} ${LH_L.ar[k]}</button>`).join('');
       if (lhAdm === 'stats') { m.innerHTML = `<div class="flex flex-wrap gap-2 mb-4">${tabs}</div><div id="lhStatsBox"></div>`; LHT.adminStats(byId('lhStatsBox')); return; }
       const fields = LH_FIELDS[lhAdm].map(f => {
-        const id = 'lhf_' + f.k, dir = f.ltr ? ' dir="ltr"' : '', wrap = `class="${f.full ? 'sm:col-span-2' : ''}" ${f.show ? `data-show="${f.show.join(',')}"` : ''}`;
+        const id = 'lhf_' + f.k, dir = f.ltr ? ' dir="ltr"' : '', wrap = `class="${f.full ? 'sm:col-span-2' : ''}" ${f.show ? `data-show="${f.show.join(',')}" data-by="${f.by || 'kind'}"` : ''}`;
         let c;
         if (f.t === 'area') c = `<textarea id="${id}" rows="${f.rows || 3}"${dir} class="${lhInp}"></textarea>`;
-        else if (f.t === 'sel') c = `<select id="${id}" class="${lhInp}" ${f.k === 'kind' ? 'onchange="LH.vis()"' : ''}>${f.opts.map(o => `<option value="${lhE(o[0])}">${lhE(o[1])}</option>`).join('')}</select>`;
+        else if (f.t === 'sel') c = `<select id="${id}" class="${lhInp}" ${f.k === 'kind' || f.k === 'style' ? 'onchange="LH.vis()"' : ''}>${f.opts.map(o => `<option value="${lhE(o[0])}">${lhE(o[1])}</option>`).join('')}</select>`;
         else if (f.t === 'num') c = `<input type="number" min="1" id="${id}" placeholder="${f.def}" class="${lhInp}" />`;
         else c = `<input type="${f.t === 'url' ? 'url' : 'text'}" id="${id}"${dir} class="${lhInp}" />`;
         return `<div ${wrap}><label for="${id}" class="block text-xs font-bold text-forest mb-1">${f.l}</label>${c}${f.help ? `<p class="text-[11px] text-charcoal/60 mt-1">${f.help}</p>` : ''}</div>`;
@@ -6555,13 +6630,13 @@
               <label class="flex items-center gap-2 text-sm font-bold text-forest mt-5"><input type="checkbox" id="lhf_hidden" class="w-4 h-4" /> إخفاء من الموقع</label></div>
             <div class="flex gap-2 sm:col-span-2"><button type="submit" id="lhSubmit" class="flex-1 py-2.5 rounded-xl bg-forest hover:bg-forest-light text-white font-bold text-sm">حفظ</button>
               <button type="button" onclick="LH.reset()" class="px-3 py-2.5 rounded-xl bg-cream hover:bg-cream-dark text-forest font-bold text-xs">إلغاء</button></div></form>
+          ${lhAdm === 'stories' ? '<button type="button" onclick="LH.importProphets()" class="px-4 py-2 rounded-xl bg-gold/25 hover:bg-gold/40 text-forest-dark text-xs font-bold">⬇ إضافة قصص الأنبياء الجاهزة (حوارية بين هدى وعمر)</button>' : ''}
           ${state[lhAdm].length ? '' : '<p class="text-[11px] text-gold-dark font-bold">الموقع يعرض الآن أمثلة تجريبية، وستختفي تلقائيًا بمجرد إضافة أول عنصر حقيقي.</p>'}
         </div><div id="lhAdminList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4"></div>`;
       LH.vis(); lhAdminList();
     }
     LH.vis = function () {
-      const k = byId('lhf_kind') ? byId('lhf_kind').value : '';
-      document.querySelectorAll('#lhForm [data-show]').forEach(e => e.classList.toggle('hidden', !e.dataset.show.split(',').includes(k)));
+      document.querySelectorAll('#lhForm [data-show]').forEach(e => { const c = byId('lhf_' + e.dataset.by); e.classList.toggle('hidden', !e.dataset.show.split(',').includes(c ? c.value : '')); });
     };
     function lhAdminList() {
       const l = byId('lhAdminList'); if (!l) return;
