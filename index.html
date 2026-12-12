@@ -66,7 +66,7 @@
   <!-- Google Fonts: Amiri (Calligraphic Arabic), Cairo (Modern Arabic UI), Plus Jakarta Sans (English) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Aref+Ruqaa:wght@400;700&family=Reem+Kufi:wght@400;700&family=Mirza:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Aref+Ruqaa:wght@400;700&family=Reem+Kufi:wght@400;700&family=Mirza:wght@400;700&display=swap" rel="stylesheet" />
 
   <!-- Tailwind Custom Theme Configuration -->
   <script>
@@ -321,6 +321,7 @@
     html.fx .fx-reveal.in { opacity:1; transform:none; }
     #heroLetters { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 
+    .font-quran { font-family:'Amiri Quran','Amiri',serif; }
     .fun-kids { background:linear-gradient(180deg,#FFF9EA 0%,#F3F8F4 100%); }
     .fun-kids-bg { background-image:radial-gradient(circle at 12% 20%,rgba(224,122,95,.16) 0,transparent 38%),radial-gradient(circle at 88% 70%,rgba(61,132,168,.16) 0,transparent 40%),radial-gradient(circle at 50% 100%,rgba(197,160,89,.18) 0,transparent 45%); }
     .kid-tab { padding:.6rem 1.25rem; border-radius:9999px; font-weight:800; font-size:.95rem; border:2px solid #143B2B; color:#143B2B; background:#fff; transition:all .15s; }
@@ -731,6 +732,7 @@
           <span id="lhTimer" class="hidden text-xs font-bold bg-white/15 rounded-full px-2.5 py-1 whitespace-nowrap" dir="ltr"></span>
           <button type="button" onclick="LH.close()" aria-label="close" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-xl leading-none">×</button>
         </div>
+        <div id="lhLiveBar" class="hidden"></div>
         <div id="lhTrackMsg" class="px-4 py-2 text-xs font-bold text-center"></div>
         <div id="lhBody" class="flex-1 overflow-y-auto p-4 sm:p-6"></div>
         <div id="lhFoot" class="hidden p-3 border-t border-gold/25 bg-cream-light text-center"><button type="button" onclick="LHT.manualDone()" id="lhFinishBtn" class="px-6 py-2.5 rounded-xl bg-gold text-forest-dark font-bold text-sm">✔ أنهيت النشاط</button></div>
@@ -3793,6 +3795,7 @@
         </div>
         <div id="tdStats" class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5"></div>
         <div id="tdPayrollBox" class="mb-5"></div>
+        <div id="tcBox" class="mb-5"></div>
 
         <details id="tdScheduleDetails" class="rounded-2xl border border-gold/30 bg-cream-light p-4 mb-5">
           <summary class="cursor-pointer text-sm font-bold text-forest">➕ جدولة حصة جديدة</summary>
@@ -3874,6 +3877,7 @@
 
     function renderTeacherParts() {
       if (!tdata) return;
+      if (window.TC && byId('tcBox') && !byId('tcBox').firstChild) window.TC.mount();
       const now = Date.now();
       byId('tdMonthLabel').textContent = tdMonth;
       const monthSessions = tdata.sessions.filter(s => s.monthKey === tdMonth);
@@ -5915,8 +5919,8 @@
       stories: [{ id: 'seed_s1', titleAr: 'الأرنب الصادق', titleEn: 'The Honest Rabbit', descAr: 'قصة قصيرة عن الصدق', age: '4-8', cover: '', audioUrl: '',
         pagesText: 'في غابة جميلة عاش أرنب صغير اسمه «نور».\n---\nكسر نور إناء أمه بالخطأ، وخاف أن تغضب.\n---\nتذكّر نور أن الصدق يُنجي، فذهب إلى أمه وقال لها الحقيقة.\n---\nابتسمت الأم وقالت: «أحبك لأنك صادق». وفرح نور كثيرًا.',
         quizText: 'ما اسم الأرنب؟\n*نور\nسعد\nزيد\n\nماذا فعل نور بعد أن كسر الإناء؟\nأخفى الأمر\n*قال الحقيقة\nهرب' }],
-      mushafs: [{ id: 'seed_m1', titleAr: 'المصحف المرتّل', titleEn: 'Recited Mushaf', descAr: 'اقرأ واستمع آية بآية', kind: 'api', reciter: 'ar.alafasy', translation: '' },
-        { id: 'seed_m2', titleAr: 'المصحف مع الترجمة الإنجليزية', titleEn: 'Mushaf with English translation', descAr: 'النص القرآني مع المعنى بالإنجليزية', kind: 'api', reciter: 'ar.husary', translation: 'en.sahih' }],
+      mushafs: [{ id: 'seed_m1', titleAr: 'مصحف المدينة — صفحة بصفحة', titleEn: 'Madinah Mushaf (page by page)', descAr: 'اقرأ واستمع صفحة بصفحة كالمصحف المطبوع', kind: 'api', reciter: 'ar.alafasy', translation: '' },
+        { id: 'seed_m2', titleAr: 'مصحف المدينة مع الترجمة الإنجليزية', titleEn: 'Madinah Mushaf with English translation', descAr: 'صفحات المصحف مع المعنى بالإنجليزية', kind: 'api', reciter: 'ar.husary', translation: 'en.sahih' }],
       games: [
         { id: 'seed_g1', titleAr: 'اختبار أركان الإسلام', kind: 'quiz', descAr: 'اختر الإجابة الصحيحة', quizText: 'كم عدد أركان الإسلام؟\n3\n4\n*5\n\nأول ركن من أركان الإسلام هو:\n*الشهادتان\nالصلاة\nالصيام' },
         { id: 'seed_g2', titleAr: 'وصّل الحرف بالكلمة', kind: 'match', descAr: 'طابق كل حرف بكلمة تبدأ به', pairsText: 'أ | أسد\nب | بطة\nت | تفاحة\nج | جمل' },
@@ -5947,7 +5951,7 @@
       grid.innerHTML = list.map(x => {
         const emoji = lhTab === 'games' ? (LH_GAME_ICON[x.kind] || '🎮') : LH_ICON[lhTab];
         const tag = lhTab === 'stories' ? (x.age ? x.age : lhT('story')) : lhT('k_' + (x.kind || 'api'));
-        const img = x.cover && isHttpUrl(x.cover) ? `<img src="${lhE(x.cover)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover" />` : `<span class="text-6xl drop-shadow">${emoji}</span>`;
+        const img = x.cover && isHttpUrl(x.cover) ? `<img src="${lhE(x.cover)}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover" />` : `<div class="absolute inset-0 flex items-center justify-center" style="background:${lhGrad(x)}"><span class="text-7xl drop-shadow-lg">${lhE(x.icon || emoji)}</span></div>`;
         return `<button type="button" onclick="LH.open('${lhTab}','${lhE(x.id)}')" class="group text-start bg-cream-light rounded-3xl overflow-hidden border border-gold/30 shadow-card hover:shadow-soft hover:-translate-y-1 transition-all flex flex-col">
           <div class="relative aspect-[4/3] bg-gradient-to-br from-forest to-forest-light flex items-center justify-center overflow-hidden">${img}
             <span class="absolute top-3 start-3 px-2.5 py-1 rounded-full bg-gold/95 text-forest-dark text-[11px] font-bold">${lhE(tag)}</span></div>
@@ -6022,8 +6026,9 @@
     // =========================== STORY reader ===========================
     let ST = null;
     function lhStory(x) {
-      const sp = String(x.speakers || 'هدى|عمر').split('|').map(v => v.trim()); ST = { x, pages: lhPages(x.pagesText), quiz: lhQuiz(x.quizText), i: 0, inQuiz: false, dlg: x.style === 'dialog', names: [sp[0] || 'هدى', sp[1] || 'عمر'], timers: [] };
+      const sp = String(x.speakers || 'ليان|عمر').split('|').map(v => v.trim()); ST = { x, pages: lhPages(x.pagesText), quiz: lhQuiz(x.quizText), i: 0, inQuiz: false, dlg: x.style === 'dialog', names: [sp[0] || 'ليان', sp[1] || 'عمر'], timers: [] };
       const body = byId('lhBody');
+      LH._goto = (p) => { ST.i = Math.max(0, Math.min(Number(p) || 0, ST.pages.length)); stPaint(); };
       body.innerHTML = `${x.audioUrl && isHttpUrl(x.audioUrl) ? `<audio controls preload="none" src="${lhE(x.audioUrl)}" class="w-full mb-4"></audio>` : ''}<div id="stPage"></div>`;
       stPaint();
     }
@@ -6031,10 +6036,15 @@
       for (let k = 0; k < 2; k++) { const n = names[k]; if (l.startsWith(n + ':') || l.startsWith(n + '：')) return { w: k, t: l.slice(n.length + 1).trim() }; }
       return { w: -1, t: l };
     });
+    const LH_AV = [
+      '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#EDF5F1"/><path d="M8 64c2-14 12-18 24-18s22 4 24 18z" fill="#7B4B94"/><ellipse cx="32" cy="30" rx="17" ry="19" fill="#1F7A4D"/><ellipse cx="32" cy="31" rx="11.5" ry="13" fill="#F5CBA7"/><circle cx="27.5" cy="30" r="1.7" fill="#3B2A20"/><circle cx="36.5" cy="30" r="1.7" fill="#3B2A20"/><path d="M28 37q4 3.5 8 0" stroke="#B5543C" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="24.5" cy="34.5" r="2" fill="#F2A99B" opacity=".6"/><circle cx="39.5" cy="34.5" r="2" fill="#F2A99B" opacity=".6"/></svg>',
+      '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#FFF4DC"/><path d="M8 64c2-14 12-18 24-18s22 4 24 18z" fill="#1F5C3E"/><rect x="28" y="42" width="8" height="6" fill="#E8B896"/><ellipse cx="32" cy="29" rx="12.5" ry="14" fill="#F0C4A0"/><path d="M19.5 26c0-10 6-14 12.5-14s12.5 4 12.5 14c-3-5-7-7-12.5-7s-9.5 2-12.5 7z" fill="#2E2118"/><path d="M20 31c1 8 6 13 12 13s11-5 12-13c-3 4-7 5-12 5s-9-1-12-5z" fill="#3B2A20"/><circle cx="27" cy="28" r="1.5" fill="#2E2118"/><circle cx="37" cy="28" r="1.5" fill="#2E2118"/><path d="M28.5 37.5q3.5 2.5 7 0" stroke="#F0C4A0" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>'];
+    const LH_GR = ['#1F7A4D,#0F4D31', '#C9A24B,#8A6A1E', '#2B6CB0,#1A365D', '#B5543C,#7A2E1D', '#7B4B94,#4A2A5E', '#0E7C86,#0A4F55'];
+    const lhGrad = (x) => { let h = 0; String(x.id || x.titleAr).split('').forEach(c => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); const [a, b] = LH_GR[h % LH_GR.length].split(','); return `linear-gradient(135deg,${a},${b})`; };
     function stBubbles(text) {
       return lhDlg(text, ST.names).map(m => m.w < 0 ? `<div class="lh-msg opacity-0 translate-y-2 transition-all duration-500 text-center text-xs font-bold text-gold-dark">${lhE(m.t)}</div>` :
         `<div class="lh-msg opacity-0 translate-y-2 transition-all duration-500 flex items-end gap-2 ${m.w === 1 ? 'flex-row-reverse' : ''}">
-          <div class="shrink-0 w-11 h-11 rounded-full flex items-center justify-center text-2xl ${m.w === 1 ? 'bg-forest-50 border border-forest/20' : 'bg-gold/25 border border-gold/50'}">${m.w === 1 ? '👦' : '🧕'}</div>
+          <div class="shrink-0 w-12 h-12 rounded-full overflow-hidden border-2 ${m.w === 1 ? 'border-forest/30' : 'border-gold/60'}">${LH_AV[m.w]}</div>
           <div class="max-w-[80%]"><div class="text-[10px] font-bold text-charcoal/55 mb-0.5 ${m.w === 1 ? 'text-end' : ''}">${lhE(ST.names[m.w])}</div>
           <div class="px-4 py-2.5 rounded-2xl text-base sm:text-lg leading-loose font-bold ${m.w === 1 ? 'bg-forest text-white rounded-te-sm' : 'bg-white border border-gold/40 text-forest rounded-ts-sm'}">${lhE(m.t)}</div></div></div>`).join('');
     }
@@ -6058,8 +6068,8 @@
         </div><div class="text-center text-xs text-charcoal/55 mt-3">${i + 1} / ${pages.length}</div>`;
       if (ST.dlg) el.querySelectorAll('.lh-msg').forEach((m, j) => { ST.timers.push(setTimeout(() => { m.classList.remove('opacity-0', 'translate-y-2'); m.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 250 + j * 1100)); });
     }
-    LH.stPrev = () => { if (ST.i > 0) { ST.i--; stPaint(); } };
-    LH.stNext = () => { ST.i++; stPaint(); };
+    LH.stPrev = () => { if (ST.i > 0) { ST.i--; stPaint(); LH._sync(ST.i); } };
+    LH.stNext = () => { ST.i++; stPaint(); LH._sync(ST.i); };
     LH.stSpeak = function () {
       if (!('speechSynthesis' in window)) { showToast('المتصفح لا يدعم القراءة الصوتية.', 'error'); return; }
       const txt = ST.pages[ST.i].text; window.speechSynthesis.cancel();
@@ -6147,7 +6157,8 @@
     function lhMushaf(x) {
       const body = byId('lhBody');
       if (x.kind === 'images') {
-        const pages = String(x.imagesText || '').split('\n').map(s => s.trim()).filter(isHttpUrl); let i = 0;
+        const lines = String(x.imagesText || '').split('\n').map(v => v.trim()).filter(isHttpUrl), tpl = lines.find(l => /\{n+\}/.test(l)); let i = 0;
+        const pages = tpl ? Array.from({ length: Number(x.pagesCount) || 604 }, (_, k) => tpl.replace(/\{(n+)\}/, (m, g) => String(k + 1).padStart(g.length, '0'))) : lines;
         if (!pages.length) { body.innerHTML = `<p class="text-center py-10 text-charcoal/60">${lhT('noPages')}</p>`; return; }
         const paint = () => {
           body.innerHTML = `<img src="${lhE(pages[i])}" alt="" class="w-full rounded-2xl bg-white border border-gold/20 mb-4" />
@@ -6157,7 +6168,9 @@
           byId('mPrev').onclick = () => { i--; paint(); }; byId('mNext').onclick = () => { i++; paint(); };
           byId('mGo').onchange = (e) => { const v = Math.min(pages.length, Math.max(1, +e.target.value || 1)); i = v - 1; paint(); };
           if (pages[i + 1]) { const pre = new Image(); pre.src = pages[i + 1]; }
+          LH._sync(i);
         };
+        LH._goto = (p) => { i = Math.max(0, Math.min(pages.length - 1, Number(p) || 0)); paint(); };
         paint(); return;
       }
       if (x.kind === 'pdf') {
@@ -6169,54 +6182,79 @@
       }
       lhQuran(x);
     }
-    const LH_Q = { surahs: null, cache: {}, fs: 30, all: false, idx: -1, ayahs: [], x: null };
+    // ---- Mushaf Al-Madinah, page by page (604 pages, same pagination as the printed Madinah mushaf). Text + audio from alquran.cloud / islamic.network ----
+    const LH_Q = { surahs: null, cache: {}, fs: 30, all: false, idx: -1, ayahs: [], x: null, page: 1, req: 0 };
+    const LH_QAPI = 'https://api.alquran.cloud/v1/';
     async function lhQuran(x) {
       LH_Q.x = x; LH_Q.all = false; LH_Q.idx = -1; const body = byId('lhBody');
-      body.innerHTML = `<div class="flex flex-wrap items-center gap-2 mb-4">
-          <select id="qSurah" class="flex-1 min-w-[10rem] px-3 py-2.5 rounded-xl border border-gold/40 bg-white text-sm font-bold text-forest"></select>
+      let start = 1; try { start = Number(localStorage.getItem('lh_q_page_' + x.id)) || 1; } catch (e) { /* ignore */ }
+      LH._goto = (p) => lhQPage(p);
+      body.innerHTML = `<div class="flex flex-wrap items-center gap-2 mb-3">
+          <select id="qSurah" class="flex-1 min-w-[9rem] px-3 py-2.5 rounded-xl border border-gold/40 bg-white text-sm font-bold text-forest"></select>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="LH.qPage(-1)" class="${lhBtn} bg-white border border-gold/40 text-forest">‹</button>
+            <input id="qPageNo" type="number" min="1" max="604" value="${start}" onchange="LH.qGo(this.value)" class="w-16 px-2 py-2 rounded-xl border border-gold/40 text-center text-sm font-bold" />
+            <button type="button" onclick="LH.qPage(1)" class="${lhBtn} bg-white border border-gold/40 text-forest">›</button></div>
           <button type="button" onclick="LH.qFont(-4)" class="${lhBtn} bg-white border border-gold/40 text-forest">A-</button>
           <button type="button" onclick="LH.qFont(4)" class="${lhBtn} bg-white border border-gold/40 text-forest">A+</button>
           <button type="button" id="qAll" onclick="LH.qAll()" class="${lhBtn} bg-forest text-white">${lhT('playAll')}</button></div>
         <div id="qBox" class="text-center text-charcoal/60 py-10">...</div>`;
+      lhQPage(start);
       try {
-        if (!LH_Q.surahs) { const r = await fetch('https://api.alquran.cloud/v1/surah'); LH_Q.surahs = (await r.json()).data; }
-        const sel = byId('qSurah');
-        sel.innerHTML = LH_Q.surahs.map(s => `<option value="${s.number}">${s.number}. ${lhE(s.name)} — ${lhE(s.englishName)} (${s.numberOfAyahs})</option>`).join('');
-        sel.onchange = () => lhLoadSurah(+sel.value); lhLoadSurah(1);
-      } catch (e) { console.warn(e); byId('qBox').innerHTML = `<p class="text-red-600">${lhT('loadErr')}</p>`; }
+        if (!LH_Q.surahs) { const r = await fetch(LH_QAPI + 'surah'); LH_Q.surahs = (await r.json()).data; }
+        const sel = byId('qSurah'); if (!sel) return;
+        sel.innerHTML = LH_Q.surahs.map(s => `<option value="${s.number}">${s.number}. ${lhE(s.name)} — ${lhE(s.englishName)}</option>`).join('');
+        if (LH_Q.ayahs[0]) sel.value = LH_Q.ayahs[0].surah.number;
+        sel.onchange = async () => { try { const r = await fetch(LH_QAPI + 'ayah/' + sel.value + ':1'); lhQPage((await r.json()).data.page); } catch (e) { showToast(lhT('loadErr'), 'error'); } };
+      } catch (e) { console.warn(e); }
     }
-    async function lhLoadSurah(n) {
-      const x = LH_Q.x, box = byId('qBox'); LH.stop(); LH_Q.all = false; LH_Q.idx = -1; byId('qAll').textContent = lhT('playAll');
-      box.innerHTML = '...';
+    async function lhQPage(p, keepAll) {
+      p = Math.min(604, Math.max(1, Math.round(Number(p) || 1))); const x = LH_Q.x, box = byId('qBox'); if (!box || !x) return;
+      const my = ++LH_Q.req; LH.stop();
+      if (!keepAll) { LH_Q.all = false; const b = byId('qAll'); if (b) b.textContent = lhT('playAll'); }
+      LH_Q.idx = -1; const no = byId('qPageNo'); if (no) no.value = p;
       try {
-        const key = n + '|' + (x.translation || '');
-        if (!LH_Q.cache[key]) {
-          const r = await fetch(`https://api.alquran.cloud/v1/surah/${n}/editions/quran-uthmani${x.translation ? ',' + x.translation : ''}`);
-          LH_Q.cache[key] = (await r.json()).data;
-        }
+        const key = p + '|' + (x.translation || '');
+        if (!LH_Q.cache[key]) { const r = await fetch(`${LH_QAPI}page/${p}/editions/quran-uthmani${x.translation ? ',' + x.translation : ''}`); LH_Q.cache[key] = (await r.json()).data; }
+        if (my !== LH_Q.req || !byId('qBox')) return;
         const ed = LH_Q.cache[key], ar = ed[0].ayahs, tr = ed[1] ? ed[1].ayahs : null, rtl = /^(ur|ar|fa)\./.test(x.translation || '');
-        LH_Q.ayahs = ar; LH_Q.surah = n;
-        box.className = ''; 
-        box.innerHTML = (n !== 1 && n !== 9 ? '<div class="text-center font-calligraphy text-3xl text-gold-dark mb-4">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>' : '') +
-          ar.map((a, k) => {
-            let txt = a.text; if (k === 0 && n !== 1 && n !== 9) txt = txt.split(' ').slice(4).join(' ');
-            return `<div data-ay="${k}" class="lh-ayah rounded-2xl px-3 py-2 mb-2 transition-colors"><div class="flex items-start gap-2">
-              <button type="button" onclick="LH.qPlay(${k})" class="shrink-0 w-8 h-8 mt-2 rounded-full bg-forest text-white text-xs">▶</button>
-              <p class="font-calligraphy text-forest leading-[2.3] flex-1" style="font-size:${LH_Q.fs}px">${lhE(txt)} <span class="text-gold-dark text-base">﴿${a.numberInSurah}﴾</span></p></div>
-              ${tr ? `<p dir="${rtl ? 'rtl' : 'ltr'}" class="text-sm text-charcoal/70 mt-1 ${rtl ? 'pe' : 'ps'}-10">${lhE(tr[k].text)}</p>` : ''}</div>`;
-          }).join('');
-      } catch (e) { console.warn(e); box.innerHTML = `<p class="text-red-600">${lhT('loadErr')}</p>`; }
+        LH_Q.ayahs = ar; LH_Q.page = p;
+        let html = '';
+        ar.forEach((a, k) => {
+          const first = a.numberInSurah === 1, noBasmala = a.surah.number === 1 || a.surah.number === 9;
+          if (first) {
+            html += `<div class="my-3 mx-auto max-w-md rounded-xl border-2 border-gold py-1.5 text-center text-2xl text-forest bg-gold/10">${lhE(a.surah.name)}</div>`;
+            if (!noBasmala) html += '<div class="text-center text-2xl text-gold-dark mb-2">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
+          }
+          let txt = a.text; if (first && !noBasmala && txt.startsWith('بِسْمِ')) txt = txt.split(' ').slice(4).join(' ');
+          html += `<span class="lh-ayah rounded-lg px-0.5 cursor-pointer transition-colors" data-ay="${k}" onclick="LH.qPlay(${k})">${lhE(txt)} <span class="text-gold-dark" style="font-size:.7em">﴿${a.numberInSurah}﴾</span></span> `;
+        });
+        box.className = '';
+        box.innerHTML = `<div class="lh-qpage font-quran text-forest rounded-2xl border-4 border-double border-gold bg-[#FFFDF6] p-4 sm:p-6" dir="rtl" style="font-size:${LH_Q.fs}px;line-height:2.4;text-align:justify;text-align-last:center">${html}</div>
+          <div class="text-center text-xs font-bold text-gold-dark mt-2">${lhT('page')} ${p} / 604 • ${lhAr() ? 'الجزء' : 'Juz'} ${ar[0].juz}</div>
+          ${tr ? `<div dir="${rtl ? 'rtl' : 'ltr'}" class="mt-3 space-y-1 text-sm text-charcoal/75">${ar.map((a, k) => `<p><b>${a.surah.number}:${a.numberInSurah}</b> ${lhE(tr[k].text)}</p>`).join('')}</div>` : ''}`;
+        const sel = byId('qSurah'); if (sel && sel.options.length) sel.value = ar[0].surah.number;
+        try { localStorage.setItem('lh_q_page_' + x.id, String(p)); } catch (e) { /* ignore */ }
+        LH._sync(p);
+        if (keepAll && LH_Q.all) LH.qPlay(0);
+      } catch (e) { console.warn(e); if (my === LH_Q.req) box.innerHTML = `<p class="text-red-600">${lhT('loadErr')}</p>`; }
     }
-    LH.qFont = (d) => { LH_Q.fs = Math.min(56, Math.max(20, LH_Q.fs + d)); document.querySelectorAll('.lh-ayah p.font-calligraphy').forEach(p => { p.style.fontSize = LH_Q.fs + 'px'; }); };
+    LH.qPage = (d) => lhQPage(LH_Q.page + d);
+    LH.qGo = (v) => lhQPage(v);
+    LH.qFont = (d) => { LH_Q.fs = Math.min(56, Math.max(20, LH_Q.fs + d)); const c = document.querySelector('.lh-qpage'); if (c) c.style.fontSize = LH_Q.fs + 'px'; };
     LH.qPlay = function (k) {
-      LH.stop(); const a = LH_Q.ayahs[k]; if (!a) { LH_Q.all = false; byId('qAll').textContent = lhT('playAll'); return; }
+      LH.stop(); const a = LH_Q.ayahs[k]; if (!a) { LH_Q.all = false; const b = byId('qAll'); if (b) b.textContent = lhT('playAll'); return; }
       LH_Q.idx = k;
-      document.querySelectorAll('.lh-ayah').forEach(e => e.classList.remove('bg-gold/25'));
-      const row = document.querySelector(`.lh-ayah[data-ay="${k}"]`); if (row) { row.classList.add('bg-gold/25'); row.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      document.querySelectorAll('.lh-ayah').forEach(e => e.classList.remove('bg-gold/30'));
+      const row = document.querySelector(`.lh-ayah[data-ay="${k}"]`); if (row) { row.classList.add('bg-gold/30'); row.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
       const rec = LH_Q.x.reciter || 'ar.alafasy';
       lhAudio = new Audio(`https://cdn.islamic.network/quran/audio/128/${rec}/${a.number}.mp3`);
-      lhAudio.onended = () => { LHT.heard(LH_Q.surah, a.numberInSurah, LH_Q.ayahs.length); if (LH_Q.all) LH.qPlay(k + 1); else if (row) row.classList.remove('bg-gold/25'); };
-      lhAudio.onerror = () => showToast('تعذر تشغيل الصوت لهذا القارئ.', 'error');
+      lhAudio.onended = () => {
+        LHT.heard(a.surah.number, a.numberInSurah, a.surah.numberOfAyahs);
+        if (!LH_Q.all) { if (row) row.classList.remove('bg-gold/30'); return; }
+        if (k + 1 < LH_Q.ayahs.length) LH.qPlay(k + 1); else if (LH_Q.page < 604) lhQPage(LH_Q.page + 1, true);
+      };
+      lhAudio.onerror = () => showToast(lhAr() ? 'تعذر تشغيل الصوت لهذا القارئ.' : 'Could not play audio for this reciter.', 'error');
       lhAudio.play().catch(() => { });
     };
     LH.qAll = function () {
@@ -6339,6 +6377,7 @@
       const s = TK.cur = { type, id: x.id, uid, pending: 0, activeSec: 0, bestScore: 0, attempts: 0, completed: false, inter: 0, ready: false, busy: false, off: false, lastFlush: Date.now(),
         certOn: x.certOn === true, certCode: '', minSec: Number(x.minSec) > 0 ? Number(x.minSec) : 20, passPct: Number(x.passPct) > 0 ? Number(x.passPct) : 60, title: String(x.titleAr || '').slice(0, 120) };
       TK.lastAct = Date.now();
+      if (LHL.teach) { s.off = true; const mm = byId('lhTrackMsg'); if (mm) { mm.className = 'hidden'; mm.innerHTML = ''; } return; }
       if (String(x.id).startsWith('seed_')) { s.off = true; tkMsg('demo'); return; }
       if (!uid) { s.off = true; tkMsg('guest'); return; }
       tkMsg('on');
@@ -6514,18 +6553,19 @@
     window.openFunHub = function () { lhTab = 'games'; renderLh(); const h = byId('hub'); if (h) h.scrollIntoView({ behavior: 'smooth' }); };
 
     // ---- Starter pack: stories of the prophets as a dialogue between Huda (the aunt) and her nephew Omar. Editable after import. ----
-    const LH_P = (id, order, tAr, tEn, dAr, pages, quiz) => ({ id, order, titleAr: tAr, titleEn: tEn, descAr: dAr, style: 'dialog', speakers: 'هدى|عمر',
-      pagesText: pages.map(p => p.map(l => l.replace(/^ه:/, 'هدى: ').replace(/^ع:/, 'عمر: ')).join('\n')).join('\n---\n'), quizText: quiz.map(q => q.join('\n')).join('\n\n') });
+    const LH_P = (id, order, tAr, tEn, dAr, pages, quiz) => ({ id, order, titleAr: tAr, titleEn: tEn, descAr: dAr, style: 'dialog', speakers: 'ليان|عمر',
+      pagesText: pages.map(p => p.map(l => l.replace(/^ه:/, 'عمر: ').replace(/^ع:/, 'ليان: ')).join('\n')).join('\n---\n'), quizText: quiz.map(q => q.join('\n')).join('\n\n') });
+    const LH_PICON = { lh_prophet_adam: '🌍', lh_prophet_nuh: '🚢', lh_prophet_ibrahim: '🔥', lh_prophet_yusuf: '🌟', lh_prophet_musa: '🌊', lh_prophet_yunus: '🐋' };
     const LH_PROPHETS = [
       LH_P('lh_prophet_adam', 10, 'سيدنا آدم عليه السلام', 'Prophet Adam (peace be upon him)', 'حوار شيّق عن أول إنسان خلقه الله وأول نبي', [
-        ["ه:عمر، هل تعرف من هو أول إنسان خلقه الله؟", "ع:لا يا عمتي هدى، من هو؟", "ه:إنه سيدنا آدم عليه السلام، خلقه الله من طين، وهو أبو البشر وأول الأنبياء."],
+        ["ه:ليان، هل تعرفين من هو أول إنسان خلقه الله؟", "ع:لا يا أبي، من هو؟", "ه:إنه سيدنا آدم عليه السلام، خلقه الله من طين، وهو أبو البشر وأول الأنبياء."],
         ["ع:وماذا فعلت الملائكة عندما خلقه الله؟", "ه:أمر الله الملائكة بالسجود لآدم تكريمًا له، فسجدوا جميعًا إلا إبليس.", "ع:ولماذا لم يسجد؟", "ه:تكبّر وقال إنه خير من آدم، فطرده الله من رحمته."],
         ["ه:وأسكن الله آدم وزوجه حواء الجنة، وقال لهما: كلا من أي مكان شئتما، ولا تقربا هذه الشجرة.", "ع:وهل أطاعا الله؟", "ه:وسوس لهما الشيطان وزيّن لهما الأكل منها، فأكلا ونسيا نهي الله."],
         ["ع:يا الله! وماذا فعل آدم بعد ذلك؟", "ه:ندم وقال هو وزوجه: «ربنا ظلمنا أنفسنا وإن لم تغفر لنا وترحمنا لنكونن من الخاسرين».", "ع:وهل سامحهما الله؟", "ه:نعم، تاب الله عليهما، ثم أنزلهما إلى الأرض ليعمّراها ويعبدا الله."],
-        ["ه:ما الدرس يا عمر؟", "ع:أن الشيطان عدو لنا، وأن الإنسان إذا أخطأ فعليه أن يتوب ويستغفر.", "ه:أحسنت يا بطل! والله يحب التوّابين."]],
+        ["ه:ما الدرس يا ليان؟", "ع:أن الشيطان عدو لنا، وأن الإنسان إذا أخطأ فعليه أن يتوب ويستغفر.", "ه:أحسنتِ يا ليان! والله يحب التوّابين."]],
         [["من أول إنسان خلقه الله؟", "*آدم عليه السلام", "نوح عليه السلام", "موسى عليه السلام"], ["من الذي رفض السجود لآدم؟", "جبريل", "*إبليس", "ميكائيل"], ["ماذا فعل آدم بعد أن أخطأ؟", "أصرّ على الخطأ", "هرب", "*تاب واستغفر"]]),
       LH_P('lh_prophet_nuh', 20, 'سيدنا نوح عليه السلام', 'Prophet Nuh (Noah)', 'حوار عن الصبر والسفينة والطوفان', [
-        ["ع:عمتي، حدّثيني عن نبي صبر صبرًا طويلًا.", "ه:إنه سيدنا نوح عليه السلام، دعا قومه إلى عبادة الله وحده زمنًا طويلًا، مكث فيهم ألف سنة إلا خمسين عامًا."],
+        ["ع:أبي، حدّثني عن نبي صبر صبرًا طويلًا.", "ه:إنه سيدنا نوح عليه السلام، دعا قومه إلى عبادة الله وحده زمنًا طويلًا، مكث فيهم ألف سنة إلا خمسين عامًا."],
         ["ع:وهل آمن به قومه؟", "ه:آمن به قليلون فقط، وسخر منه الأكثرون وقالوا له أشياء مؤلمة، لكنه لم يتوقف عن الدعوة."],
         ["ه:وأخيرًا أوحى الله إليه أن يصنع سفينة.", "ع:وهو في الصحراء بعيد عن البحر؟", "ه:نعم! وكان قومه يضحكون عليه كلما مرّوا به، لكنه كان واثقًا بوعد الله."],
         ["ه:ثم جاء أمر الله وفار الماء من الأرض ونزل المطر غزيرًا. فحمل نوح في السفينة المؤمنين، ومن كل نوع من الحيوان زوجين اثنين.", "ع:وابنه، هل ركب معه؟", "ه:للأسف لا، فقد رفض الإيمان وقال إنه سيلجأ إلى جبل، فكان من المغرقين."],
@@ -6546,30 +6586,409 @@
         ["ه:وعندما عرّفهم بنفسه قال لهم: «لا تثريب عليكم اليوم، يغفر الله لكم وهو أرحم الراحمين».", "ع:عفا عنهم وهو قادر على عقابهم؟", "ه:نعم، وتحققت رؤياه، واجتمع بأبيه وإخوته."]],
         [["كم كوكبًا رأى يوسف في الرؤيا؟", "سبعة", "*أحد عشر", "عشرة"], ["ماذا قال يوسف لإخوته عندما عرفوه؟", "لن أسامحكم", "*لا تثريب عليكم اليوم", "ابتعدوا عني"], ["أين تولّى يوسف خزائن الأرض؟", "الشام", "*مصر", "الحجاز"]]),
       LH_P('lh_prophet_musa', 50, 'سيدنا موسى عليه السلام', 'Prophet Musa (Moses)', 'حوار عن الطفل الذي حفظه الله في النيل ثم نجّاه من فرعون', [
-        ["ع:عمتي، أريد قصة عن نبي حفظه الله وهو صغير.", "ه:إنه سيدنا موسى عليه السلام. كان فرعون ظالمًا يقتل مواليد بني إسرائيل الذكور، فأوحى الله إلى أم موسى أن تضعه في صندوق وتلقيه في النيل ولا تخاف."],
+        ["ع:أبي، أريد قصة عن نبي حفظه الله وهو صغير.", "ه:إنه سيدنا موسى عليه السلام. كان فرعون ظالمًا يقتل مواليد بني إسرائيل الذكور، فأوحى الله إلى أم موسى أن تضعه في صندوق وتلقيه في النيل ولا تخاف."],
         ["ع:ثم ماذا؟", "ه:التقطه آل فرعون، وأحبته امرأة فرعون وقالت: «قرة عين لي ولك لا تقتلوه». ثم ردّه الله إلى أمه لتطمئن وتقرّ عينها.", "ع:ما أرحم الله!"],
         ["ه:وكبر موسى في بيت فرعون، ثم خرج إلى مدين وتزوّج، وفي طريق عودته رأى نارًا عند جبل الطور فكلّمه الله.", "ع:الله كلّمه مباشرة؟", "ه:نعم، ولذلك يُقال له كليم الله، وأعطاه آيات منها العصا واليد البيضاء."],
         ["ه:ذهب موسى وأخوه هارون إلى فرعون ليدعواه إلى الله، فكذّب فرعون وتكبّر وجمع السحرة. فألقى موسى عصاه فإذا هي تبتلع ما صنعوا، فآمن السحرة وسجدوا.", "ع:وفرعون؟ بقي على كفره؟"],
         ["ه:نعم. فأمر الله موسى أن يخرج ببني إسرائيل ليلًا، فلحقهم فرعون وجنوده حتى وصلوا إلى البحر. فأوحى الله إليه: «اضرب بعصاك البحر» فانفلق كل جانب كالجبل العظيم، فعبروا ونجوا، وأغرق الله فرعون وجنوده.", "ع:الحمد لله الذي ينصر المؤمنين!"]],
         [["أين وضعت أم موسى ابنها؟", "في بيت", "*في صندوق في النيل", "في غابة"], ["ماذا ضرب موسى بعصاه فانفلق؟", "الجبل", "النهر الصغير", "*البحر"], ["بماذا لُقّب موسى عليه السلام؟", "خليل الله", "*كليم الله", "روح الله"]]),
       LH_P('lh_prophet_yunus', 60, 'سيدنا يونس عليه السلام', 'Prophet Yunus (Jonah)', 'حوار عن الحوت ودعاء الكرب وسعة رحمة الله', [
-        ["ع:عمتي، ما هذه القصة التي فيها حوت كبير؟", "ه:إنها قصة سيدنا يونس عليه السلام، أرسله الله إلى قومه في نينوى ليدعوهم إلى الإيمان."],
+        ["ع:أبي، ما هذه القصة التي فيها حوت كبير؟", "ه:إنها قصة سيدنا يونس عليه السلام، أرسله الله إلى قومه في نينوى ليدعوهم إلى الإيمان."],
         ["ه:دعاهم زمنًا فلم يستجيبوا، فغضب وخرج من بينهم قبل أن يأذن له الله، وركب سفينة في البحر.", "ع:وماذا حدث؟", "ه:هاجت الأمواج، فاقترعوا لتخفيف حمل السفينة، فوقعت القرعة على يونس فألقوه في البحر."],
         ["ه:فابتلعه حوت عظيم، فنادى يونس في الظلمات: «لا إله إلا أنت سبحانك إني كنت من الظالمين».", "ع:وهل استجاب الله له؟", "ه:نعم، فنجّاه الله من الكرب وقذفه الحوت إلى الشاطئ، وأنبت الله عليه شجرة من يقطين."],
         ["ه:وأما قومه فقد آمنوا بعد ذهابه فكشف الله عنهم العذاب، وأرسله الله إلى مئة ألف أو يزيدون فآمنوا فمتّعهم الله إلى حين.", "ع:عجيب!", "ه:وهذا الدعاء من أعظم أدعية الكرب، فكلما ضاق بنا الحال نقول: لا إله إلا أنت سبحانك إني كنت من الظالمين."]],
         [["من ابتلعه الحوت؟", "موسى", "*يونس", "يوسف"], ["ماذا قال يونس في الظلمات؟", "اللهم ارحمنا", "*لا إله إلا أنت سبحانك إني كنت من الظالمين", "الحمد لله رب العالمين"], ["كيف كانت نهاية قوم يونس؟", "*آمنوا فكشف الله عنهم العذاب", "هلكوا جميعًا", "هاجروا بعيدًا"]])
     ];
     LH.importProphets = async function () {
-      if (!confirm('سيتم إضافة 6 قصص حوارية للأنبياء (آدم، نوح، إبراهيم، يوسف، موسى، يونس) ويمكنك تعديلها أو حذفها لاحقًا. متابعة؟')) return;
+      if (!confirm('سيتم إضافة 6 قصص حوارية للأنبياء بين ليان ووالدها عمر (وتحديث النسخ القديمة منها إن وُجدت). ويمكنك تعديلها أو حذفها لاحقًا. متابعة؟')) return;
       let n = 0;
       try {
         for (const s of LH_PROPHETS) {
-          if (state.stories.some(x => x.id === s.id)) continue;
-          await saveItem('stories', 'stories', Object.assign({ cover: '', audioUrl: '', age: '6-12', minSec: 45, passPct: 60, certOn: false, hidden: false, createdAtMs: Date.now() }, s)); n++;
+          const ex = state.stories.find(x => x.id === s.id); if (ex && (ex.seedVer || 0) >= 2) continue;
+          await saveItem('stories', 'stories', Object.assign({ cover: '', audioUrl: '', age: '6-12', minSec: 45, passPct: 60, certOn: false, hidden: false, createdAtMs: Date.now(), seedVer: 2, icon: LH_PICON[s.id] || '📖' }, s,
+            ex ? { createdAtMs: ex.createdAtMs || Date.now(), hidden: !!ex.hidden, cover: ex.cover || '', certOn: !!ex.certOn, minSec: ex.minSec || 45, passPct: ex.passPct || 60 } : {})); n++;
         }
         showToast(n ? `تمت إضافة ${n} قصص.` : 'القصص مضافة من قبل.');
       } catch (e) { console.warn(e); showToast('تعذرت الإضافة — تأكد من نشر قواعد Firestore.', 'error'); }
     };
+
+    // =========================== TEACHER CORNER + LIVE SHARING ===========================
+    // The teacher picks a library item and "sends" it to a student's screen. Page turns are mirrored live through live/{studentUid}.
+    const LHL = { unsub: null, uid: null, teach: null, follow: false, page: 0, closedKey: '' };
+    LH._sync = function (p) { if (LHL.teach) { LHL.page = p; LHL.send(p).catch(e => console.warn('live send:', e.code || e)); } };
+    LH._goto = null;
+    LHL.send = function (page, active) {
+      const t = LHL.teach; if (!t) return Promise.resolve();
+      return setDoc(doc(db, 'live', t.sid), { teacherId: portalUser.teacherId, teacherName: String(portalUser.name || '').slice(0, 120), itemType: t.type, itemId: t.id, title: String(t.title || '').slice(0, 160),
+        page: Math.max(0, Math.min(700, page || 0)), seq: Date.now(), active: active !== false, updatedAtMs: Date.now() });
+    };
+    function lhLiveBar() {
+      const b = byId('lhLiveBar'); if (!b) return;
+      if (LHL.teach) { b.className = 'px-4 py-1.5 text-xs font-bold text-center bg-blue-100 text-blue-900'; b.textContent = '📡 ' + (lhAr() ? 'البث مفعّل — الطالب يرى ما تعرضه الآن: ' : 'Live — your student sees what you show: ') + LHL.teach.sname; }
+      else if (LHL.follow) { b.className = 'px-4 py-1.5 text-xs font-bold text-center bg-blue-100 text-blue-900'; b.textContent = '👨‍🏫 ' + (lhAr() ? 'المعلم يشاركك الدرس الآن' : 'Your teacher is sharing this lesson with you'); }
+      else b.className = 'hidden';
+    }
+    const lhOpenBase = LH.open;
+    LH.open = function (type, id) { LH._goto = null; lhOpenBase(type, id); lhLiveBar(); };
+    const lhCloseBase = LH.close;
+    LH.close = function () { if (LHL.follow && lhCur) LHL.closedKey = lhCur.type + '/' + lhCur.id; lhCloseBase(); };
+
+    // ---- student side: follow the teacher ----
+    LHL.onLive = function (d) {
+      if (!d || !d.active) { if (LHL.follow) { LHL.follow = false; lhLiveBar(); } return; }
+      const it = lhFind(d.itemType, d.itemId); if (!it || it.builtin) return;
+      const modalOpen = !byId('lhModal').classList.contains('hidden'), key = d.itemType + '/' + d.itemId;
+      const same = modalOpen && lhCur && lhCur.type === d.itemType && lhCur.id === d.itemId;
+      if (!same) {
+        if (LHL.closedKey === key) return;           // the student closed this one on purpose
+        LHL.follow = true; LHL.closedKey = ''; LH.open(d.itemType, d.itemId);
+      }
+      LHL.follow = true; lhLiveBar();
+      if (LH._goto) LH._goto(d.page || 0);
+    };
+    setInterval(() => {
+      const uid = tkUid(); if (uid === LHL.uid) return;
+      if (LHL.unsub) { LHL.unsub(); LHL.unsub = null; }
+      LHL.uid = uid; LHL.follow = false;
+      if (uid) LHL.unsub = onSnapshot(doc(db, 'live', uid), (s) => LHL.onLive(s.exists() ? s.data() : null), (e) => console.warn('live:', e.code || e));
+    }, 1500);
+
+    // ---- teacher side ----
+    const TC = window.TC = { type: 'stories' };
+    const tcSel = 'w-full px-3 py-2.5 rounded-xl border border-white/30 bg-white text-forest text-sm font-bold';
+    TC.mount = function () {
+      const box = byId('tcBox'); if (!box || !tdata) return;
+      const opened = box.querySelector('details') ? box.querySelector('details').open : true;
+      box.innerHTML = `<details ${opened ? 'open' : ''} class="rounded-2xl border border-gold/40 bg-gradient-to-br from-forest to-forest-light text-cream p-4 shadow-soft">
+        <summary class="cursor-pointer font-bold text-base">🎓 ركن المعلم — ابدأ الحصة وأرسل الدرس إلى شاشة الطالب</summary>
+        <p class="text-xs text-cream/80 mt-2 mb-3">اختر الطالب والدرس ثم «أرسل». يظهر الدرس تلقائيًا على شاشة الطالب (وهو مسجّل دخوله)، وتتابع صفحاتك معه لحظة بلحظة. افتح حصتك على Meet كما تفعل دائمًا.</p>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <select id="tcStu" class="${tcSel}">${tdata.students.length ? tdata.students.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name || s.id)}</option>`).join('') : '<option value="">لا يوجد طلاب مسندون إليك</option>'}</select>
+          <div class="flex gap-1">${['stories', 'mushafs', 'games'].map(k => `<button type="button" onclick="TC.setType('${k}')" id="tcT_${k}" class="flex-1 px-2 py-2.5 rounded-xl text-xs font-bold ${k === TC.type ? 'bg-gold text-forest-dark' : 'bg-white/15 text-cream'}">${LH_ICON[k]} ${LH_L.ar[k]}</button>`).join('')}</div>
+          <select id="tcItem" class="${tcSel} sm:col-span-2"></select>
+        </div>
+        <div class="flex flex-wrap gap-2 mt-3">
+          <button type="button" onclick="TC.send()" class="px-4 py-2.5 rounded-xl bg-gold text-forest-dark font-bold text-sm">📤 أرسل إلى شاشة الطالب</button>
+          <button type="button" onclick="TC.local()" class="px-4 py-2.5 rounded-xl bg-white/15 text-cream font-bold text-sm">👁 افتح على شاشتي فقط</button>
+          <button type="button" onclick="TC.reopen()" id="tcReopen" class="hidden px-4 py-2.5 rounded-xl bg-white/15 text-cream font-bold text-sm">🎛 تحكم في العرض</button>
+          <button type="button" onclick="TC.end()" id="tcEnd" class="hidden px-4 py-2.5 rounded-xl bg-red-500/90 text-white font-bold text-sm">⏹ إنهاء العرض</button>
+          <button type="button" onclick="WB.open()" class="px-4 py-2.5 rounded-xl bg-emerald-400 text-forest-dark font-extrabold text-sm">🧑‍🏫 السبورة الذكية</button>
+          <button type="button" onclick="TC.report()" class="px-4 py-2.5 rounded-xl bg-white/15 text-cream font-bold text-sm">📝 تقرير الطالب</button>
+        </div>
+        <div id="tcStatus" class="text-xs font-bold mt-3 min-h-[1rem]"></div><div id="tcReport" class="mt-2"></div></details>`;
+      TC.fill();
+    };
+    TC.fill = function () {
+      const sel = byId('tcItem'); if (!sel) return;
+      sel.innerHTML = lhItems(TC.type).filter(x => !x.builtin).map(x => `<option value="${escapeHtml(x.id)}">${escapeHtml(x.titleAr)}</option>`).join('') || '<option value="">لا يوجد محتوى</option>';
+    };
+    TC.setType = function (k) { TC.type = k; ['stories', 'mushafs', 'games'].forEach(t => { const b = byId('tcT_' + t); if (b) b.className = 'flex-1 px-2 py-2.5 rounded-xl text-xs font-bold ' + (t === k ? 'bg-gold text-forest-dark' : 'bg-white/15 text-cream'); }); TC.fill(); };
+    const tcStatus = (t) => { const e = byId('tcStatus'); if (e) e.textContent = t; };
+    function tcPick() {
+      const sid = byId('tcStu').value, id = byId('tcItem').value, it = id && lhFind(TC.type, id);
+      if (!sid) { showToast('اختر الطالب أولًا.', 'error'); return null; }
+      if (!it) { showToast('اختر الدرس.', 'error'); return null; }
+      return { sid, sname: byId('tcStu').selectedOptions[0].textContent, type: TC.type, id, title: it.titleAr };
+    }
+    TC.send = async function () {
+      const t = tcPick(); if (!t) return;
+      LHL.teach = t; LHL.page = 0;
+      try { await LHL.send(0); } catch (e) { console.warn(e); LHL.teach = null; showToast('تعذر الإرسال — تأكد من نشر قواعد Firestore الجديدة (live).', 'error'); return; }
+      byId('tcReopen').classList.remove('hidden'); byId('tcEnd').classList.remove('hidden');
+      tcStatus('✅ تم الإرسال إلى شاشة ' + t.sname + ' — قلّب الصفحات وسيتابعك.');
+      LH.open(t.type, t.id);
+    };
+    TC.local = function () { const t = tcPick(); if (!t) return; if (LHL.teach) return showToast('أنهِ العرض الحالي أولًا.', 'error'); LH.open(t.type, t.id); };
+    TC.reopen = function () { const t = LHL.teach; if (!t) return; LH.open(t.type, t.id); setTimeout(() => { if (LH._goto && LHL.page) LH._goto(LHL.page); }, 400); };
+    TC.end = async function () {
+      try { await LHL.send(LHL.page, false); } catch (e) { console.warn(e); }
+      LHL.teach = null; byId('tcReopen').classList.add('hidden'); byId('tcEnd').classList.add('hidden'); tcStatus('تم إنهاء العرض.'); lhLiveBar();
+    };
+    TC.report = async function () {
+      const sid = byId('tcStu') && byId('tcStu').value, box = byId('tcReport'); if (!sid) return;
+      box.innerHTML = '<p class="text-xs">جارٍ التحميل…</p>';
+      try {
+        const [pg, dy] = await Promise.all(['progress', 'platformDays'].map(c => getDocs(query(collection(db, c), where('uid', '==', sid)))));
+        const P = pg.docs.map(d => d.data()).sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0)).slice(0, 8);
+        const D = dy.docs.map(d => d.data()).sort((a, b) => b.dayNum - a.dayNum), last = D[0], name = byId('tcStu').selectedOptions[0].textContent;
+        const ic = { stories: '📖', mushafs: '🕌', games: '🎮' };
+        const lines = P.map(p => `${ic[p.type] || '•'} ${p.title}: ${p.completed ? '✅ أنجز' : '⏳ جارٍ'} — ${p.bestScore || 0}% — ${tkFmt(p.activeSec || 0)} دقيقة`);
+        const txt = `تقرير الطالب ${name} — أكاديمية القلم\n` + (last ? `آخر يوم نشاط: ${last.dayNum} (${tkFmt(last.activeSec || 0)} دقيقة تفاعل فعلي)\n` : '') + (lines.join('\n') || 'لا توجد أنشطة مسجّلة بعد.');
+        box.innerHTML = `<div class="rounded-xl bg-white text-forest p-3 text-xs whitespace-pre-line">${escapeHtml(txt)}</div>
+          <button type="button" id="tcWa" class="mt-2 px-4 py-2 rounded-xl bg-emerald-500 text-white font-bold text-xs">إرسال التقرير واتساب</button>`;
+        byId('tcWa').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+      } catch (e) { console.warn(e); box.innerHTML = '<p class="text-xs text-red-200">تعذر تحميل التقرير — تأكد من نشر القواعد.</p>'; }
+    };
+
+    // =========================== SMART WHITEBOARD (teacher) + LIVE BOARD VIEW (student) ===========================
+    const WB = window.WB = { W: 1024, H: 576, tool: 'pen', color: '#111827', size: 6, bg: 'white', pages: [{ bg: 'white', data: null }], pi: 0, undo: [], redo: [], stamp: '⭐',
+      banner: '', sa: 0, sb: 0, showScore: false, cover: 0, showCover: false, timerEnd: 0, sess: 0, sharing: false, built: false, drawing: false, pts: [], sendT: null };
+    const WBC = ['#111827', '#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#8b5cf6', '#ec4899', '#92400e', '#ffffff'];
+    const WBT = [['pen', '✏️', 'قلم'], ['hl', '🖍', 'ماركر'], ['eraser', '🧽', 'ممحاة'], ['line', '╱', 'خط'], ['arrow', '➜', 'سهم'], ['rect', '▭', 'مستطيل'], ['circle', '◯', 'دائرة'], ['star', '★', 'نجمة'], ['text', 'أب', 'نص'], ['stamp', '🎨', 'ختم/ملصق'], ['laser', '🔴', 'مؤشر']];
+    const WBBG = [['white', '⬜ أبيض'], ['board', '🟩 سبورة'], ['grid', '▦ مربعات'], ['lines', '☰ سطور'], ['sky', '🌤 سماء'], ['dark', '⬛ أسود']];
+    const WBSTK = ['⭐', '🌟', '❤️', '🍎', '🍌', '🍉', '🐱', '🐶', '🐘', '🦁', '🐑', '🐪', '🌙', '🕌', '📖', '🚀', '🎈', '🌳', '☀️', '✅', '❌', '👍'];
+    const WBAR = 'ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي'.split(' ').concat(['َ', 'ُ', 'ِ', 'ْ', 'ّ', 'ً', 'ٌ', 'ٍ', 'ء', 'ة', 'ى', 'أ', 'إ', 'آ']);
+    const wbEl = (id) => byId('wb' + id);
+    let wbAC = null;
+    function wbBeep(seq) { try { wbAC = wbAC || new (window.AudioContext || window.webkitAudioContext)(); let t = wbAC.currentTime; seq.forEach(([f, d, ty]) => { const o = wbAC.createOscillator(), g = wbAC.createGain(); o.type = ty || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + d); o.connect(g); g.connect(wbAC.destination); o.start(t); o.stop(t + d); t += d * 0.9; }); } catch (e) { } }
+    const wbDing = () => wbBeep([[784, 0.12], [1047, 0.12], [1319, 0.25]]), wbBuzz = () => wbBeep([[160, 0.35, 'sawtooth']]), wbTick = () => wbBeep([[900, 0.04, 'square']]);
+
+    function wbBuild() {
+      if (WB.built) return; WB.built = true;
+      const st = document.createElement('style');
+      st.textContent = '@keyframes wbFall{from{transform:translateY(-10%) rotate(0)}to{transform:translateY(115vh) rotate(540deg)}}@keyframes wbPop{0%{transform:scale(.2);opacity:0}30%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:0}}#wbModal button{touch-action:manipulation}#wbModal .wbb{padding:.35rem .6rem;border-radius:.7rem;font-weight:700;font-size:.8rem;background:rgba(255,255,255,.12);color:#fff;white-space:nowrap}#wbModal .wbb.on{background:#d4af37;color:#1a2e24}#wbModal ::-webkit-scrollbar{height:4px}';
+      document.head.appendChild(st);
+      const d = document.createElement('div'); d.id = 'wbModal'; d.dir = 'rtl';
+      d.className = 'hidden fixed inset-0 flex flex-col bg-slate-900 text-white';
+      d.style.zIndex = 9990;
+      d.innerHTML = `
+        <div class="flex items-center gap-2 px-2 py-1.5 bg-slate-800 overflow-x-auto">
+          <b class="text-sm whitespace-nowrap">🧑‍🏫 السبورة الذكية</b>
+          <select id="wbStu" class="text-xs font-bold rounded-lg px-2 py-1.5 text-slate-900 max-w-[9rem]"></select>
+          <button class="wbb" id="wbShareBtn" onclick="WB.share()">📡 بثّ للطالب</button>
+          <span id="wbShareSt" class="text-[11px] text-emerald-300 whitespace-nowrap"></span>
+          <span class="flex-1"></span>
+          <button class="wbb" onclick="WB.undoDo()">↩️ تراجع</button><button class="wbb" onclick="WB.redoDo()">↪️ إعادة</button>
+          <button class="wbb" onclick="WB.clear()">🗑 مسح</button><button class="wbb" onclick="WB.save()">💾 صورة</button>
+          <button class="wbb" style="background:#dc2626" onclick="WB.close()">✖ إغلاق</button>
+        </div>
+        <div class="flex items-center gap-1.5 px-2 py-1.5 bg-slate-700 overflow-x-auto" id="wbTools"></div>
+        <div class="flex items-center gap-2 px-2 py-1.5 bg-slate-700/80 overflow-x-auto">
+          <span id="wbCols" class="flex gap-1"></span>
+          <input id="wbSize" type="range" min="2" max="40" value="6" class="w-24" oninput="WB.size=+this.value">
+          <select id="wbBg" class="text-xs font-bold rounded-lg px-2 py-1.5 text-slate-900" onchange="WB.setBg(this.value)">${WBBG.map(b => `<option value="${b[0]}">${b[1]}</option>`).join('')}</select>
+          <span class="mx-1 h-5 w-px bg-white/30"></span>
+          <button class="wbb" onclick="WB.page(-1)">▶ السابقة</button><b id="wbPg" class="text-xs whitespace-nowrap">1/1</b><button class="wbb" onclick="WB.page(1)">التالية ◀</button><button class="wbb" onclick="WB.newPage()">➕ صفحة</button>
+          <button class="wbb" onclick="WB.addImg()">🖼 صورة</button>
+        </div>
+        <div id="wbPal" class="hidden gap-1 px-2 py-1 bg-slate-600 overflow-x-auto flex-nowrap"></div>
+        <div id="wbStage" class="flex-1 relative flex items-center justify-center overflow-hidden p-1">
+          <div id="wbBox" class="relative shadow-2xl overflow-hidden rounded-lg" style="width:640px;height:360px">
+            <canvas id="wbCb" width="${WB.W}" height="${WB.H}" class="absolute inset-0 w-full h-full"></canvas>
+            <canvas id="wbCd" width="${WB.W}" height="${WB.H}" class="absolute inset-0 w-full h-full"></canvas>
+            <canvas id="wbCp" width="${WB.W}" height="${WB.H}" class="absolute inset-0 w-full h-full" style="touch-action:none;cursor:crosshair"></canvas>
+            <div id="wbCurtain" class="hidden absolute top-0 left-0 w-full" style="height:0;background:repeating-linear-gradient(45deg,#6d28d9,#6d28d9 14px,#7c3aed 14px,#7c3aed 28px);pointer-events:none;border-bottom:4px solid #facc15"><div class="text-center text-5xl opacity-40 pt-4">❓</div></div>
+            <div id="wbBanner" class="hidden absolute top-2 left-1/2 -translate-x-1/2 px-5 py-2 rounded-2xl bg-amber-400 text-slate-900 font-extrabold text-xl sm:text-3xl shadow-xl max-w-[90%] text-center" style="font-family:Cairo,sans-serif"></div>
+            <div id="wbTimer" class="hidden absolute top-2 left-2 px-3 py-1 rounded-xl bg-black/70 text-white font-extrabold text-2xl cursor-pointer" title="اضغط للإيقاف"></div>
+            <div id="wbScore" class="hidden absolute bottom-2 left-2 right-2 flex justify-between gap-2 pointer-events-none">
+              <div class="pointer-events-auto rounded-2xl bg-red-500/90 px-3 py-1.5 text-center"><div class="text-[11px] font-bold">🔴 الفريق الأحمر</div><div class="flex items-center gap-2 justify-center"><button class="wbb" onclick="WB.score('a',-1)">−</button><b id="wbSa" class="text-3xl">0</b><button class="wbb" onclick="WB.score('a',1)">+⭐</button></div></div>
+              <div class="pointer-events-auto rounded-2xl bg-blue-500/90 px-3 py-1.5 text-center"><div class="text-[11px] font-bold">🔵 الفريق الأزرق</div><div class="flex items-center gap-2 justify-center"><button class="wbb" onclick="WB.score('b',-1)">−</button><b id="wbSb" class="text-3xl">0</b><button class="wbb" onclick="WB.score('b',1)">+⭐</button></div></div>
+            </div>
+            <div id="wbCover" class="hidden absolute bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-xl bg-black/70 text-xs font-bold flex items-center gap-2">🙈 الستارة <input id="wbCvR" type="range" min="0" max="100" value="0" oninput="WB.setCover(+this.value)"><button class="wbb" onclick="WB.toggleCover()">إخفاء</button></div>
+            <div id="wbPop" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none" style="font-size:9rem"></div>
+            <div id="wbDlg" class="hidden absolute inset-0 flex items-center justify-center bg-black/50 p-3"><div id="wbDlgIn" class="bg-white text-slate-900 rounded-2xl p-4 w-full max-w-md max-h-full overflow-auto"></div></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 px-2 py-1.5 bg-slate-800 overflow-x-auto">
+          <b class="text-xs whitespace-nowrap">🎮 العب مع الأطفال:</b>
+          <button class="wbb" onclick="WB.pick()">🎯 اختر طالبًا</button><button class="wbb" onclick="WB.timerDlg()">⏱ مؤقّت</button><button class="wbb" onclick="WB.dice()">🎲 نرد</button>
+          <button class="wbb" onclick="WB.toggleScore()">⭐ نقاط الفرق</button><button class="wbb" onclick="WB.toggleCover()">🙈 ستارة</button><button class="wbb" onclick="WB.wordDlg()">🔠 فكّك الكلمة</button>
+          <button class="wbb" style="background:#16a34a" onclick="WB.fb(true)">✅ أحسنت</button><button class="wbb" style="background:#dc2626" onclick="WB.fb(false)">❌ حاول</button><button class="wbb" onclick="WB.confetti()">🎉</button>
+        </div>`;
+      document.body.appendChild(d);
+      wbEl('Tools').innerHTML = WBT.map(t => `<button class="wbb" id="wbt_${t[0]}" onclick="WB.setTool('${t[0]}')">${t[1]} ${t[2]}</button>`).join('');
+      wbEl('Cols').innerHTML = WBC.map(c => `<button class="rounded-full border-2 border-white/60" style="width:22px;height:22px;background:${c}" onclick="WB.setColor('${c}')"></button>`).join('');
+      wbEl('Timer').onclick = () => { WB.timerEnd = 0; wbEl('Timer').classList.add('hidden'); };
+      const cp = wbEl('Cp');
+      cp.addEventListener('pointerdown', wbDown); cp.addEventListener('pointermove', wbMove); cp.addEventListener('pointerup', wbUp); cp.addEventListener('pointercancel', wbUp);
+      window.addEventListener('resize', wbFit);
+      setInterval(() => { if (!WB.timerEnd) return; const left = Math.max(0, Math.round((WB.timerEnd - Date.now()) / 1000)), t = wbEl('Timer'); t.classList.remove('hidden'); t.textContent = '⏱ ' + String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0'); if (left <= 10 && left > 0) wbTick(); if (!left) { WB.timerEnd = 0; wbBeep([[880, 0.2], [660, 0.2], [880, 0.2], [660, 0.4]]); WB.setBanner('⏰ انتهى الوقت!'); setTimeout(() => t.classList.add('hidden'), 4000); } }, 1000);
+    }
+    function wbFit() {
+      const s = wbEl('Stage'), b = wbEl('Box'); if (!s || !b) return;
+      const w = Math.max(200, s.clientWidth - 8), h = Math.max(120, s.clientHeight - 8), bw = Math.min(w, h * 16 / 9);
+      b.style.width = bw + 'px'; b.style.height = (bw * 9 / 16) + 'px';
+    }
+    WB.open = function () {
+      wbBuild();
+      const sel = wbEl('Stu'), src = byId('tcStu');
+      sel.innerHTML = src ? src.innerHTML : '<option value="">—</option>'; if (src) sel.value = src.value;
+      wbEl('Modal').classList.remove('hidden'); wbFit(); setTimeout(wbFit, 80);
+      if (!WB.inited) { WB.inited = true; WB.setBg('white'); WB.setTool('pen'); wbPage(); }
+    };
+    WB.close = function () { wbEl('Modal').classList.add('hidden'); };
+    WB.setTool = function (t) {
+      WB.tool = t; WBT.forEach(x => { const b = wbEl('t_' + x[0]); if (b) b.classList.toggle('on', x[0] === t); });
+      const pal = wbEl('Pal');
+      if (t === 'stamp') { pal.classList.remove('hidden'); pal.classList.add('flex'); pal.innerHTML = WBSTK.concat(WBAR).map(s => `<button class="wbb" style="font-size:1.3rem;padding:.1rem .5rem" onclick="WB.stamp=this.textContent;WB.setTool('stamp')">${s}</button>`).join(''); [...pal.children].forEach(b => b.classList.toggle('on', b.textContent === WB.stamp)); }
+      else { pal.classList.add('hidden'); pal.classList.remove('flex'); }
+      wbEl('Cp').style.cursor = t === 'text' ? 'text' : 'crosshair';
+    };
+    WB.setColor = function (c) { WB.color = c; if (['eraser', 'laser'].includes(WB.tool)) WB.setTool('pen'); };
+    WB.setBg = function (b) {
+      WB.bg = b; WB.pages[WB.pi].bg = b; if (wbEl('Bg')) wbEl('Bg').value = b;
+      const c = wbEl('Cb'), x = c.getContext('2d'), W = WB.W, H = WB.H;
+      if (b === 'board') { x.fillStyle = '#1f4d3a'; x.fillRect(0, 0, W, H); x.strokeStyle = '#b08d57'; x.lineWidth = 10; x.strokeRect(5, 5, W - 10, H - 10); if (WB.color === '#111827') WB.color = '#ffffff'; }
+      else if (b === 'dark') { x.fillStyle = '#0f172a'; x.fillRect(0, 0, W, H); if (WB.color === '#111827') WB.color = '#ffffff'; }
+      else if (b === 'sky') { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#7dd3fc'); g.addColorStop(0.75, '#e0f2fe'); g.addColorStop(1, '#86efac'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+      else {
+        x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.strokeStyle = '#bfdbfe'; x.lineWidth = 1.5;
+        if (b === 'grid') { for (let i = 0; i < W; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke(); } for (let j = 0; j < H; j += 32) { x.beginPath(); x.moveTo(0, j); x.lineTo(W, j); x.stroke(); } }
+        if (b === 'lines') { x.strokeStyle = '#93c5fd'; for (let j = 80; j < H; j += 64) { x.beginPath(); x.moveTo(30, j); x.lineTo(W - 30, j); x.stroke(); } x.strokeStyle = '#fca5a5'; x.beginPath(); x.moveTo(W - 70, 0); x.lineTo(W - 70, H); x.stroke(); }
+      }
+      WB.touch();
+    };
+    function wbPage() { wbEl('Pg').textContent = (WB.pi + 1) + '/' + WB.pages.length; }
+    function wbSavePage() { WB.pages[WB.pi].data = wbEl('Cd').toDataURL('image/png'); }
+    function wbLoadPage(i) {
+      WB.pi = i; WB.undo = []; WB.redo = []; const p = WB.pages[i], cd = wbEl('Cd').getContext('2d');
+      cd.clearRect(0, 0, WB.W, WB.H); WB.setBg(p.bg || 'white');
+      if (p.data) { const im = new Image(); im.onload = () => { cd.drawImage(im, 0, 0); WB.touch(); }; im.src = p.data; }
+      wbPage();
+    }
+    WB.page = function (n) { const i = WB.pi + n; if (i < 0 || i >= WB.pages.length) return; wbSavePage(); wbLoadPage(i); };
+    WB.newPage = function () { wbSavePage(); WB.pages.splice(WB.pi + 1, 0, { bg: WB.bg, data: null }); wbLoadPage(WB.pi + 1); };
+    // ---- drawing ----
+    function wbXY(e) { const r = wbEl('Cp').getBoundingClientRect(); return [(e.clientX - r.left) * WB.W / r.width, (e.clientY - r.top) * WB.H / r.height]; }
+    function wbSnap() { const cd = wbEl('Cd').getContext('2d'); WB.undo.push(cd.getImageData(0, 0, WB.W, WB.H)); if (WB.undo.length > 12) WB.undo.shift(); WB.redo = []; }
+    function wbStyle(x, preview) {
+      x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = x.fillStyle = WB.color; x.lineWidth = WB.size; x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+      if (WB.tool === 'hl') { x.globalAlpha = 0.35; x.lineWidth = WB.size * 3; }
+      if (WB.tool === 'eraser' && !preview) { x.globalCompositeOperation = 'destination-out'; x.lineWidth = WB.size * 3; x.globalAlpha = 1; }
+    }
+    function wbShape(x, t, a, b) {
+      const [x1, y1] = a, [x2, y2] = b; x.beginPath();
+      if (t === 'line' || t === 'arrow') {
+        x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke();
+        if (t === 'arrow') { const ang = Math.atan2(y2 - y1, x2 - x1), L = 16 + WB.size * 2; x.beginPath(); x.moveTo(x2, y2); x.lineTo(x2 - L * Math.cos(ang - 0.5), y2 - L * Math.sin(ang - 0.5)); x.moveTo(x2, y2); x.lineTo(x2 - L * Math.cos(ang + 0.5), y2 - L * Math.sin(ang + 0.5)); x.stroke(); }
+      } else if (t === 'rect') x.strokeRect(x1, y1, x2 - x1, y2 - y1);
+      else if (t === 'circle') { x.ellipse((x1 + x2) / 2, (y1 + y2) / 2, Math.abs(x2 - x1) / 2 || 1, Math.abs(y2 - y1) / 2 || 1, 0, 0, Math.PI * 2); x.stroke(); }
+      else if (t === 'star') { const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, R = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1)) / 2; for (let i = 0; i < 10; i++) { const r = i % 2 ? R * 0.45 : R, an = -Math.PI / 2 + i * Math.PI / 5; x[i ? 'lineTo' : 'moveTo'](cx + r * Math.cos(an), cy + r * Math.sin(an)); } x.closePath(); x.stroke(); }
+    }
+    function wbPath(x, pts) { x.beginPath(); pts.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](p[0], p[1])); if (pts.length === 1) x.lineTo(pts[0][0] + 0.1, pts[0][1]); x.stroke(); }
+    function wbDown(e) {
+      e.preventDefault(); const p = wbXY(e), t = WB.tool, cd = wbEl('Cd').getContext('2d'), cp = wbEl('Cp').getContext('2d');
+      try { wbEl('Cp').setPointerCapture(e.pointerId); } catch (_) { }
+      if (t === 'laser') { WB.drawing = true; wbLaser(p); return; }
+      if (t === 'text') {
+        const s = window.prompt('اكتب النص:'); if (!s) return; wbSnap();
+        cd.globalAlpha = 1; cd.globalCompositeOperation = 'source-over'; cd.fillStyle = WB.color; cd.textAlign = 'center'; cd.textBaseline = 'middle'; cd.direction = 'rtl'; cd.font = '700 ' + (WB.size * 5 + 18) + 'px Cairo, Amiri, sans-serif'; cd.fillText(s, p[0], p[1]); WB.touch(); return;
+      }
+      if (t === 'stamp') { wbSnap(); cd.globalAlpha = 1; cd.globalCompositeOperation = 'source-over'; cd.fillStyle = WB.color; cd.textAlign = 'center'; cd.textBaseline = 'middle'; cd.font = (WB.size * 6 + 34) + 'px "Amiri Quran", Amiri, Cairo, sans-serif'; cd.fillText(WB.stamp, p[0], p[1]); WB.touch(); return; }
+      WB.drawing = true; WB.pts = [p]; WB.start = p;
+      if (t === 'pen' || t === 'eraser') { wbSnap(); wbStyle(cd); wbPath(cd, WB.pts); }
+    }
+    function wbMove(e) {
+      if (!WB.drawing) return; const p = wbXY(e), t = WB.tool, cd = wbEl('Cd').getContext('2d'), cp = wbEl('Cp').getContext('2d');
+      if (t === 'laser') return wbLaser(p);
+      if (t === 'pen' || t === 'eraser') { const a = WB.pts[WB.pts.length - 1]; WB.pts.push(p); wbStyle(cd); cd.beginPath(); cd.moveTo(a[0], a[1]); cd.lineTo(p[0], p[1]); cd.stroke(); }
+      else if (t === 'hl') { WB.pts.push(p); cp.clearRect(0, 0, WB.W, WB.H); wbStyle(cp, true); wbPath(cp, WB.pts); }
+      else { cp.clearRect(0, 0, WB.W, WB.H); wbStyle(cp, true); wbShape(cp, t, WB.start, p); }
+    }
+    function wbUp(e) {
+      if (!WB.drawing) return; WB.drawing = false; const t = WB.tool, cd = wbEl('Cd').getContext('2d'), cp = wbEl('Cp').getContext('2d'), p = wbXY(e);
+      if (t === 'laser') { cp.clearRect(0, 0, WB.W, WB.H); return; }
+      if (t === 'hl') { wbSnap(); wbStyle(cd); wbPath(cd, WB.pts); }
+      else if (['line', 'arrow', 'rect', 'circle', 'star'].includes(t)) { wbSnap(); wbStyle(cd); wbShape(cd, t, WB.start, p); }
+      cp.clearRect(0, 0, WB.W, WB.H); cd.globalAlpha = 1; cd.globalCompositeOperation = 'source-over'; WB.touch();
+    }
+    function wbLaser(p) { const cp = wbEl('Cp').getContext('2d'); cp.clearRect(0, 0, WB.W, WB.H); cp.beginPath(); cp.fillStyle = 'rgba(239,68,68,.9)'; cp.arc(p[0], p[1], 14, 0, 7); cp.fill(); cp.beginPath(); cp.strokeStyle = 'rgba(239,68,68,.4)'; cp.lineWidth = 6; cp.arc(p[0], p[1], 24, 0, 7); cp.stroke(); }
+    WB.undoDo = function () { if (!WB.undo.length) return; const cd = wbEl('Cd').getContext('2d'); WB.redo.push(cd.getImageData(0, 0, WB.W, WB.H)); cd.putImageData(WB.undo.pop(), 0, 0); WB.touch(); };
+    WB.redoDo = function () { if (!WB.redo.length) return; const cd = wbEl('Cd').getContext('2d'); WB.undo.push(cd.getImageData(0, 0, WB.W, WB.H)); cd.putImageData(WB.redo.pop(), 0, 0); WB.touch(); };
+    WB.clear = function () { if (!confirm('مسح الصفحة الحالية؟')) return; wbSnap(); wbEl('Cd').getContext('2d').clearRect(0, 0, WB.W, WB.H); WB.touch(); };
+    WB.addImg = function () {
+      const u = window.prompt('الصق رابط الصورة (https://…):'); if (!u) return; if (!isHttpUrl(u)) return showToast('رابط غير صالح.', 'error');
+      const im = new Image(); im.crossOrigin = 'anonymous';
+      im.onload = () => { wbSnap(); const cd = wbEl('Cd').getContext('2d'), k = Math.min(WB.W * 0.7 / im.width, WB.H * 0.7 / im.height, 1.5), w = im.width * k, h = im.height * k; cd.drawImage(im, (WB.W - w) / 2, (WB.H - h) / 2, w, h); WB.touch(); };
+      im.onerror = () => showToast('تعذر تحميل الصورة (قد يمنع موقعها استخدامها هنا). جرّب رابطًا آخر.', 'error'); im.src = u;
+    };
+    function wbComposite() {
+      const o = document.createElement('canvas'); o.width = WB.W; o.height = WB.H; const x = o.getContext('2d');
+      x.drawImage(wbEl('Cb'), 0, 0); x.drawImage(wbEl('Cd'), 0, 0);
+      if (WB.showScore) { x.font = '800 44px Cairo, sans-serif'; x.textAlign = 'center'; x.fillStyle = 'rgba(239,68,68,.92)'; x.fillRect(16, WB.H - 86, 250, 70); x.fillStyle = 'rgba(59,130,246,.92)'; x.fillRect(WB.W - 266, WB.H - 86, 250, 70); x.fillStyle = '#fff'; x.fillText('🔴 ' + WB.sa, 141, WB.H - 34); x.fillText('🔵 ' + WB.sb, WB.W - 141, WB.H - 34); }
+      if (WB.showCover && WB.cover > 0) { const h = WB.H * WB.cover / 100, g = x.createLinearGradient(0, 0, WB.W, h); g.addColorStop(0, '#6d28d9'); g.addColorStop(1, '#8b5cf6'); x.fillStyle = g; x.fillRect(0, 0, WB.W, h); x.fillStyle = '#facc15'; x.fillRect(0, h - 5, WB.W, 5); x.font = '110px sans-serif'; x.textAlign = 'center'; x.fillStyle = 'rgba(255,255,255,.4)'; x.fillText('❓', WB.W / 2, Math.min(h - 20, 130)); }
+      if (WB.banner) { x.font = '800 54px Cairo, sans-serif'; x.textAlign = 'center'; const w = Math.min(WB.W - 40, x.measureText(WB.banner).width + 70); x.fillStyle = '#fbbf24'; x.beginPath(); x.roundRect ? x.roundRect((WB.W - w) / 2, 14, w, 84, 24) : x.rect((WB.W - w) / 2, 14, w, 84); x.fill(); x.fillStyle = '#111827'; x.fillText(WB.banner, WB.W / 2, 72, w - 40); }
+      return o;
+    }
+    WB.save = function () { try { const a = document.createElement('a'); a.href = wbComposite().toDataURL('image/png'); a.download = 'السبورة-' + Date.now() + '.png'; a.click(); } catch (e) { showToast('تعذر الحفظ (صورة خارجية تمنع ذلك).', 'error'); } };
+    // ---- live broadcast ----
+    WB.touch = function () { if (!WB.sharing) return; clearTimeout(WB.sendT); WB.sendT = setTimeout(() => WB.push(), 700); };
+    WB.push = async function (off) {
+      if (!WB.sharing && !off) return; const sid = WB.sid; if (!sid) return;
+      let img = '';
+      if (!off) { try { const c = wbComposite(); img = c.toDataURL('image/jpeg', 0.6); if (img.length > 650000) img = c.toDataURL('image/jpeg', 0.35); } catch (e) { showToast('تعذر بثّ الصورة (صورة خارجية تمنع ذلك). امسحها أو استخدم غيرها.', 'error'); return; } }
+      if (img.length > 690000) return showToast('الصفحة ثقيلة جدًا للبث — بسّطها قليلًا.', 'error');
+      try { await setDoc(doc(db, 'board', sid), { teacherId: portalUser.teacherId, teacherName: String(portalUser.name || '').slice(0, 120), sess: WB.sess, img, active: !off, updatedAtMs: Date.now() }); wbEl('ShareSt').textContent = off ? '' : '● مباشر'; }
+      catch (e) { console.warn(e); showToast('تعذر البث — انشر قواعد Firestore الجديدة (board).', 'error'); WB.sharing = false; wbEl('ShareBtn').classList.remove('on'); wbEl('ShareSt').textContent = ''; }
+    };
+    WB.share = async function () {
+      if (WB.sharing) { WB.sharing = false; await WB.push(true); wbEl('ShareBtn').classList.remove('on'); wbEl('ShareBtn').textContent = '📡 بثّ للطالب'; wbEl('ShareSt').textContent = ''; return; }
+      const sid = wbEl('Stu').value; if (!sid) return showToast('اختر الطالب أولًا.', 'error');
+      WB.sid = sid; WB.sess = Date.now(); WB.sharing = true; wbEl('ShareBtn').classList.add('on'); wbEl('ShareBtn').textContent = '⏹ إيقاف البث'; await WB.push();
+    };
+    // ---- play tools ----
+    function wbDlg(html) { wbEl('DlgIn').innerHTML = html; wbEl('Dlg').classList.remove('hidden'); }
+    WB.closeDlg = () => wbEl('Dlg').classList.add('hidden');
+    WB.setBanner = function (t) { WB.banner = t || ''; const b = wbEl('Banner'); b.textContent = WB.banner; b.classList.toggle('hidden', !WB.banner); b.onclick = () => WB.setBanner(''); WB.touch(); };
+    WB.pick = function () {
+      let names = ''; try { names = localStorage.getItem('wb_names') || ''; } catch (_) { }
+      if (!names && typeof tdata !== 'undefined' && tdata && tdata.students) names = tdata.students.map(s => s.name || '').filter(Boolean).join('\n');
+      wbDlg(`<h3 class="font-extrabold mb-2">🎯 اختيار عشوائي</h3><p class="text-xs mb-2 text-slate-600">اكتب الأسماء (اسم في كل سطر) ثم ابدأ.</p><textarea id="wbNames" rows="6" class="w-full border rounded-xl p-2 text-sm">${escapeHtml(names)}</textarea>
+        <div class="flex gap-2 mt-3"><button class="flex-1 py-2 rounded-xl bg-amber-400 font-extrabold" onclick="WB.spin()">🎰 ابدأ الاختيار</button><button class="px-4 py-2 rounded-xl bg-slate-200 font-bold" onclick="WB.closeDlg()">إغلاق</button></div>`);
+    };
+    WB.spin = function () {
+      const list = byId('wbNames').value.split('\n').map(s => s.trim()).filter(Boolean); if (!list.length) return showToast('اكتب أسماء أولًا.', 'error');
+      try { localStorage.setItem('wb_names', list.join('\n')); } catch (_) { }
+      WB.closeDlg(); let i = 0, delay = 60; const final = list[Math.floor(Math.random() * list.length)];
+      (function step() { i++; const last = delay > 380; WB.banner = ''; const nm = last ? final : list[Math.floor(Math.random() * list.length)]; WB.setBanner('🎯 ' + nm); wbTick(); if (last) { wbDing(); WB.confetti(); return; } delay *= 1.12; setTimeout(step, delay); })();
+    };
+    WB.timerDlg = function () {
+      wbDlg(`<h3 class="font-extrabold mb-2">⏱ مؤقّت</h3><div class="grid grid-cols-4 gap-2">${[1, 2, 3, 5, 10, 15, 20, 30].map(m => `<button class="py-2 rounded-xl bg-emerald-100 font-extrabold" onclick="WB.timer(${m * 60})">${m} د</button>`).join('')}</div>
+        <div class="grid grid-cols-3 gap-2 mt-2">${[10, 30, 45].map(s => `<button class="py-2 rounded-xl bg-amber-100 font-extrabold" onclick="WB.timer(${s})">${s} ث</button>`).join('')}</div><button class="mt-3 w-full py-2 rounded-xl bg-slate-200 font-bold" onclick="WB.closeDlg()">إغلاق</button>`);
+    };
+    WB.timer = function (s) { WB.timerEnd = Date.now() + s * 1000; WB.closeDlg(); wbBeep([[660, 0.1], [880, 0.15]]); };
+    WB.dice = function () {
+      const F = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅']; let n = 0, v = 0;
+      const iv = setInterval(() => { v = Math.floor(Math.random() * 6); WB.setBanner('🎲 ' + F[v] + ' ' + (v + 1)); wbTick(); if (++n > 9) { clearInterval(iv); wbDing(); } }, 90);
+    };
+    WB.toggleScore = function () { WB.showScore = !WB.showScore; wbEl('Score').classList.toggle('hidden', !WB.showScore); wbEl('Score').classList.toggle('flex', WB.showScore); WB.touch(); };
+    WB.score = function (k, d) { WB['s' + k] = Math.max(0, WB['s' + k] + d); wbEl('S' + k).textContent = WB['s' + k]; if (d > 0) { wbDing(); WB.confetti(12); } WB.touch(); };
+    WB.toggleCover = function () { WB.showCover = !WB.showCover; wbEl('Curtain').classList.toggle('hidden', !WB.showCover); wbEl('Cover').classList.toggle('hidden', !WB.showCover); if (WB.showCover) { WB.setCover(100); wbEl('CvR').value = 100; } WB.touch(); };
+    WB.setCover = function (v) { WB.cover = v; wbEl('Curtain').style.height = v + '%'; WB.touch(); };
+    WB.fb = function (ok) { const p = wbEl('Pop'); p.textContent = ok ? '✅' : '❌'; p.classList.remove('hidden'); p.style.animation = 'none'; void p.offsetWidth; p.style.animation = 'wbPop 1s ease-out forwards'; setTimeout(() => p.classList.add('hidden'), 1000); if (ok) { wbDing(); WB.confetti(); } else wbBuzz(); };
+    WB.confetti = function (n) {
+      const box = wbEl('Box'), em = ['🎉', '⭐', '🌟', '✨', '🎈', '💛', '🟡'];
+      for (let i = 0; i < (n || 36); i++) { const s = document.createElement('span'); s.textContent = em[i % em.length]; s.style.cssText = `position:absolute;top:-8%;left:${Math.random() * 95}%;font-size:${18 + Math.random() * 22}px;pointer-events:none;animation:wbFall ${1.6 + Math.random() * 1.4}s linear forwards;animation-delay:${Math.random() * 0.5}s;z-index:5`; box.appendChild(s); setTimeout(() => s.remove(), 3600); }
+    };
+    WB.wordDlg = function () {
+      wbDlg(`<h3 class="font-extrabold mb-2">🔠 فكّك الكلمة</h3><p class="text-xs text-slate-600 mb-2">تُكتب الكلمة كاملة ثم حروفها منفصلة وبألوان مختلفة على السبورة.</p><input id="wbWord" class="w-full border rounded-xl p-2 text-lg text-center" placeholder="مثال: مَدْرَسَة" dir="rtl">
+        <div class="flex gap-2 mt-3"><button class="flex-1 py-2 rounded-xl bg-amber-400 font-extrabold" onclick="WB.word()">✍️ اكتب على السبورة</button><button class="px-3 py-2 rounded-xl bg-sky-200 font-bold" onclick="WB.say()">🔊</button><button class="px-3 py-2 rounded-xl bg-slate-200 font-bold" onclick="WB.closeDlg()">إغلاق</button></div>`);
+    };
+    WB.say = function () { const w = (byId('wbWord') || {}).value; if (!w || !window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(w); u.lang = 'ar-SA'; u.rate = 0.7; speechSynthesis.cancel(); speechSynthesis.speak(u); };
+    WB.word = function () {
+      const w = (byId('wbWord').value || '').trim(); if (!w) return; const L = w.match(/\p{L}\p{M}*/gu) || []; if (!L.length) return;
+      wbSnap(); const x = wbEl('Cd').getContext('2d'); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl';
+      const dark = ['board', 'dark'].includes(WB.bg), cols = ['#ef4444', '#2563eb', '#16a34a', '#f59e0b', '#8b5cf6', '#ec4899', '#0891b2'];
+      x.fillStyle = dark ? '#fff' : '#111827'; x.font = '800 130px "Amiri Quran", Amiri, Cairo, sans-serif'; x.fillText(w, WB.W / 2, WB.H * 0.3, WB.W - 80);
+      const step = Math.min(120, (WB.W - 100) / L.length), sx = WB.W / 2 + (L.length - 1) * step / 2; x.font = '800 100px "Amiri Quran", Amiri, Cairo, sans-serif';
+      L.forEach((c, i) => { x.fillStyle = cols[i % cols.length]; x.fillText(c, sx - i * step, WB.H * 0.68); });
+      WB.closeDlg(); WB.touch();
+    };
+
+    // ---- student: live board view ----
+    const WBV = { unsub: null, uid: null, sess: 0, closed: 0, last: null };
+    function wbvEnsure() {
+      if (byId('wbView')) return;
+      const v = document.createElement('div'); v.id = 'wbView'; v.className = 'hidden fixed inset-0 flex flex-col bg-slate-900 text-white'; v.style.zIndex = 9985; v.dir = 'rtl';
+      v.innerHTML = `<div class="flex items-center gap-2 px-3 py-2 bg-slate-800"><b class="text-sm flex-1">👨‍🏫 السبورة المباشرة من معلمك</b><button class="px-3 py-1 rounded-lg bg-red-600 text-xs font-bold" onclick="WBV.hide()">✖ إخفاء</button></div><div class="flex-1 flex items-center justify-center p-2 overflow-hidden"><img id="wbvImg" alt="" class="max-w-full max-h-full rounded-lg shadow-2xl bg-white"></div>`;
+      document.body.appendChild(v);
+      const f = document.createElement('button'); f.id = 'wbvFab'; f.className = 'hidden fixed bottom-24 left-4 px-4 py-3 rounded-full bg-amber-400 text-slate-900 font-extrabold text-sm shadow-xl'; f.style.zIndex = 9984; f.textContent = '🖍 السبورة المباشرة'; f.onclick = () => WBV.show(); document.body.appendChild(f);
+    }
+    WBV.show = function () { wbvEnsure(); byId('wbView').classList.remove('hidden'); byId('wbvFab').classList.add('hidden'); WBV.closed = 0; if (WBV.last) byId('wbvImg').src = WBV.last; };
+    WBV.hide = function () { byId('wbView').classList.add('hidden'); WBV.closed = WBV.sess; if (WBV.sess) byId('wbvFab').classList.remove('hidden'); };
+    window.WBV = WBV;
+    WBV.on = function (d) {
+      wbvEnsure();
+      if (!d || !d.active || !d.img) { byId('wbView').classList.add('hidden'); byId('wbvFab').classList.add('hidden'); WBV.sess = 0; return; }
+      WBV.sess = d.sess; WBV.last = d.img; byId('wbvImg').src = d.img;
+      if (WBV.closed !== d.sess) { byId('wbView').classList.remove('hidden'); byId('wbvFab').classList.add('hidden'); } else byId('wbvFab').classList.remove('hidden');
+    };
+    setInterval(() => {
+      const uid = tkUid(); if (uid === WBV.uid) return;
+      if (WBV.unsub) { WBV.unsub(); WBV.unsub = null; }
+      WBV.uid = uid; if (!uid) { try { WBV.on(null); } catch (_) { } return; }
+      WBV.unsub = onSnapshot(doc(db, 'board', uid), (s) => WBV.on(s.exists() ? s.data() : null), (e) => console.warn('board:', e.code || e));
+    }, 1500);
 
     // =========================== ADMIN ===========================
     let lhAdm = 'stories';
@@ -6577,9 +6996,9 @@
     const LH_FIELDS = {
       stories: [
         { k: 'titleAr', l: 'عنوان القصة (عربي) *', t: 'text', req: 1 }, { k: 'titleEn', l: 'Title (English)', t: 'text', ltr: 1 },
-        { k: 'cover', l: 'رابط صورة الغلاف', t: 'url', ltr: 1 }, { k: 'age', l: 'الفئة العمرية (مثال: 4-8)', t: 'text' },
+        { k: 'cover', l: 'رابط صورة الغلاف', t: 'url', ltr: 1 }, { k: 'age', l: 'الفئة العمرية (مثال: 4-8)', t: 'text' }, { k: 'icon', l: 'رمز القصة على الغلاف (إيموجي)', t: 'text' },
         { k: 'style', l: 'شكل القصة', t: 'sel', opts: [['normal', 'عادية (نص وصور)'], ['dialog', 'حوارية (محادثة بين شخصين)']] },
-        { k: 'speakers', l: 'اسما المتحاورين (مثال: هدى|عمر)', t: 'text', show: ['dialog'], by: 'style', help: 'اكتب كل جملة في سطر بهذا الشكل  هدى: نص الكلام  — والسطر بدون اسم يظهر كتعليق في المنتصف.' },
+        { k: 'speakers', l: 'اسما المتحاورين (مثال: ليان|عمر)', t: 'text', show: ['dialog'], by: 'style', help: 'اكتب كل جملة في سطر بهذا الشكل  هدى: نص الكلام  — والسطر بدون اسم يظهر كتعليق في المنتصف.' },
         { k: 'certOn', l: 'إصدار شهادة تلقائيًا عند الإكمال؟', t: 'sel', opts: [['no', 'لا'], ['yes', 'نعم — شهادة بـ QR للتحقق']] },
         { k: 'minSec', l: 'أقل وقت تفاعل فعلي لاحتساب الإنجاز (ثانية)', t: 'num', def: 30 }, { k: 'passPct', l: 'نسبة النجاح في أسئلة القصة %', t: 'num', def: 60 },
         { k: 'descAr', l: 'وصف مختصر', t: 'text', full: 1 }, { k: 'audioUrl', l: 'رابط تسجيل صوتي للقصة (اختياري mp3)', t: 'url', ltr: 1, full: 1 },
@@ -6587,12 +7006,13 @@
         { k: 'quizText', l: 'أسئلة بعد القصة (اختياري)', t: 'area', rows: 6, full: 1, help: 'اكتب السؤال في سطر، وتحته الاختيارات كل واحد في سطر، وضع * قبل الإجابة الصحيحة. اترك سطرًا فارغًا بين كل سؤال والآخر.' }],
       mushafs: [
         { k: 'titleAr', l: 'اسم المصحف (عربي) *', t: 'text', req: 1 }, { k: 'titleEn', l: 'Title (English)', t: 'text', ltr: 1 },
-        { k: 'cover', l: 'رابط صورة الغلاف', t: 'url', ltr: 1 }, { k: 'kind', l: 'نوع المصحف', t: 'sel', opts: [['api', 'قرآن نصي + صوت (تلقائي)'], ['images', 'صفحات مصوّرة (صور)'], ['pdf', 'ملف PDF']] },
+        { k: 'cover', l: 'رابط صورة الغلاف', t: 'url', ltr: 1 }, { k: 'kind', l: 'نوع المصحف', t: 'sel', opts: [['api', 'مصحف المدينة صفحة بصفحة (نص + صوت تلقائي)'], ['images', 'صفحات مصوّرة (صور)'], ['pdf', 'ملف PDF']] },
         { k: 'descAr', l: 'وصف مختصر', t: 'text', full: 1 },
         { k: 'certOn', l: 'إصدار شهادة تلقائيًا عند الإكمال؟', t: 'sel', opts: [['no', 'لا'], ['yes', 'نعم — شهادة بـ QR للتحقق']] },
         { k: 'minSec', l: 'أقل وقت تفاعل فعلي لاحتساب الإنجاز (ثانية)', t: 'num', def: 60 },
         { k: 'reciter', l: 'القارئ', t: 'sel', opts: LH_RECITERS, show: ['api'] }, { k: 'translation', l: 'الترجمة (اختياري)', t: 'sel', opts: LH_TRANS, show: ['api'] },
-        { k: 'imagesText', l: 'روابط صور الصفحات (رابط في كل سطر بالترتيب)', t: 'area', rows: 8, full: 1, ltr: 1, show: ['images'] },
+        { k: 'imagesText', l: 'روابط صور الصفحات', t: 'area', rows: 6, full: 1, ltr: 1, show: ['images'], help: 'إما رابط في كل سطر بالترتيب، أو رابط واحد فيه {nnn} لتوليد كل الصفحات تلقائيًا، مثال: https://موقعك/madinah/{nnn}.png' },
+        { k: 'pagesCount', l: 'عدد الصفحات (عند استخدام {nnn})', t: 'num', def: 604, show: ['images'] },
         { k: 'pdfUrl', l: 'رابط ملف PDF (يدعم روابط Google Drive)', t: 'url', ltr: 1, full: 1, show: ['pdf'] }],
       games: [
         { k: 'titleAr', l: 'اسم اللعبة (عربي) *', t: 'text', req: 1 }, { k: 'titleEn', l: 'Title (English)', t: 'text', ltr: 1 },
@@ -6630,7 +7050,7 @@
               <label class="flex items-center gap-2 text-sm font-bold text-forest mt-5"><input type="checkbox" id="lhf_hidden" class="w-4 h-4" /> إخفاء من الموقع</label></div>
             <div class="flex gap-2 sm:col-span-2"><button type="submit" id="lhSubmit" class="flex-1 py-2.5 rounded-xl bg-forest hover:bg-forest-light text-white font-bold text-sm">حفظ</button>
               <button type="button" onclick="LH.reset()" class="px-3 py-2.5 rounded-xl bg-cream hover:bg-cream-dark text-forest font-bold text-xs">إلغاء</button></div></form>
-          ${lhAdm === 'stories' ? '<button type="button" onclick="LH.importProphets()" class="px-4 py-2 rounded-xl bg-gold/25 hover:bg-gold/40 text-forest-dark text-xs font-bold">⬇ إضافة قصص الأنبياء الجاهزة (حوارية بين هدى وعمر)</button>' : ''}
+          ${lhAdm === 'stories' ? '<button type="button" onclick="LH.importProphets()" class="px-4 py-2 rounded-xl bg-gold/25 hover:bg-gold/40 text-forest-dark text-xs font-bold">⬇ إضافة قصص الأنبياء الجاهزة (حوارية بين ليان ووالدها عمر)</button>' : ''}
           ${state[lhAdm].length ? '' : '<p class="text-[11px] text-gold-dark font-bold">الموقع يعرض الآن أمثلة تجريبية، وستختفي تلقائيًا بمجرد إضافة أول عنصر حقيقي.</p>'}
         </div><div id="lhAdminList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4"></div>`;
       LH.vis(); lhAdminList();
