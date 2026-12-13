@@ -805,7 +805,7 @@
         <div id="lhGrid" data-teaser class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
 <div style="text-align:center;margin-top:2rem"><a href="library.html" style="display:inline-block;padding:14px 30px;border-radius:999px;background:#0F4D31;color:#fff;font-weight:700">ادخل المكتبة التفاعلية والسبورة الذكية</a></div>
 <style>#lhTabs{display:none!important}</style>
-<script>document.getElementById('lhGrid').addEventListener('click',e=>{if(e.target.closest('button')){e.stopPropagation();e.preventDefault();location.href=e.target.closest('[data-board]')?'library.html#board':'library.html'}},true)</script>
+<script>document.getElementById('lhGrid').addEventListener('click',e=>{if(e.target.closest('button')){e.stopPropagation();e.preventDefault();location.href=e.target.closest('[data-board]')?'library.html#board':e.target.closest('[data-game]')?'library.html#games':'library.html'}},true)</script>
       </div>
     </section>
     <div id="lhCertModal" class="hidden fixed inset-0 z-[10000] bg-black/70 flex items-center justify-center p-3" onclick="if(event.target===this)LHT.closeCert()">
@@ -6051,7 +6051,7 @@
       if (!window.LH_PLATFORM) list = types.flatMap(T => list.filter(x => (x.__f ? x.type : x.__t) === T).slice(0, 2));
       if (inColl) back = `<div class="col-span-full flex items-center gap-3 mb-1"><button type="button" onclick="LH.coll('', 'all')" class="px-4 py-2 rounded-full bg-white border border-gold/40 text-forest text-sm font-bold hover:bg-forest-50">${lhAr() ? '→ رجوع' : '← Back'}</button><h3 class="font-bold text-forest text-lg">📂 ${lhE(lhColl)}</h3></div>`;
       if (!list.length) { grid.innerHTML = `<div class="col-span-full text-center py-12 text-charcoal/60">${lhT('empty')}</div>`; return; }
-      grid.innerHTML = back + (inColl || (window.LH_PLATFORM && lhTab !== 'all') ? '' : `<button type="button" data-board onclick="openBoard()" class="text-start rounded-3xl overflow-hidden border-4 border-gold shadow-card hover:-translate-y-1 transition-all flex flex-col bg-cream-light"><div class="aspect-[4/3] flex items-center justify-center text-7xl" style="background:linear-gradient(#8fd3ff,#fff3b0)">🌞🌈</div><div class="p-4"><h3 class="font-bold text-forest text-base mb-1">سبورة القلم الذكية</h3><p class="text-xs text-charcoal/75">يومي، طقسي، حرفي، عددي، ورسمي. اجمع النجوم!</p></div></button>`) + list.map(x => {
+      grid.innerHTML = back + (inColl || (window.LH_PLATFORM && lhTab !== 'all') ? '' : `<button type="button" data-game onclick="openGames()" class="rounded-3xl border-4 border-gold bg-cream-light shadow-card p-4"><div class="text-7xl py-8">🏭🎲</div><h3 class="font-bold text-forest">مصنع الألعاب</h3><p class="text-xs">حروف وقرآن وقصص الأنبياء</p></button><button type="button" data-board onclick="openBoard()" class="text-start rounded-3xl overflow-hidden border-4 border-gold shadow-card hover:-translate-y-1 transition-all flex flex-col bg-cream-light"><div class="aspect-[4/3] flex items-center justify-center text-7xl" style="background:linear-gradient(#8fd3ff,#fff3b0)">🌞🌈</div><div class="p-4"><h3 class="font-bold text-forest text-base mb-1">سبورة القلم الذكية</h3><p class="text-xs text-charcoal/75">يومي، طقسي، حرفي، عددي، ورسمي. اجمع النجوم!</p></div></button>`) + list.map(x => {
         if (x.__f) return lhFolderCard(x);
         const T = x.__t, cta = { stories: 'read', mushafs: 'open', games: 'play' }[T];
         const emoji = T === 'games' ? (LH_GAME_ICON[x.kind] || '🎮') : LH_ICON[T];
