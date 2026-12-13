@@ -802,7 +802,10 @@
           <p id="lhSub" class="text-sm sm:text-base text-charcoal/75"></p>
         </div>
         <div id="lhTabs" class="flex flex-wrap justify-center gap-2 mb-8"></div>
-        <div id="lhGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+        <div id="lhGrid" data-teaser class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+<div style="text-align:center;margin-top:2rem"><a href="library.html" style="display:inline-block;padding:14px 30px;border-radius:999px;background:#0F4D31;color:#fff;font-weight:700">ادخل المكتبة التفاعلية والسبورة الذكية</a></div>
+<style>#lhTabs{display:none!important}</style>
+<script>document.getElementById('lhGrid').addEventListener('click',e=>{if(e.target.closest('button')){e.stopPropagation();e.preventDefault();location.href='library.html'}},true)</script>
       </div>
     </section>
     <div id="lhCertModal" class="hidden fixed inset-0 z-[10000] bg-black/70 flex items-center justify-center p-3" onclick="if(event.target===this)LHT.closeCert()">
@@ -6045,6 +6048,7 @@
         l.forEach(x => { const c = lhCollOf(T, x); if (!c) { list.push(x); return; } if (!seen[c]) { seen[c] = { __f: 1, type: T, name: c, n: 0, first: x }; list.push(seen[c]); } seen[c].n++; });
       });
       if (inColl && !list.length) { lhColl = ''; return renderLh(); }
+      if (!window.LH_PLATFORM) list = types.flatMap(T => list.filter(x => (x.__f ? x.type : x.__t) === T).slice(0, 2));
       if (inColl) back = `<div class="col-span-full flex items-center gap-3 mb-1"><button type="button" onclick="LH.coll('', 'all')" class="px-4 py-2 rounded-full bg-white border border-gold/40 text-forest text-sm font-bold hover:bg-forest-50">${lhAr() ? '→ رجوع' : '← Back'}</button><h3 class="font-bold text-forest text-lg">📂 ${lhE(lhColl)}</h3></div>`;
       if (!list.length) { grid.innerHTML = `<div class="col-span-full text-center py-12 text-charcoal/60">${lhT('empty')}</div>`; return; }
       grid.innerHTML = back + list.map(x => {
