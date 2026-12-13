@@ -6036,13 +6036,24 @@
       document.querySelectorAll('[data-lh-nav]').forEach(a => { a.textContent = lhT('nav'); });
       byId('lhTabs').innerHTML = ['stories', 'mushafs', 'games'].map(k =>
         `<button type="button" onclick="LH.tab('${k}')" class="px-5 py-2.5 rounded-full text-sm font-bold border transition-all ${k === lhTab ? 'bg-forest text-white border-forest shadow-soft' : 'bg-white text-forest border-gold/40 hover:bg-forest-50'}">${LH_ICON[k]} ${lhT(k)}</button>`).join('');
-      const list = lhItems(lhTab);
+      let list = lhItems(lhTab), back = '';
+      if (lhColl) {
+        list = list.filter(x => lhCollOf(lhTab, x) === lhColl);
+        if (!list.length) lhColl = '';
+      }
+      if (lhColl) back = `<div class="col-span-full flex items-center gap-3 mb-1"><button type="button" onclick="LH.coll('')" class="px-4 py-2 rounded-full bg-white border border-gold/40 text-forest text-sm font-bold hover:bg-forest-50">${lhAr() ? '→ رجوع' : '← Back'}</button><h3 class="font-bold text-forest text-lg">📂 ${lhE(lhColl)}</h3></div>`;
+      else {
+        const seen = {}, out = [];
+        list.forEach(x => { const c = lhCollOf(lhTab, x); if (!c) { out.push(x); return; } if (!seen[c]) { seen[c] = { __f: 1, type: lhTab, name: c, n: 0, first: x }; out.push(seen[c]); } seen[c].n++; });
+        list = out;
+      }
       if (!list.length) { grid.innerHTML = `<div class="col-span-full text-center py-12 text-charcoal/60">${lhT('empty')}</div>`; return; }
       const cta = { stories: 'read', mushafs: 'open', games: 'play' }[lhTab];
-      grid.innerHTML = list.map(x => {
+      grid.innerHTML = back + list.map(x => {
+        if (x.__f) return lhFolderCard(x);
         const emoji = lhTab === 'games' ? (LH_GAME_ICON[x.kind] || '🎮') : LH_ICON[lhTab];
         const tag = lhTab === 'stories' ? (x.age ? x.age : lhT('story')) : lhT('k_' + (x.kind || 'api'));
-        const img = x.cover && isHttpUrl(x.cover) ? `<img src="${lhE(x.cover)}" alt="" loading="lazy" class="kb-img absolute inset-0 w-full h-full object-cover" />` : (lhTab === 'stories' && lhCover(x)) || `<div class="kb-grad absolute inset-0 flex items-center justify-center" style="background-image:${lhGrad(x)}"><span class="kb-emoji text-7xl drop-shadow-lg">${lhE(x.icon || emoji)}</span></div>`;
+        const img = x.cover && isHttpUrl(x.cover) ? `<img src="${lhE(x.cover)}" alt="" loading="lazy" class="kb-img absolute inset-0 w-full h-full object-cover" />` : (lhTab === 'mushafs' ? lhMushafCover() : lhCover(x, lhTab)) || `<div class="kb-grad absolute inset-0 flex items-center justify-center" style="background-image:${lhGrad(x)}"><span class="kb-emoji text-7xl drop-shadow-lg">${lhE(x.icon || emoji)}</span></div>`;
         return `<button type="button" onclick="LH.open('${lhTab}','${lhE(x.id)}')" class="group text-start bg-cream-light rounded-3xl overflow-hidden border border-gold/30 shadow-card hover:shadow-soft hover:-translate-y-1 transition-all flex flex-col">
           <div class="kb-wrap relative aspect-[4/3] bg-gradient-to-br from-forest to-forest-light flex items-center justify-center overflow-hidden">${img}
             <span class="absolute top-3 start-3 px-2.5 py-1 rounded-full bg-gold/95 text-forest-dark text-[11px] font-bold">${lhE(tag)}</span></div>
@@ -6051,7 +6062,7 @@
             <span class="mt-auto inline-flex items-center gap-1 text-sm font-bold text-gold-dark group-hover:text-forest">${lhT(cta)} ${lhAr() ? '←' : '→'}</span></div></button>`;
       }).join('');
     }
-    LH.tab = (k) => { lhTab = k; renderLh(); };
+    LH.tab = (k) => { lhTab = k; lhColl = ''; renderLh(); };
 
     // =========================== PUBLIC: modal shell ===========================
     let lhCur = null, lhAudio = null;
@@ -6161,13 +6172,35 @@
     // ---- Characters for dialogue stories: [label, right character (first speaker), left character (second speaker), flip right?] ----
     const LH_CAST = { teacher_girl: ['معلم + طالبة', 'girl', 'teacher'], teacher_boy: ['معلم + طالب', 'boy', 'teacher', 1], boy_girl: ['طالب + طالبة', 'girl', 'boy'], boy2_girl2: ['طالب + طالبة (الثوب الأخضر)', 'girl2', 'boy2'] };
     const lhCastOf = (x) => LH_CAST[x && x.cast] || LH_CAST.teacher_girl;
-    function lhCover(x) {
-      const pg = lhPages(x.pagesText)[0] || {}, dlg = x.style === 'dialog', k = x.bg || pg.bg || (dlg ? 'classroom' : '');
-      if (!k) return '';
-      const c = lhCastOf(x);
-      return `<div class="absolute inset-0">${lhScene(k)}</div>` + (dlg ? `<div class="absolute inset-x-0 bottom-0 flex items-end justify-between px-5" style="height:84%;direction:ltr"><div class="lh-ch lh-c-${c[2]}" style="height:100%;width:38%"></div><div class="lh-ch lh-c-${c[1]}" style="height:100%;width:38%;${c[3] ? 'transform:scaleX(-1)' : ''}"></div></div>` : '')
-        + `<span class="absolute top-2 end-3 text-4xl" style="filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))">${lhE(x.icon || '📖')}</span>`;
+    function lhCoverRaw(k, c, icon, chars) {
+      return `<div class="absolute inset-0">${lhScene(k)}</div>` + (chars ? `<div class="absolute inset-x-0 bottom-0 flex items-end justify-between px-5" style="height:84%;direction:ltr"><div class="lh-ch lh-c-${c[2]}" style="height:100%;width:38%"></div><div class="lh-ch lh-c-${c[1]}" style="height:100%;width:38%;${c[3] ? 'transform:scaleX(-1)' : ''}"></div></div>` : '')
+        + `<span class="absolute top-2 text-4xl" style="left:50%;margin-left:-1.1rem;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))">${lhE(icon)}</span>`;
     }
+    function lhCover(x, type) {
+      const g = type === 'games', pg = lhPages(x.pagesText)[0] || {}, dlg = g || x.style === 'dialog', k = x.bg || pg.bg || (g ? 'garden' : dlg ? 'classroom' : '');
+      if (!k) return '';
+      return lhCoverRaw(k, lhCastOf(x), x.icon || (g ? (LH_GAME_ICON[x.kind] || '🎮') : '📖'), dlg);
+    }
+    const LH_FOLDER = { stories: { scene: 'oasis', icon: '📚', one: 'قصة', many: 'قصص' }, games: { scene: 'garden', icon: '🎮', one: 'لعبة', many: 'ألعاب' }, mushafs: { scene: 'mosque', icon: '🕌', one: 'مصحف', many: 'مصاحف' } };
+    const lhCollOf = (type, x) => x.collection || (type === 'stories' && /^lh_prophet_/.test(x.id) ? 'قصص الأنبياء' : type === 'games' ? 'ألعاب تعليمية' : '');
+    function lhMushafCover() {
+      const star = (cx, cy, r) => { let d = ''; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, rr = i % 2 ? r * .62 : r; d += (i ? 'L' : 'M') + (cx + rr * Math.sin(a)).toFixed(1) + ' ' + (cy - rr * Math.cos(a)).toFixed(1); } return d + 'z'; };
+      return `<svg class="absolute inset-0 w-full h-full" viewBox="0 0 300 225" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="mcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1F7A4D"/><stop offset="1" stop-color="#0B3D27"/></linearGradient><linearGradient id="mcy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3D98B"/><stop offset="1" stop-color="#B8862B"/></linearGradient></defs>
+        <rect width="300" height="225" fill="url(#mcg)"/><rect x="26" y="14" width="248" height="197" rx="6" fill="none" stroke="url(#mcy)" stroke-width="4"/><rect x="34" y="22" width="232" height="181" rx="3" fill="none" stroke="url(#mcy)" stroke-width="1.5"/>
+        <path d="${star(150, 112, 74)}" fill="none" stroke="url(#mcy)" stroke-width="2"/><circle cx="150" cy="112" r="56" fill="#0B3D27" stroke="url(#mcy)" stroke-width="2.5"/><circle cx="150" cy="112" r="49" fill="none" stroke="url(#mcy)" stroke-width="1"/>
+        <text x="150" y="108" text-anchor="middle" font-family="'Amiri Quran','Amiri',serif" font-size="25" fill="url(#mcy)">القرآن</text><text x="150" y="136" text-anchor="middle" font-family="'Amiri Quran','Amiri',serif" font-size="25" fill="url(#mcy)">الكريم</text>
+        <text x="150" y="194" text-anchor="middle" font-family="'Amiri',serif" font-size="11" fill="#F3D98B">مصحف المدينة النبوية</text>
+        ${[[50, 38], [250, 38], [50, 188], [250, 188]].map(([x, y]) => `<path d="${star(x, y, 9)}" fill="url(#mcy)"/>`).join('')}</svg>`;
+    }
+    function lhFolderCard(f) {
+      const m = LH_FOLDER[f.type], c = lhCastOf(f.first), n = f.n, lbl = n === 1 ? m.one : m.many;
+      return `<button type="button" onclick="LH.coll(decodeURIComponent('${encodeURIComponent(f.name).replace(/'/g, '%27')}'))" class="group text-start relative rounded-3xl border border-gold/30 shadow-card hover:shadow-soft hover:-translate-y-1 transition-all flex flex-col bg-cream-light" style="box-shadow:6px 6px 0 -1px #F3E6C4,6px 6px 0 0 rgba(201,162,75,.45)">
+        <div class="kb-wrap relative aspect-[4/3] overflow-hidden rounded-t-3xl">${lhCoverRaw(m.scene, c, m.icon, true)}<span class="absolute top-3 start-3 px-2.5 py-1 rounded-full bg-gold/95 text-forest-dark text-[11px] font-bold">${lhAr() ? `${n} ${lbl}` : n}</span></div>
+        <div class="p-4 flex-1 flex flex-col"><h3 class="font-bold text-forest text-base mb-1">📂 ${lhE(f.name)}</h3>
+          <span class="mt-auto inline-flex items-center gap-1 text-sm font-bold text-gold-dark group-hover:text-forest">${lhAr() ? 'افتح المجموعة ←' : 'Open collection →'}</span></div></button>`;
+    }
+    let lhColl = '';
+    LH.coll = (n) => { lhColl = n || ''; renderLh(); const h = byId('hub'); if (h) h.scrollIntoView({ behavior: 'smooth' }); };
 
     // =========================== STORY reader ===========================
     let ST = null;
@@ -7345,6 +7378,7 @@
         { k: 'cover', l: 'رابط صورة الغلاف', t: 'url', ltr: 1 }, { k: 'age', l: 'الفئة العمرية (مثال: 4-8)', t: 'text' }, { k: 'icon', l: 'رمز القصة على الغلاف (إيموجي)', t: 'text' },
         { k: 'style', l: 'شكل القصة', t: 'sel', opts: [['normal', 'عادية (نص وصور)'], ['dialog', 'حوارية (محادثة بين شخصين)']] },
         { k: 'speakers', l: 'اسما المتحاورين (مثال: ليان|عمر)', t: 'text', show: ['dialog'], by: 'style', help: 'اكتب كل جملة في سطر بهذا الشكل  ليان: نص الكلام  — والسطر بدون اسم يظهر كتعليق في المنتصف. الاسم الأول يظهر في الشخصية اليمنى والثاني في اليسرى.' },
+        { k: 'collection', l: 'اسم المجموعة (اختياري — القصص بنفس الاسم تُجمع في مجموعة واحدة)', t: 'text' },
         { k: 'cast', l: 'الشخصيات الكرتونية', t: 'sel', opts: Object.entries(LH_CAST).map(([k, v]) => [k, v[0]]), show: ['dialog'], by: 'style' },
         { k: 'bg', l: 'الخلفية الافتراضية للقصة', t: 'sel', opts: [['', 'حسب كل صفحة / بدون']].concat(LH_SC.keys.map(k => [k, LH_SC.label(k)])) },
         { k: 'certOn', l: 'إصدار شهادة تلقائيًا عند الإكمال؟', t: 'sel', opts: [['no', 'لا'], ['yes', 'نعم — شهادة بـ QR للتحقق']] },
@@ -7354,7 +7388,7 @@
         { k: 'quizText', l: 'أسئلة بعد القصة (اختياري)', t: 'area', rows: 6, full: 1, help: 'اكتب السؤال في سطر، وتحته الاختيارات كل واحد في سطر، وضع * قبل الإجابة الصحيحة. اترك سطرًا فارغًا بين كل سؤال والآخر.' }],
       mushafs: [
         { k: 'titleAr', l: 'اسم المصحف (عربي) *', t: 'text', req: 1 }, { k: 'titleEn', l: 'Title (English)', t: 'text', ltr: 1 },
-        { k: 'cover', l: 'رابط صورة الغلاف', t: 'url', ltr: 1 }, { k: 'kind', l: 'نوع المصحف', t: 'sel', opts: [['api', 'مصحف المدينة صفحة بصفحة (نص + صوت تلقائي)'], ['images', 'صفحات مصوّرة (صور)'], ['pdf', 'ملف PDF']] },
+        { k: 'cover', l: 'رابط صورة الغلاف (اتركه فارغًا لتظهر واجهة المصحف المرسومة)', t: 'url', ltr: 1 }, { k: 'kind', l: 'نوع المصحف', t: 'sel', opts: [['api', 'مصحف المدينة صفحة بصفحة (نص + صوت تلقائي)'], ['images', 'صفحات مصوّرة (صور)'], ['pdf', 'ملف PDF']] },
         { k: 'descAr', l: 'وصف مختصر', t: 'text', full: 1 },
         { k: 'certOn', l: 'إصدار شهادة تلقائيًا عند الإكمال؟', t: 'sel', opts: [['no', 'لا'], ['yes', 'نعم — شهادة بـ QR للتحقق']] },
         { k: 'minSec', l: 'أقل وقت تفاعل فعلي لاحتساب الإنجاز (ثانية)', t: 'num', def: 60 },
@@ -7365,6 +7399,7 @@
       games: [
         { k: 'titleAr', l: 'اسم اللعبة (عربي) *', t: 'text', req: 1 }, { k: 'titleEn', l: 'Title (English)', t: 'text', ltr: 1 },
         { k: 'cover', l: 'رابط صورة الغلاف', t: 'url', ltr: 1 }, { k: 'kind', l: 'نوع اللعبة', t: 'sel', opts: KINDS_G },
+        { k: 'collection', l: 'اسم المجموعة (الافتراضي: ألعاب تعليمية)', t: 'text' },
         { k: 'descAr', l: 'وصف مختصر', t: 'text', full: 1 },
         { k: 'certOn', l: 'إصدار شهادة تلقائيًا عند الإكمال؟', t: 'sel', opts: [['no', 'لا'], ['yes', 'نعم — شهادة بـ QR للتحقق']] },
         { k: 'minSec', l: 'أقل وقت تفاعل فعلي لاحتساب الإنجاز (ثانية)', t: 'num', def: 20 }, { k: 'passPct', l: 'نسبة النجاح في الاختبار %', t: 'num', def: 60 },
