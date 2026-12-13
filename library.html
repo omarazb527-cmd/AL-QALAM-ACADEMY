@@ -1001,8 +1001,8 @@
       </div>
     </footer>
   
-<div id="board" role="dialog" aria-label="سبورة الصباح">
-<div id="mTop"><b>🌞 سبورة الصباح</b><span id="mStars"></span><button id="mClose" aria-label="إغلاق">✕</button></div>
+<div id="board" role="dialog" aria-label="سبورة القلم الذكية">
+<div id="mTop"><b>🌞 سبورة القلم الذكية</b><span id="mStars"></span><button id="mClose" aria-label="إغلاق">✕</button></div>
 <div id="mTabs"><button data-v="day" class="on">📅 يومي</button><button data-v="abc">🔤 حرف اليوم</button><button data-v="num">🔢 عدد اليوم</button><button data-v="draw">🎨 ارسم</button></div>
 <div class="v" id="v-day"><p id="mDate" class="big"></p><p id="mYT"></p><h3>كيف الطقس اليوم؟</h3><div id="mW" class="pick"></div><h3>كيف تشعر؟</h3><div id="mF" class="pick"></div></div>
 <div class="v" id="v-abc" hidden><button id="mL" class="huge"></button><p id="mWord" class="big"></p><button id="mGo">✏️ هيا أكتب الحرف</button></div>
@@ -1022,7 +1022,7 @@
 #mTop{display:flex;justify-content:space-between;align-items:center;font-size:1.3rem}#mTabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0}
 .v{max-width:1000px;margin:auto}.big{font-size:1.6rem;font-weight:700;margin:10px}#board h3{font-weight:700;margin:14px 0 6px}
 .pick{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#board .pick button{font-size:2.2rem;min-width:72px}#board .huge{font-size:8rem;font-weight:700;line-height:1.3;min-width:200px}
-.fx{position:fixed;top:-40px;z-index:10000;font-size:28px;pointer-events:none;animation:fall 2.5s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}@media(prefers-reduced-motion:reduce){.fx{display:none}}
+.mconf{position:fixed;top:-40px;z-index:10000;font-size:28px;pointer-events:none;animation:mconfFall 2.5s linear forwards}@keyframes mconfFall{to{transform:translateY(110vh) rotate(360deg)}}@media(prefers-reduced-motion:reduce){.mconf{display:none}}
 #bBar,#bBar2{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-bottom:8px}
 #board button,#board select,#bTxt{padding:8px 14px;border-radius:10px;border:1px solid #C9A24B;background:#fff;color:#0F4D31;font-weight:700}
 #board button.on{background:#0F4D31;color:#fff}#bMsg{font-weight:700;color:#0F4D31}
@@ -1073,7 +1073,7 @@ $('bF').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('boar
 draw();
 const say=t=>{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)};
 const done=new Set();
-const party=()=>{for(let i=0;i<30;i++){const e=document.createElement('span');e.className='fx';e.textContent=['🎉','⭐','🎈','🌸'][i%4];e.style.left=Math.random()*100+'vw';e.style.animationDelay=Math.random()+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),4000)}};
+const party=()=>{for(let i=0;i<30;i++){const e=document.createElement('span');e.className='mconf';e.textContent=['🎉','⭐','🎈','🌸'][i%4];e.style.left=Math.random()*100+'vw';e.style.animationDelay=Math.random()+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),4000)}};
 const star=k=>{if(done.has(k))return;done.add(k);$('mStars').textContent='⭐'.repeat(done.size);if(done.size===4){party();say('أحسنت يا بطل')}};
 const pick=(id,key,list)=>list.forEach(([i,n])=>{const x=document.createElement('button');x.textContent=i;x.title=n;x.setAttribute('aria-label',n);x.onclick=()=>{[...$(id).children].forEach(c=>c.classList.toggle('on',c===x));say(n);star(key)};$(id).appendChild(x)});
 pick('mW','w',[['☀️','مشمس'],['⛅','غائم'],['🌧️','ممطر'],['💨','عاصف'],['❄️','بارد']]);
@@ -6146,7 +6146,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');i
       if (!window.LH_PLATFORM) list = types.flatMap(T => list.filter(x => (x.__f ? x.type : x.__t) === T).slice(0, 2));
       if (inColl) back = `<div class="col-span-full flex items-center gap-3 mb-1"><button type="button" onclick="LH.coll('', 'all')" class="px-4 py-2 rounded-full bg-white border border-gold/40 text-forest text-sm font-bold hover:bg-forest-50">${lhAr() ? '→ رجوع' : '← Back'}</button><h3 class="font-bold text-forest text-lg">📂 ${lhE(lhColl)}</h3></div>`;
       if (!list.length) { grid.innerHTML = `<div class="col-span-full text-center py-12 text-charcoal/60">${lhT('empty')}</div>`; return; }
-      grid.innerHTML = back + (inColl || (window.LH_PLATFORM && lhTab !== 'all') ? '' : `<button type="button" data-board onclick="openBoard()" class="text-start rounded-3xl overflow-hidden border-4 border-gold shadow-card hover:-translate-y-1 transition-all flex flex-col bg-cream-light"><div class="aspect-[4/3] flex items-center justify-center text-7xl" style="background:linear-gradient(#8fd3ff,#fff3b0)">🌞🌈</div><div class="p-4"><h3 class="font-bold text-forest text-base mb-1">سبورة الصباح الذكية</h3><p class="text-xs text-charcoal/75">يومي، طقسي، حرفي، عددي، ورسمي. اجمع النجوم!</p></div></button>`) + list.map(x => {
+      grid.innerHTML = back + (inColl || (window.LH_PLATFORM && lhTab !== 'all') ? '' : `<button type="button" data-board onclick="openBoard()" class="text-start rounded-3xl overflow-hidden border-4 border-gold shadow-card hover:-translate-y-1 transition-all flex flex-col bg-cream-light"><div class="aspect-[4/3] flex items-center justify-center text-7xl" style="background:linear-gradient(#8fd3ff,#fff3b0)">🌞🌈</div><div class="p-4"><h3 class="font-bold text-forest text-base mb-1">سبورة القلم الذكية</h3><p class="text-xs text-charcoal/75">يومي، طقسي، حرفي، عددي، ورسمي. اجمع النجوم!</p></div></button>`) + list.map(x => {
         if (x.__f) return lhFolderCard(x);
         const T = x.__t, cta = { stories: 'read', mushafs: 'open', games: 'play' }[T];
         const emoji = T === 'games' ? (LH_GAME_ICON[x.kind] || '🎮') : LH_ICON[T];
