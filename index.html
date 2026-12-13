@@ -554,7 +554,7 @@
           <div class="lg:col-span-7 text-center lg:text-start space-y-6">
             <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/90 border border-gold/40 shadow-sm">
               <span class="w-2 h-2 rounded-full bg-gold"></span>
-              <span class="font-calligraphy text-base sm:text-lg text-forest font-bold">﴿ يَرْفَعِ اللَّهُ الَّذِينَ آمَنُوا مِنكُمْ وَالَّذِينَ أُوتُوا الْعِلْمَ دَرَجَاتٍ ﴾</span>
+              <span dir="rtl" lang="ar" class="font-calligraphy text-base sm:text-lg text-forest font-bold">﴿ يَرْفَعِ اللَّهُ الَّذِينَ آمَنُوا مِنكُمْ وَالَّذِينَ أُوتُوا الْعِلْمَ دَرَجَاتٍ ﴾</span>
             </div>
 
             <h1 class="font-calligraphy text-3xl sm:text-4xl lg:text-5xl font-bold text-forest leading-[1.7] py-2 px-1" data-i18n="hero_title">
@@ -5649,7 +5649,7 @@
       const a = document.getElementById('aboutText');
       const n = document.getElementById('nameReasonText');
       if (a) a.textContent = state.settings[aKey] || DEFAULT_ABOUT[aKey];
-      if (n) n.textContent = state.settings[nKey] || DEFAULT_ABOUT[nKey];
+      if (n) n.textContent = String(state.settings[nKey] || DEFAULT_ABOUT[nKey]).replace(/﴿[^﴾]*﴾/g, m => '\u2067' + m + '\u2069');
     }
 
     // ---- Curricula (public) ----
@@ -5959,13 +5959,13 @@
     const LH = window.LH = {};
     const LH_L = {
       ar: { badge: 'المكتبة التفاعلية', title: 'القصص والمصاحف والألعاب', sub: 'تعلّم بالمتعة: اقرأ قصة، استمع للمصحف، والعب وتعلّم', nav: 'المكتبة التفاعلية',
-        stories: 'القصص', mushafs: 'المصاحف', games: 'الألعاب', stats: 'الإحصائيات', empty: 'لا يوجد محتوى بعد.', read: 'اقرأ القصة', open: 'افتح المصحف', play: 'العب الآن',
+        all: 'الكل', stories: 'القصص', mushafs: 'المصاحف', games: 'الألعاب', stats: 'الإحصائيات', empty: 'لا يوجد محتوى بعد.', read: 'اقرأ القصة', open: 'افتح المصحف', play: 'العب الآن',
         next: 'التالي', prev: 'السابق', listen: '🔊 اقرأ لي', quiz: 'اختبر نفسك', score: 'نتيجتك', again: 'إعادة', done: 'أحسنت! 🌟', skip: 'تخطي',
         surah: 'السورة', playAll: '▶ تشغيل الكل', stop: '⏹ إيقاف', page: 'صفحة', loadErr: 'تعذر تحميل المصحف. تأكد من الاتصال بالإنترنت.', retry: '🔄 إعادة المحاولة', noPages: 'لا توجد صفحات.',
         pdfOpen: 'افتح الملف في نافذة جديدة', hintLbl: 'تلميح', matchHelp: 'اضغط على كلمة من اليمين ثم ما يناسبها من اليسار', arrange: 'رتّب الحروف لتكوين الكلمة',
         k_api: 'قرآن (نص + صوت)', k_images: 'صفحات مصوّرة', k_pdf: 'ملف PDF', k_quiz: 'اختبار', k_match: 'توصيل', k_memory: 'ذاكرة', k_scramble: 'ترتيب حروف', k_embed: 'لعبة خارجية', k_builtin: 'تفاعلي', story: 'قصة' },
       en: { badge: 'Interactive Library', title: 'Stories, Mushafs & Games', sub: 'Learn with fun: read a story, listen to the Quran, play and learn', nav: 'Interactive Library',
-        stories: 'Stories', mushafs: 'Mushafs', games: 'Games', empty: 'No content yet.', read: 'Read story', open: 'Open mushaf', play: 'Play now',
+        all: 'All', stories: 'Stories', mushafs: 'Mushafs', games: 'Games', empty: 'No content yet.', read: 'Read story', open: 'Open mushaf', play: 'Play now',
         next: 'Next', prev: 'Previous', listen: '🔊 Read to me', quiz: 'Test yourself', score: 'Your score', again: 'Again', done: 'Well done! 🌟', skip: 'Skip',
         surah: 'Surah', playAll: '▶ Play all', stop: '⏹ Stop', page: 'Page', loadErr: 'Could not load the Mushaf. Check your connection.', retry: '🔄 Try again', noPages: 'No pages.',
         pdfOpen: 'Open file in a new tab', hintLbl: 'Hint', matchHelp: 'Tap a word on the right, then its match on the left', arrange: 'Arrange the letters to make the word',
@@ -6028,33 +6028,32 @@
     const lhFind = (type, id) => lhItems(type, true).find(x => x.id === id);
 
     // =========================== PUBLIC: grid ===========================
-    let lhTab = 'stories';
+    let lhTab = 'all';
     function renderLh() {
       const grid = byId('lhGrid'); if (!grid) return;
       const set = (id, v) => { const e = byId(id); if (e) e.textContent = v; };
       set('lhBadge', lhT('badge')); set('lhTitle', lhT('title')); set('lhSub', lhT('sub'));
       document.querySelectorAll('[data-lh-nav]').forEach(a => { a.textContent = lhT('nav'); });
-      byId('lhTabs').innerHTML = ['stories', 'mushafs', 'games'].map(k =>
-        `<button type="button" onclick="LH.tab('${k}')" class="px-5 py-2.5 rounded-full text-sm font-bold border transition-all ${k === lhTab ? 'bg-forest text-white border-forest shadow-soft' : 'bg-white text-forest border-gold/40 hover:bg-forest-50'}">${LH_ICON[k]} ${lhT(k)}</button>`).join('');
-      let list = lhItems(lhTab), back = '';
-      if (lhColl) {
-        list = list.filter(x => lhCollOf(lhTab, x) === lhColl);
-        if (!list.length) lhColl = '';
-      }
-      if (lhColl) back = `<div class="col-span-full flex items-center gap-3 mb-1"><button type="button" onclick="LH.coll('')" class="px-4 py-2 rounded-full bg-white border border-gold/40 text-forest text-sm font-bold hover:bg-forest-50">${lhAr() ? '→ رجوع' : '← Back'}</button><h3 class="font-bold text-forest text-lg">📂 ${lhE(lhColl)}</h3></div>`;
-      else {
-        const seen = {}, out = [];
-        list.forEach(x => { const c = lhCollOf(lhTab, x); if (!c) { out.push(x); return; } if (!seen[c]) { seen[c] = { __f: 1, type: lhTab, name: c, n: 0, first: x }; out.push(seen[c]); } seen[c].n++; });
-        list = out;
-      }
+      byId('lhTabs').innerHTML = ['all', 'stories', 'mushafs', 'games'].map(k =>
+        `<button type="button" onclick="LH.tab('${k}')" class="px-5 py-2.5 rounded-full text-sm font-bold border transition-all ${k === lhTab ? 'bg-forest text-white border-forest shadow-soft' : 'bg-white text-forest border-gold/40 hover:bg-forest-50'}">${k === 'all' ? '✨' : LH_ICON[k]} ${lhT(k)}</button>`).join('');
+      const types = lhTab === 'all' ? ['stories', 'mushafs', 'games'] : [lhTab], inColl = !!lhColl && lhTab !== 'all';
+      let list = [], back = '';
+      types.forEach(T => {
+        let l = lhItems(T).map(x => Object.assign({ __t: T }, x));
+        if (inColl) { list.push(...l.filter(x => lhCollOf(T, x) === lhColl)); return; }
+        const seen = {};
+        l.forEach(x => { const c = lhCollOf(T, x); if (!c) { list.push(x); return; } if (!seen[c]) { seen[c] = { __f: 1, type: T, name: c, n: 0, first: x }; list.push(seen[c]); } seen[c].n++; });
+      });
+      if (inColl && !list.length) { lhColl = ''; return renderLh(); }
+      if (inColl) back = `<div class="col-span-full flex items-center gap-3 mb-1"><button type="button" onclick="LH.coll('', 'all')" class="px-4 py-2 rounded-full bg-white border border-gold/40 text-forest text-sm font-bold hover:bg-forest-50">${lhAr() ? '→ رجوع' : '← Back'}</button><h3 class="font-bold text-forest text-lg">📂 ${lhE(lhColl)}</h3></div>`;
       if (!list.length) { grid.innerHTML = `<div class="col-span-full text-center py-12 text-charcoal/60">${lhT('empty')}</div>`; return; }
-      const cta = { stories: 'read', mushafs: 'open', games: 'play' }[lhTab];
       grid.innerHTML = back + list.map(x => {
         if (x.__f) return lhFolderCard(x);
-        const emoji = lhTab === 'games' ? (LH_GAME_ICON[x.kind] || '🎮') : LH_ICON[lhTab];
-        const tag = lhTab === 'stories' ? (x.age ? x.age : lhT('story')) : lhT('k_' + (x.kind || 'api'));
-        const img = x.cover && isHttpUrl(x.cover) ? `<img src="${lhE(x.cover)}" alt="" loading="lazy" class="kb-img absolute inset-0 w-full h-full object-cover" />` : (lhTab === 'mushafs' ? lhMushafCover() : lhCover(x, lhTab)) || `<div class="kb-grad absolute inset-0 flex items-center justify-center" style="background-image:${lhGrad(x)}"><span class="kb-emoji text-7xl drop-shadow-lg">${lhE(x.icon || emoji)}</span></div>`;
-        return `<button type="button" onclick="LH.open('${lhTab}','${lhE(x.id)}')" class="group text-start bg-cream-light rounded-3xl overflow-hidden border border-gold/30 shadow-card hover:shadow-soft hover:-translate-y-1 transition-all flex flex-col">
+        const T = x.__t, cta = { stories: 'read', mushafs: 'open', games: 'play' }[T];
+        const emoji = T === 'games' ? (LH_GAME_ICON[x.kind] || '🎮') : LH_ICON[T];
+        const tag = T === 'stories' ? (x.age ? x.age : lhT('story')) : lhT('k_' + (x.kind || 'api'));
+        const img = x.cover && isHttpUrl(x.cover) ? `<img src="${lhE(x.cover)}" alt="" loading="lazy" class="kb-img absolute inset-0 w-full h-full object-cover" />` : (T === 'mushafs' ? lhMushafCover() : lhCover(x, T)) || `<div class="kb-grad absolute inset-0 flex items-center justify-center" style="background-image:${lhGrad(x)}"><span class="kb-emoji text-7xl drop-shadow-lg">${lhE(x.icon || emoji)}</span></div>`;
+        return `<button type="button" onclick="LH.open('${T}','${lhE(x.id)}')" class="group text-start bg-cream-light rounded-3xl overflow-hidden border border-gold/30 shadow-card hover:shadow-soft hover:-translate-y-1 transition-all flex flex-col">
           <div class="kb-wrap relative aspect-[4/3] bg-gradient-to-br from-forest to-forest-light flex items-center justify-center overflow-hidden">${img}
             <span class="absolute top-3 start-3 px-2.5 py-1 rounded-full bg-gold/95 text-forest-dark text-[11px] font-bold">${lhE(tag)}</span></div>
           <div class="p-4 flex-1 flex flex-col"><h3 class="font-bold text-forest text-base mb-1">${lhE(lhTitle(x))}</h3>
@@ -6194,13 +6193,13 @@
     }
     function lhFolderCard(f) {
       const m = LH_FOLDER[f.type], c = lhCastOf(f.first), n = f.n, lbl = n === 1 ? m.one : m.many;
-      return `<button type="button" onclick="LH.coll(decodeURIComponent('${encodeURIComponent(f.name).replace(/'/g, '%27')}'))" class="group text-start relative rounded-3xl border border-gold/30 shadow-card hover:shadow-soft hover:-translate-y-1 transition-all flex flex-col bg-cream-light" style="box-shadow:6px 6px 0 -1px #F3E6C4,6px 6px 0 0 rgba(201,162,75,.45)">
+      return `<button type="button" onclick="LH.coll(decodeURIComponent('${encodeURIComponent(f.name).replace(/'/g, '%27')}'), '${f.type}')" class="group text-start relative rounded-3xl border border-gold/30 shadow-card hover:shadow-soft hover:-translate-y-1 transition-all flex flex-col bg-cream-light" style="box-shadow:6px 6px 0 -1px #F3E6C4,6px 6px 0 0 rgba(201,162,75,.45)">
         <div class="kb-wrap relative aspect-[4/3] overflow-hidden rounded-t-3xl">${lhCoverRaw(m.scene, c, m.icon, true)}<span class="absolute top-3 start-3 px-2.5 py-1 rounded-full bg-gold/95 text-forest-dark text-[11px] font-bold">${lhAr() ? `${n} ${lbl}` : n}</span></div>
         <div class="p-4 flex-1 flex flex-col"><h3 class="font-bold text-forest text-base mb-1">📂 ${lhE(f.name)}</h3>
           <span class="mt-auto inline-flex items-center gap-1 text-sm font-bold text-gold-dark group-hover:text-forest">${lhAr() ? 'افتح المجموعة ←' : 'Open collection →'}</span></div></button>`;
     }
     let lhColl = '';
-    LH.coll = (n) => { lhColl = n || ''; renderLh(); const h = byId('hub'); if (h) h.scrollIntoView({ behavior: 'smooth' }); };
+    LH.coll = (n, t) => { if (t) lhTab = t; lhColl = n || ''; renderLh(); const h = byId('hub'); if (h) h.scrollIntoView({ behavior: 'smooth' }); };
 
     // =========================== STORY reader ===========================
     let ST = null;
