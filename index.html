@@ -507,7 +507,7 @@
 
         <!-- Action Controls (Language Toggle & Mobile Menu) -->
         <div class="flex items-center gap-2 sm:gap-3">
-          <button type="button" onclick="openStudentPortal()" title="بوابة الطلاب والمعلمين" aria-label="بوابة الطلاب والمعلمين" class="group flex items-center gap-2 h-10 ps-1.5 pe-4 rounded-full border border-gold/50 bg-white hover:bg-forest hover:border-forest text-forest hover:text-white text-sm font-bold shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"><span class="w-7 h-7 rounded-full bg-forest group-hover:bg-white/15 text-gold-light flex items-center justify-center transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1"/></svg></span><span id="studentPortalBtnLabel">دخول</span></button>
+          <div id="hdrAuth" class="relative"><button type="button" id="hdrLoginBtn" onclick="openStudentPortal()" title="بوابة الطلاب والمعلمين" aria-label="بوابة الطلاب والمعلمين" class="group flex items-center gap-2 h-10 ps-1.5 pe-4 rounded-full border border-gold/50 bg-white hover:bg-forest hover:border-forest text-forest hover:text-white text-sm font-bold shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"><span class="w-7 h-7 rounded-full bg-forest group-hover:bg-white/15 text-gold-light flex items-center justify-center transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1"/></svg></span><span id="studentPortalBtnLabel">دخول</span></button><button type="button" id="hdrUserBtn" onclick="hdrToggleMenu()" aria-haspopup="true" class="hidden group flex items-center gap-2 h-10 ps-1.5 pe-3.5 rounded-full border border-gold/50 bg-white hover:bg-cream text-forest text-sm font-bold shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"><span id="hdrUserInit" class="w-7 h-7 rounded-full bg-forest text-gold-light flex items-center justify-center text-[13px] font-bold"></span><span id="hdrUserName" class="max-w-[84px] sm:max-w-[130px] truncate"></span><svg class="w-3.5 h-3.5 opacity-60" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></button><div id="hdrUserMenu" class="hidden absolute end-0 top-12 w-64 max-w-[85vw] bg-white rounded-2xl shadow-2xl border border-gold/30 overflow-hidden z-50"></div></div>
           <button id="langToggleBtn" onclick="toggleLanguage()" class="flex items-center gap-1.5 h-10 px-3.5 rounded-full border border-gold/50 bg-white hover:bg-forest hover:border-forest hover:text-white text-forest text-sm font-bold transition-all shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-gold" title="Switch Language">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
             <span id="langToggleLabel">EN</span>
@@ -803,7 +803,7 @@
         </div>
         <div id="lhTabs" class="flex flex-wrap justify-center gap-2 mb-8"></div>
         <div id="lhGrid" data-teaser class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
-<div style="text-align:center;margin-top:2rem"><a href="library.html" style="display:inline-block;padding:14px 30px;border-radius:999px;background:#0F4D31;color:#fff;font-weight:700">ادخل المكتبة التفاعلية والسبورة الذكية</a></div>
+<div style="text-align:center;margin-top:2rem"><a id="libEnterLink" href="library.html" style="display:inline-block;padding:14px 30px;border-radius:999px;background:#0F4D31;color:#fff;font-weight:700">ادخل المكتبة التفاعلية والسبورة الذكية</a></div>
 <style>#lhTabs{display:none!important}</style>
 <script>document.getElementById('lhGrid').addEventListener('click',e=>{if(e.target.closest('button')){e.stopPropagation();e.preventDefault();location.href=e.target.closest('[data-board]')?'library.html#board':e.target.closest('[data-game]')?'library.html#games':'library.html'}},true)</script>
       </div>
@@ -1777,6 +1777,7 @@
 
     let currentLang = 'ar';
     let isAdminUnlocked = false;
+    let libAccess = false, libChecked = false, libUnsubs = [], libMode = null;
     let selectedPricingCourseFilter = 'all';
     let selectedTeacherFilter = 'all';
     let selectedCurriculumLevel = 'all';
@@ -2339,13 +2340,7 @@
           if (isAdminUnlocked) renderAdminAnimations();
         }, (err) => { console.warn('animations listener:', err); });
 
-        ['stories', 'mushafs', 'games'].forEach((col) => {
-          onSnapshot(collection(db, col), (snap) => {
-            state[col] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-            renderLh();
-            if (isAdminUnlocked) lhAdminList();
-          }, (err) => { console.warn(col + ' listener:', err); renderLh(); });
-        });
+        libSubscribe(libAccess);
 
         onSnapshot(collection(db, 'programCategories'), (snap) => {
           state.programCategories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -2815,6 +2810,7 @@
     function renderAll() {
       const spb = document.getElementById('studentPortalBtnLabel');
       if (spb) spb.textContent = currentLang === 'ar' ? 'دخول' : 'Sign in';
+      renderHeaderUser(); libGateRender();
       renderContacts();
       renderCourses();
       renderPricingFilters();
@@ -3321,6 +3317,8 @@
           if (u.exists()) { portalUser = u.data(); portalRole = portalUser.role || null; }
         } catch (e) { console.warn('role lookup:', e); }
       }
+      renderHeaderUser();
+      libRefreshAccess();
       const m = document.getElementById('studentPortalModal');
       if (m && !m.classList.contains('hidden')) refreshStudentView();
     }
@@ -4678,6 +4676,93 @@
       } catch (e) { console.warn(e); showToast('تعذر تحديث حالة التعويض.', 'error'); }
     };
 
+
+    // ---------- Interactive library access + header account button ----------
+    function libSubscribe(full) {
+      if (!db) return;
+      const mode = full ? 'full' : 'free';
+      if (libMode === mode) return;
+      libMode = mode;
+      libUnsubs.forEach(u => { try { u(); } catch (e) {} }); libUnsubs = [];
+      ['stories', 'mushafs', 'games'].forEach(c => { state[c] = []; });
+      if (!full && window.LH_PLATFORM) { renderLh(); return; }
+      ['stories', 'mushafs', 'games'].forEach((col) => {
+        const q = full ? collection(db, col) : query(collection(db, col), where('free', '==', true));
+        libUnsubs.push(onSnapshot(q, (snap) => {
+          state[col] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderLh();
+          if (isAdminUnlocked) lhAdminList();
+        }, (err) => { console.warn(col + ' listener:', err); renderLh(); }));
+      });
+    }
+    async function libRefreshAccess() {
+      let ok = false;
+      try {
+        if (isAdminUnlocked) ok = true;
+        else if (studentUser && portalRole === 'teacher') ok = true;
+        else if (studentUser && portalRole === 'student' && db) {
+          const s = await getDoc(doc(db, 'students', studentUser.uid));
+          ok = s.exists() && s.data().status === 'active';
+        }
+      } catch (e) { console.warn('library access check:', e); }
+      libAccess = ok; libChecked = true;
+      libSubscribe(ok);
+      renderHeaderUser();
+      libGateRender();
+    }
+    function libGateRender() {
+      const el = id => document.getElementById(id);
+      const a = el('libEnterLink');
+      if (a) {
+        a.href = libAccess ? 'library.html' : '#register';
+        a.textContent = libAccess ? sx('ادخل المكتبة التفاعلية والسبورة الذكية', 'Enter the interactive library & smart board')
+                                  : sx('اشترك لتفتح المكتبة كاملة', 'Subscribe to unlock the full library');
+      }
+      if (!window.LH_PLATFORM) return;
+      const g = el('libGate'), main = el('publicSite'); if (!g || !main) return;
+      main.classList.toggle('hidden', !libAccess);
+      g.classList.toggle('hidden', libAccess);
+      if (libAccess) return;
+      const btn = (cls, js, txt) => `<button type="button" onclick="${js}" class="w-full py-3 rounded-2xl font-bold text-sm transition-all ${cls}">${txt}</button>`;
+      const pri = 'bg-forest hover:bg-forest-light text-white shadow-md', sec = 'bg-cream hover:bg-cream-dark text-forest border border-gold/40';
+      let t, p, b = '';
+      if (!libChecked) { t = sx('جارٍ التحقق من حسابك…', 'Checking your account…'); p = ''; }
+      else if (studentUser && portalRole === 'student') {
+        t = sx('اشتراكك بانتظار التفعيل', 'Your subscription is awaiting activation');
+        p = sx('ستُفتح لك المكتبة التفاعلية فور تفعيل اشتراكك من إدارة الأكاديمية.', 'The library opens for you as soon as the academy activates your subscription.');
+        b = btn(pri, 'openStudentPortal()', sx('لوحتي', 'My dashboard')) + btn(sec, "location.href='index.html'", sx('الصفحة الرئيسية', 'Home'));
+      } else {
+        t = sx('المكتبة التفاعلية لمعلّمي أكاديمية القلم وطلابها', 'The interactive library for AL QALAM teachers and students');
+        p = sx('قصص وألعاب ومصاحف تفاعلية مع سبورة ذكية للحصص، تُفتح لك بعد الاشتراك وتسجيل الدخول بحسابك.', 'Interactive stories, games and mushafs with a smart board for lessons — unlocked after you subscribe and sign in.');
+        b = btn(pri, 'openStudentPortal()', sx('تسجيل الدخول', 'Sign in')) + btn(sec, "location.href='index.html#register'", sx('اشترك الآن', 'Subscribe now')) + btn(sec, "location.href='index.html'", sx('الصفحة الرئيسية', 'Home'));
+      }
+      el('libGateTitle').textContent = t; el('libGateText').textContent = p; el('libGateBtns').innerHTML = b;
+    }
+    function renderHeaderUser() {
+      const lb = document.getElementById('hdrLoginBtn'), ub = document.getElementById('hdrUserBtn'), menu = document.getElementById('hdrUserMenu');
+      if (!lb || !ub || !menu) return;
+      const signed = !!studentUser && (portalRole === 'teacher' || portalRole === 'student');
+      lb.classList.toggle('hidden', signed); ub.classList.toggle('hidden', !signed);
+      if (!signed) { menu.classList.add('hidden'); return; }
+      const isT = portalRole === 'teacher';
+      const nm = String((portalUser && portalUser.name) || studentUser.displayName || (studentUser.email || '').split('@')[0] || '').trim();
+      document.getElementById('hdrUserInit').textContent = (nm.charAt(0) || '•').toUpperCase();
+      document.getElementById('hdrUserName').textContent = nm.split(/\s+/).slice(0, 2).join(' ');
+      const it = 'flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-bold text-forest hover:bg-cream text-start transition-colors';
+      menu.innerHTML = `
+        <div class="px-4 py-3 border-b border-gold/20"><div class="text-sm font-bold text-forest truncate">${escapeHtml(nm)}</div><div class="text-[11px] font-bold text-gold-dark">${isT ? sx('معلم', 'Teacher') : sx('طالب', 'Student')}</div></div>
+        <button type="button" class="${it}" onclick="hdrGo()"><span>${isT ? '🗂️' : '📅'}</span>${isT ? sx('لوحة المعلم — التقارير والحصص', 'Teacher dashboard') : sx('لوحتي — حصصي ومواعيدي', 'My dashboard — sessions & schedule')}</button>
+        ${window.LH_PLATFORM ? `<a href="index.html" class="${it}"><span>🏠</span>${sx('الصفحة الرئيسية', 'Home')}</a>` : ''}
+        ${libAccess ? (window.LH_PLATFORM ? '' : `<a href="library.html" class="${it}"><span>📚</span>${sx('المكتبة التفاعلية', 'Interactive library')}</a>`)
+                    : `<div class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-charcoal/55"><span>🔒</span>${sx('المكتبة التفاعلية تُفتح بعد تفعيل الاشتراك', 'Library unlocks once your subscription is active')}</div>`}
+        <button type="button" class="${it} !text-red-700 border-t border-gold/15" onclick="hdrLogout()"><span>↩</span>${sx('تسجيل الخروج', 'Sign out')}</button>`;
+    }
+    window.hdrToggleMenu = function () { const m = document.getElementById('hdrUserMenu'); if (m) m.classList.toggle('hidden'); };
+    window.hdrGo = function () { const m = document.getElementById('hdrUserMenu'); if (m) m.classList.add('hidden'); openStudentPortal(); };
+    window.hdrLogout = function () { const m = document.getElementById('hdrUserMenu'); if (m) m.classList.add('hidden'); studentLogout(); };
+    document.addEventListener('click', (e) => { const m = document.getElementById('hdrUserMenu'); if (m && !m.classList.contains('hidden') && !e.target.closest('#hdrAuth')) m.classList.add('hidden'); });
+    setTimeout(() => { if (!libChecked) { libChecked = true; libGateRender(); } }, 12000);
+
     function setupAuthWatcher() {
       setPersistence(auth, browserLocalPersistence).catch(() => {});
       onAuthStateChanged(auth, async (user) => {
@@ -4702,6 +4787,7 @@
     function setAdminState(ok) {
       const was = isAdminUnlocked;
       isAdminUnlocked = ok;
+      libRefreshAccess();
       armIdleLogout();
       if (ok && !was) {
         subscribeReviews(true);
@@ -7382,6 +7468,7 @@
         { k: 'cast', l: 'الشخصيات الكرتونية', t: 'sel', opts: Object.entries(LH_CAST).map(([k, v]) => [k, v[0]]), show: ['dialog'], by: 'style' },
         { k: 'bg', l: 'الخلفية الافتراضية للقصة', t: 'sel', opts: [['', 'حسب كل صفحة / بدون']].concat(LH_SC.keys.map(k => [k, LH_SC.label(k)])) },
         { k: 'certOn', l: 'إصدار شهادة تلقائيًا عند الإكمال؟', t: 'sel', opts: [['no', 'لا'], ['yes', 'نعم — شهادة بـ QR للتحقق']] },
+        { k: 'free', l: 'مفتوح لزوار الموقع (يظهر في الصفحة الرئيسية)؟', t: 'sel', opts: [['no', 'لا — للمعلمين والمشتركين فقط'], ['yes', 'نعم — مفتوح للجميع']] },
         { k: 'minSec', l: 'أقل وقت تفاعل فعلي لاحتساب الإنجاز (ثانية)', t: 'num', def: 30 }, { k: 'passPct', l: 'نسبة النجاح في أسئلة القصة %', t: 'num', def: 60 },
         { k: 'descAr', l: 'وصف مختصر', t: 'text', full: 1 }, { k: 'audioUrl', l: 'رابط تسجيل صوتي للقصة (اختياري mp3)', t: 'url', ltr: 1, full: 1 },
         { k: 'pagesText', l: 'صفحات القصة *', t: 'area', rows: 9, full: 1, req: 1, help: 'افصل بين الصفحات بسطر فيه --- فقط. لإضافة صورة للصفحة اكتب في أول سطرها: img: https://رابط-الصورة — ولاختيار خلفية اكتب: bg:desert (وتبقى للصفحات التالية حتى تغيّرها). الخلفيات: ' + LH_SC.keys.map(k => k + ' = ' + LH_SC.label(k)).join('، ') },
@@ -7391,6 +7478,7 @@
         { k: 'cover', l: 'رابط صورة الغلاف (اتركه فارغًا لتظهر واجهة المصحف المرسومة)', t: 'url', ltr: 1 }, { k: 'kind', l: 'نوع المصحف', t: 'sel', opts: [['api', 'مصحف المدينة صفحة بصفحة (نص + صوت تلقائي)'], ['images', 'صفحات مصوّرة (صور)'], ['pdf', 'ملف PDF']] },
         { k: 'descAr', l: 'وصف مختصر', t: 'text', full: 1 },
         { k: 'certOn', l: 'إصدار شهادة تلقائيًا عند الإكمال؟', t: 'sel', opts: [['no', 'لا'], ['yes', 'نعم — شهادة بـ QR للتحقق']] },
+        { k: 'free', l: 'مفتوح لزوار الموقع (يظهر في الصفحة الرئيسية)؟', t: 'sel', opts: [['no', 'لا — للمعلمين والمشتركين فقط'], ['yes', 'نعم — مفتوح للجميع']] },
         { k: 'minSec', l: 'أقل وقت تفاعل فعلي لاحتساب الإنجاز (ثانية)', t: 'num', def: 60 },
         { k: 'reciter', l: 'القارئ', t: 'sel', opts: LH_RECITERS, show: ['api'] }, { k: 'translation', l: 'الترجمة (اختياري)', t: 'sel', opts: LH_TRANS, show: ['api'] },
         { k: 'imagesText', l: 'روابط صور الصفحات', t: 'area', rows: 6, full: 1, ltr: 1, show: ['images'], help: 'إما رابط في كل سطر بالترتيب، أو رابط واحد فيه {nnn} لتوليد كل الصفحات تلقائيًا، مثال: https://موقعك/madinah/{nnn}.png' },
@@ -7402,6 +7490,7 @@
         { k: 'collection', l: 'اسم المجموعة (الافتراضي: ألعاب تعليمية)', t: 'text' },
         { k: 'descAr', l: 'وصف مختصر', t: 'text', full: 1 },
         { k: 'certOn', l: 'إصدار شهادة تلقائيًا عند الإكمال؟', t: 'sel', opts: [['no', 'لا'], ['yes', 'نعم — شهادة بـ QR للتحقق']] },
+        { k: 'free', l: 'مفتوح لزوار الموقع (يظهر في الصفحة الرئيسية)؟', t: 'sel', opts: [['no', 'لا — للمعلمين والمشتركين فقط'], ['yes', 'نعم — مفتوح للجميع']] },
         { k: 'minSec', l: 'أقل وقت تفاعل فعلي لاحتساب الإنجاز (ثانية)', t: 'num', def: 20 }, { k: 'passPct', l: 'نسبة النجاح في الاختبار %', t: 'num', def: 60 },
         { k: 'quizText', l: 'الأسئلة', t: 'area', rows: 8, full: 1, show: ['quiz'], help: 'السؤال في سطر، تحته الاختيارات كل واحد في سطر، و * قبل الصحيح. سطر فارغ بين الأسئلة.' },
         { k: 'pairsText', l: 'الأزواج', t: 'area', rows: 8, full: 1, show: ['match', 'memory'], help: 'كل زوج في سطر بهذا الشكل: الكلمة | ما يناسبها (حد أقصى 8 أزواج)' },
@@ -7433,6 +7522,7 @@
               <label class="flex items-center gap-2 text-sm font-bold text-forest mt-5"><input type="checkbox" id="lhf_hidden" class="w-4 h-4" /> إخفاء من الموقع</label></div>
             <div class="flex gap-2 sm:col-span-2"><button type="submit" id="lhSubmit" class="flex-1 py-2.5 rounded-xl bg-forest hover:bg-forest-light text-white font-bold text-sm">حفظ</button>
               <button type="button" onclick="LH.reset()" class="px-3 py-2.5 rounded-xl bg-cream hover:bg-cream-dark text-forest font-bold text-xs">إلغاء</button></div></form>
+          <button type="button" onclick="LH.autoFree()" class="px-4 py-2 rounded-xl bg-forest/10 hover:bg-forest/20 text-forest text-xs font-bold">✨ فتح أول عنصرين من كل قسم لزوار الموقع</button>
           ${lhAdm === 'stories' ? '<button type="button" onclick="LH.importProphets()" class="px-4 py-2 rounded-xl bg-gold/25 hover:bg-gold/40 text-forest-dark text-xs font-bold">⬇ إضافة قصص الأنبياء الـ25 الجاهزة (حوارية بالشخصيات والخلفيات)</button>' : ''}
           ${state[lhAdm].length ? '' : '<p class="text-[11px] text-gold-dark font-bold">الموقع يعرض الآن أمثلة تجريبية، وستختفي تلقائيًا بمجرد إضافة أول عنصر حقيقي.</p>'}
         </div><div id="lhAdminList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4"></div>`;
@@ -7446,19 +7536,30 @@
       l.innerHTML = [...state[lhAdm]].sort((a, b) => ((Number(a.order) || 0) - (Number(b.order) || 0)) || ((b.createdAtMs || 0) - (a.createdAtMs || 0))).map(x => `
         <div class="bg-white rounded-2xl p-4 border border-gold/30 shadow-sm flex flex-col justify-between gap-3 ${x.hidden ? 'opacity-60' : ''}">
           <div><div class="font-bold text-forest text-sm">${lhE(x.titleAr)}</div>
-            <div class="text-xs text-gold-dark font-bold">${x.kind ? lhE(lhT('k_' + x.kind)) : lhE(lhT('story'))}${x.hidden ? ' • مخفي' : ''}</div></div>
+            <div class="text-xs text-gold-dark font-bold">${x.kind ? lhE(lhT('k_' + x.kind)) : lhE(lhT('story'))}${x.hidden ? ' • مخفي' : ''}${x.free ? ' • مفتوح للزوار' : ''}</div></div>
           <div class="flex items-center gap-2 pt-2 border-t border-gold/15">
             <button type="button" onclick="LH.open('${lhAdm}','${lhE(x.id)}')" class="px-3 py-1.5 rounded-xl bg-gold/20 text-forest-dark text-xs font-bold">معاينة</button>
             <button type="button" onclick="LH.edit('${lhE(x.id)}')" class="flex-1 py-1.5 rounded-xl bg-cream hover:bg-forest hover:text-white text-forest text-xs font-bold">تعديل</button>
             <button type="button" onclick="LH.del('${lhE(x.id)}')" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold">حذف</button></div></div>`).join('');
     }
+    LH.autoFree = async function () {
+      if (!confirm('سيتم فتح أول عنصرين ظاهرين من كل قسم (القصص، المصاحف، الألعاب) لزوار الموقع. متابعة؟')) return;
+      let n = 0;
+      try {
+        for (const k of ['stories', 'mushafs', 'games']) {
+          const arr = [...state[k]].filter(x => !x.hidden).sort((a, b) => ((Number(a.order) || 0) - (Number(b.order) || 0)) || ((b.createdAtMs || 0) - (a.createdAtMs || 0))).slice(0, 2);
+          for (const x of arr) { if (x.free) continue; await saveItem(k, k, Object.assign({}, x, { free: true })); n++; }
+        }
+        showToast(n ? 'تم فتح ' + n + ' عناصر للزوار.' : 'العناصر الأولى مفتوحة بالفعل.');
+      } catch (e) { console.error(e); showToast('تعذر التحديث — تأكد من نشر قواعد Firestore الجديدة.', 'error'); }
+    };
     LH.reset = function () {
       const f = byId('lhForm'); if (!f) return; f.reset(); byId('lhEditId').value = ''; byId('lhEditBanner').classList.add('hidden'); byId('lhSubmit').textContent = 'حفظ'; LH.vis();
     };
     LH.edit = function (id) {
       const x = state[lhAdm].find(v => v.id === id); if (!x) return;
       byId('lhEditId').value = x.id;
-      LH_FIELDS[lhAdm].forEach(f => { byId('lhf_' + f.k).value = f.k === 'certOn' ? (x.certOn ? 'yes' : 'no') : (x[f.k] || (f.t === 'sel' ? f.opts[0][0] : '')); });
+      LH_FIELDS[lhAdm].forEach(f => { byId('lhf_' + f.k).value = f.k === 'certOn' ? (x.certOn ? 'yes' : 'no') : f.k === 'free' ? (x.free ? 'yes' : 'no') : (x[f.k] || (f.t === 'sel' ? f.opts[0][0] : '')); });
       byId('lhf_order').value = x.order ?? ''; byId('lhf_hidden').checked = !!x.hidden;
       const b = byId('lhEditBanner'); b.textContent = '✏️ جاري تعديل: ' + x.titleAr; b.classList.remove('hidden');
       byId('lhSubmit').textContent = 'حفظ التعديلات'; LH.vis(); highlightEditCard('lhFormCard');
@@ -7472,6 +7573,7 @@
       const d = { id: editId || ('lh_' + Date.now()), createdAtMs: ex ? (ex.createdAtMs || Date.now()) : Date.now(), order: Number(byId('lhf_order').value) || 0, hidden: byId('lhf_hidden').checked };
       LH_FIELDS[lhAdm].forEach(f => { d[f.k] = byId('lhf_' + f.k).value.trim(); if (f.t === 'num') d[f.k] = Number(d[f.k]) > 0 ? Math.min(100000, Number(d[f.k])) : f.def; });
       d.certOn = d.certOn === 'yes';
+      d.free = d.free === 'yes';
       const bad = (m) => { showToast(m, 'error'); return false; };
       if (!d.titleAr) return bad('اكتب العنوان.');
       for (const f of LH_FIELDS[lhAdm]) if (f.t === 'url' && d[f.k] && !isHttpUrl(d[f.k])) return bad('الروابط يجب أن تبدأ بـ https://');

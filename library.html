@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" class="scroll-smooth">
 <head>
-<script>window.LH_PLATFORM=false</script>
+<script>window.LH_PLATFORM=true</script>
   <meta charset="UTF-8" />
   <!-- CSP: allow-list of the only hosts this site uses. 'unsafe-inline' is still needed (inline scripts/handlers);
        'unsafe-eval' is needed only by the Tailwind CDN script - remove it after switching to the built tailwind.css. -->
@@ -508,8 +508,7 @@
 
         <!-- Action Controls (Language Toggle & Mobile Menu) -->
         <div class="flex items-center gap-2 sm:gap-3">
-          <button id="tpNavBtn" type="button" onclick="TP.open()" class="hidden items-center gap-1.5 h-10 px-4 rounded-full bg-gold text-forest-dark text-sm font-bold shadow-sm hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-forest"><span aria-hidden="true">🧑‍🏫</span><span>منصة المعلم</span></button>
-          <button type="button" onclick="openStudentPortal()" title="بوابة الطلاب والمعلمين" aria-label="بوابة الطلاب والمعلمين" class="group flex items-center gap-2 h-10 ps-1.5 pe-4 rounded-full border border-gold/50 bg-white hover:bg-forest hover:border-forest text-forest hover:text-white text-sm font-bold shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"><span class="w-7 h-7 rounded-full bg-forest group-hover:bg-white/15 text-gold-light flex items-center justify-center transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1"/></svg></span><span id="studentPortalBtnLabel">دخول</span></button>
+          <div id="hdrAuth" class="relative"><button type="button" id="hdrLoginBtn" onclick="openStudentPortal()" title="بوابة الطلاب والمعلمين" aria-label="بوابة الطلاب والمعلمين" class="group flex items-center gap-2 h-10 ps-1.5 pe-4 rounded-full border border-gold/50 bg-white hover:bg-forest hover:border-forest text-forest hover:text-white text-sm font-bold shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"><span class="w-7 h-7 rounded-full bg-forest group-hover:bg-white/15 text-gold-light flex items-center justify-center transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1"/></svg></span><span id="studentPortalBtnLabel">دخول</span></button><button type="button" id="hdrUserBtn" onclick="hdrToggleMenu()" aria-haspopup="true" class="hidden group flex items-center gap-2 h-10 ps-1.5 pe-3.5 rounded-full border border-gold/50 bg-white hover:bg-cream text-forest text-sm font-bold shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"><span id="hdrUserInit" class="w-7 h-7 rounded-full bg-forest text-gold-light flex items-center justify-center text-[13px] font-bold"></span><span id="hdrUserName" class="max-w-[84px] sm:max-w-[130px] truncate"></span><svg class="w-3.5 h-3.5 opacity-60" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></button><div id="hdrUserMenu" class="hidden absolute end-0 top-12 w-64 max-w-[85vw] bg-white rounded-2xl shadow-2xl border border-gold/30 overflow-hidden z-50"></div></div>
           <button id="langToggleBtn" onclick="toggleLanguage()" class="flex items-center gap-1.5 h-10 px-3.5 rounded-full border border-gold/50 bg-white hover:bg-forest hover:border-forest hover:text-white text-forest text-sm font-bold transition-all shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-gold" title="Switch Language">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
             <span id="langToggleLabel">EN</span>
@@ -542,7 +541,8 @@
   <!-- ===================================================================== -->
   <!-- MAIN PUBLIC VIEW                                                      -->
   <!-- ===================================================================== -->
-  <main id="publicSite">
+  <section id="libGate" class="min-h-[70vh] flex items-center justify-center px-4 py-16 islamic-pattern"><div class="max-w-md w-full text-center bg-white rounded-3xl border border-gold/40 shadow-card p-8"><div class="text-5xl mb-3">📚</div><h1 id="libGateTitle" class="font-calligraphy text-2xl font-bold text-forest mb-2"></h1><p id="libGateText" class="text-sm text-charcoal/75 leading-loose mb-6"></p><div id="libGateBtns" class="flex flex-col gap-2.5"></div></div></section>
+  <main id="publicSite" class="hidden">
 
     <!-- HERO SECTION -->
     <section id="hero" class="relative overflow-hidden islamic-pattern pt-12 pb-20 lg:pt-20 lg:pb-28 border-b border-gold/25">
@@ -1943,6 +1943,7 @@ addEventListener('hashchange',route);route()})();</script>
 
     let currentLang = 'ar';
     let isAdminUnlocked = false;
+    let libAccess = false, libChecked = false, libUnsubs = [], libMode = null;
     let selectedPricingCourseFilter = 'all';
     let selectedTeacherFilter = 'all';
     let selectedCurriculumLevel = 'all';
@@ -2505,7 +2506,7 @@ addEventListener('hashchange',route);route()})();</script>
           if (isAdminUnlocked) renderAdminAnimations();
         }, (err) => { console.warn('animations listener:', err); });
 
-        if (window.lhListen) window.lhListen();
+        libSubscribe(libAccess);
 
         onSnapshot(collection(db, 'programCategories'), (snap) => {
           state.programCategories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -2974,7 +2975,8 @@ addEventListener('hashchange',route);route()})();</script>
 
     function renderAll() {
       const spb = document.getElementById('studentPortalBtnLabel');
-      if (spb) spb.textContent = (window.lhUserLabel && window.lhUserLabel()) || (currentLang === 'ar' ? 'دخول' : 'Sign in');
+      if (spb) spb.textContent = currentLang === 'ar' ? 'دخول' : 'Sign in';
+      renderHeaderUser(); libGateRender();
       renderContacts();
       renderCourses();
       renderPricingFilters();
@@ -3473,18 +3475,16 @@ addEventListener('hashchange',route);route()})();</script>
     async function onStudentAuthChange(user) {
       studentUser = user || null;
       if (signupInFlight) return;
-      portalRole = null; portalUser = null; portalActive = false;
+      portalRole = null; portalUser = null;
       if (!user) { spData = null; tdata = null; clearInterval(spTimer); }
       else if (db) {
         try {
           const u = await getDoc(doc(db, 'users', user.uid));
           if (u.exists()) { portalUser = u.data(); portalRole = portalUser.role || null; }
         } catch (e) { console.warn('role lookup:', e); }
-        if (portalRole === 'student') {
-          try { const st = await getDoc(doc(db, 'students', user.uid)); portalActive = st.exists() && st.data().status === 'active'; } catch (e) { console.warn('subscription lookup:', e); }
-        }
       }
-      if (window.lhRefreshAccess) window.lhRefreshAccess();
+      renderHeaderUser();
+      libRefreshAccess();
       const m = document.getElementById('studentPortalModal');
       if (m && !m.classList.contains('hidden')) refreshStudentView();
     }
@@ -3778,7 +3778,6 @@ addEventListener('hashchange',route);route()})();</script>
     const ACADEMY_TZ = 'Africa/Cairo';          // month boundaries for reports/targets
     let portalRole = null;
     let portalUser = null;
-    let portalActive = false;                    // student with an active subscription
     let tdata = null;                            // teacher dashboard data
     let tdMonth = null;                          // 'YYYY-MM' being viewed
     let tdAttOpen = null;                        // session id whose attendance panel is open
@@ -4843,6 +4842,93 @@ addEventListener('hashchange',route);route()})();</script>
       } catch (e) { console.warn(e); showToast('تعذر تحديث حالة التعويض.', 'error'); }
     };
 
+
+    // ---------- Interactive library access + header account button ----------
+    function libSubscribe(full) {
+      if (!db) return;
+      const mode = full ? 'full' : 'free';
+      if (libMode === mode) return;
+      libMode = mode;
+      libUnsubs.forEach(u => { try { u(); } catch (e) {} }); libUnsubs = [];
+      ['stories', 'mushafs', 'games'].forEach(c => { state[c] = []; });
+      if (!full && window.LH_PLATFORM) { renderLh(); return; }
+      ['stories', 'mushafs', 'games'].forEach((col) => {
+        const q = full ? collection(db, col) : query(collection(db, col), where('free', '==', true));
+        libUnsubs.push(onSnapshot(q, (snap) => {
+          state[col] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderLh();
+          if (isAdminUnlocked) lhAdminList();
+        }, (err) => { console.warn(col + ' listener:', err); renderLh(); }));
+      });
+    }
+    async function libRefreshAccess() {
+      let ok = false;
+      try {
+        if (isAdminUnlocked) ok = true;
+        else if (studentUser && portalRole === 'teacher') ok = true;
+        else if (studentUser && portalRole === 'student' && db) {
+          const s = await getDoc(doc(db, 'students', studentUser.uid));
+          ok = s.exists() && s.data().status === 'active';
+        }
+      } catch (e) { console.warn('library access check:', e); }
+      libAccess = ok; libChecked = true;
+      libSubscribe(ok);
+      renderHeaderUser();
+      libGateRender();
+    }
+    function libGateRender() {
+      const el = id => document.getElementById(id);
+      const a = el('libEnterLink');
+      if (a) {
+        a.href = libAccess ? 'library.html' : '#register';
+        a.textContent = libAccess ? sx('ادخل المكتبة التفاعلية والسبورة الذكية', 'Enter the interactive library & smart board')
+                                  : sx('اشترك لتفتح المكتبة كاملة', 'Subscribe to unlock the full library');
+      }
+      if (!window.LH_PLATFORM) return;
+      const g = el('libGate'), main = el('publicSite'); if (!g || !main) return;
+      main.classList.toggle('hidden', !libAccess);
+      g.classList.toggle('hidden', libAccess);
+      if (libAccess) return;
+      const btn = (cls, js, txt) => `<button type="button" onclick="${js}" class="w-full py-3 rounded-2xl font-bold text-sm transition-all ${cls}">${txt}</button>`;
+      const pri = 'bg-forest hover:bg-forest-light text-white shadow-md', sec = 'bg-cream hover:bg-cream-dark text-forest border border-gold/40';
+      let t, p, b = '';
+      if (!libChecked) { t = sx('جارٍ التحقق من حسابك…', 'Checking your account…'); p = ''; }
+      else if (studentUser && portalRole === 'student') {
+        t = sx('اشتراكك بانتظار التفعيل', 'Your subscription is awaiting activation');
+        p = sx('ستُفتح لك المكتبة التفاعلية فور تفعيل اشتراكك من إدارة الأكاديمية.', 'The library opens for you as soon as the academy activates your subscription.');
+        b = btn(pri, 'openStudentPortal()', sx('لوحتي', 'My dashboard')) + btn(sec, "location.href='index.html'", sx('الصفحة الرئيسية', 'Home'));
+      } else {
+        t = sx('المكتبة التفاعلية لمعلّمي أكاديمية القلم وطلابها', 'The interactive library for AL QALAM teachers and students');
+        p = sx('قصص وألعاب ومصاحف تفاعلية مع سبورة ذكية للحصص، تُفتح لك بعد الاشتراك وتسجيل الدخول بحسابك.', 'Interactive stories, games and mushafs with a smart board for lessons — unlocked after you subscribe and sign in.');
+        b = btn(pri, 'openStudentPortal()', sx('تسجيل الدخول', 'Sign in')) + btn(sec, "location.href='index.html#register'", sx('اشترك الآن', 'Subscribe now')) + btn(sec, "location.href='index.html'", sx('الصفحة الرئيسية', 'Home'));
+      }
+      el('libGateTitle').textContent = t; el('libGateText').textContent = p; el('libGateBtns').innerHTML = b;
+    }
+    function renderHeaderUser() {
+      const lb = document.getElementById('hdrLoginBtn'), ub = document.getElementById('hdrUserBtn'), menu = document.getElementById('hdrUserMenu');
+      if (!lb || !ub || !menu) return;
+      const signed = !!studentUser && (portalRole === 'teacher' || portalRole === 'student');
+      lb.classList.toggle('hidden', signed); ub.classList.toggle('hidden', !signed);
+      if (!signed) { menu.classList.add('hidden'); return; }
+      const isT = portalRole === 'teacher';
+      const nm = String((portalUser && portalUser.name) || studentUser.displayName || (studentUser.email || '').split('@')[0] || '').trim();
+      document.getElementById('hdrUserInit').textContent = (nm.charAt(0) || '•').toUpperCase();
+      document.getElementById('hdrUserName').textContent = nm.split(/\s+/).slice(0, 2).join(' ');
+      const it = 'flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-bold text-forest hover:bg-cream text-start transition-colors';
+      menu.innerHTML = `
+        <div class="px-4 py-3 border-b border-gold/20"><div class="text-sm font-bold text-forest truncate">${escapeHtml(nm)}</div><div class="text-[11px] font-bold text-gold-dark">${isT ? sx('معلم', 'Teacher') : sx('طالب', 'Student')}</div></div>
+        <button type="button" class="${it}" onclick="hdrGo()"><span>${isT ? '🗂️' : '📅'}</span>${isT ? sx('لوحة المعلم — التقارير والحصص', 'Teacher dashboard') : sx('لوحتي — حصصي ومواعيدي', 'My dashboard — sessions & schedule')}</button>
+        ${window.LH_PLATFORM ? `<a href="index.html" class="${it}"><span>🏠</span>${sx('الصفحة الرئيسية', 'Home')}</a>` : ''}
+        ${libAccess ? (window.LH_PLATFORM ? '' : `<a href="library.html" class="${it}"><span>📚</span>${sx('المكتبة التفاعلية', 'Interactive library')}</a>`)
+                    : `<div class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-charcoal/55"><span>🔒</span>${sx('المكتبة التفاعلية تُفتح بعد تفعيل الاشتراك', 'Library unlocks once your subscription is active')}</div>`}
+        <button type="button" class="${it} !text-red-700 border-t border-gold/15" onclick="hdrLogout()"><span>↩</span>${sx('تسجيل الخروج', 'Sign out')}</button>`;
+    }
+    window.hdrToggleMenu = function () { const m = document.getElementById('hdrUserMenu'); if (m) m.classList.toggle('hidden'); };
+    window.hdrGo = function () { const m = document.getElementById('hdrUserMenu'); if (m) m.classList.add('hidden'); openStudentPortal(); };
+    window.hdrLogout = function () { const m = document.getElementById('hdrUserMenu'); if (m) m.classList.add('hidden'); studentLogout(); };
+    document.addEventListener('click', (e) => { const m = document.getElementById('hdrUserMenu'); if (m && !m.classList.contains('hidden') && !e.target.closest('#hdrAuth')) m.classList.add('hidden'); });
+    setTimeout(() => { if (!libChecked) { libChecked = true; libGateRender(); } }, 12000);
+
     function setupAuthWatcher() {
       setPersistence(auth, browserLocalPersistence).catch(() => {});
       onAuthStateChanged(auth, async (user) => {
@@ -4867,6 +4953,7 @@ addEventListener('hashchange',route);route()})();</script>
     function setAdminState(ok) {
       const was = isAdminUnlocked;
       isAdminUnlocked = ok;
+      libRefreshAccess();
       armIdleLogout();
       if (ok && !was) {
         subscribeReviews(true);
@@ -6215,10 +6302,10 @@ addEventListener('hashchange',route);route()})();</script>
         l.forEach(x => { const c = lhCollOf(T, x); if (!c) { list.push(x); return; } if (!seen[c]) { seen[c] = { __f: 1, type: T, name: c, n: 0, first: x }; list.push(seen[c]); } seen[c].n++; });
       });
       if (inColl && !list.length) { lhColl = ''; return renderLh(); }
-      if (!window.LH_PLATFORM) { lhColl = ''; list = types.flatMap(T => lhSample(T).map(x => Object.assign({ __t: T }, x))); }
+      if (!window.LH_PLATFORM) list = types.flatMap(T => list.filter(x => (x.__f ? x.type : x.__t) === T).slice(0, 2));
       if (inColl) back = `<div class="col-span-full flex items-center gap-3 mb-1"><button type="button" onclick="LH.coll('', 'all')" class="px-4 py-2 rounded-full bg-white border border-gold/40 text-forest text-sm font-bold hover:bg-forest-50">${lhAr() ? '→ رجوع' : '← Back'}</button><h3 class="font-bold text-forest text-lg">📂 ${lhE(lhColl)}</h3></div>`;
       if (!list.length) { grid.innerHTML = `<div class="col-span-full text-center py-12 text-charcoal/60">${lhT('empty')}</div>`; return; }
-      grid.innerHTML = back + (inColl || (window.LH_PLATFORM && lhTab !== 'all') ? '' : `<button type="button" data-game onclick="${window.LH_PLATFORM ? 'openGames()' : 'LH.locked()'}" class="rounded-3xl border-4 border-gold bg-cream-light shadow-card p-4"><div style="display:flex;justify-content:center;gap:4px;height:170px;direction:ltr"><div class="lh-ch lh-c-boy" style="height:100%;width:30%;max-width:90px"></div><div class="lh-ch lh-c-teacher" style="height:100%;width:30%;max-width:90px"></div><div class="lh-ch lh-c-girl" style="height:100%;width:30%;max-width:90px"></div></div><h3 class="font-bold text-forest">مصنع الألعاب</h3><p class="text-xs">حروف وقرآن وقصص الأنبياء</p></button><button type="button" data-board onclick="${window.LH_PLATFORM ? 'openBoard()' : 'LH.locked()'}" class="text-start rounded-3xl overflow-hidden border-4 border-gold shadow-card hover:-translate-y-1 transition-all flex flex-col bg-cream-light"><div class="aspect-[4/3] flex items-center justify-center text-7xl" style="background:linear-gradient(#8fd3ff,#fff3b0)">🌞🌈</div><div class="p-4"><h3 class="font-bold text-forest text-base mb-1">سبورة القلم الذكية</h3><p class="text-xs text-charcoal/75">يومي، طقسي، حرفي، عددي، ورسمي. اجمع النجوم!</p></div></button>`) + list.map(x => {
+      grid.innerHTML = back + (inColl || (window.LH_PLATFORM && lhTab !== 'all') ? '' : `<button type="button" data-game onclick="openGames()" class="rounded-3xl border-4 border-gold bg-cream-light shadow-card p-4"><div style="display:flex;justify-content:center;gap:4px;height:170px;direction:ltr"><div class="lh-ch lh-c-boy" style="height:100%;width:30%;max-width:90px"></div><div class="lh-ch lh-c-teacher" style="height:100%;width:30%;max-width:90px"></div><div class="lh-ch lh-c-girl" style="height:100%;width:30%;max-width:90px"></div></div><h3 class="font-bold text-forest">مصنع الألعاب</h3><p class="text-xs">حروف وقرآن وقصص الأنبياء</p></button><button type="button" data-board onclick="openBoard()" class="text-start rounded-3xl overflow-hidden border-4 border-gold shadow-card hover:-translate-y-1 transition-all flex flex-col bg-cream-light"><div class="aspect-[4/3] flex items-center justify-center text-7xl" style="background:linear-gradient(#8fd3ff,#fff3b0)">🌞🌈</div><div class="p-4"><h3 class="font-bold text-forest text-base mb-1">سبورة القلم الذكية</h3><p class="text-xs text-charcoal/75">يومي، طقسي، حرفي، عددي، ورسمي. اجمع النجوم!</p></div></button>`) + list.map(x => {
         if (x.__f) return lhFolderCard(x);
         const T = x.__t, cta = { stories: 'read', mushafs: 'open', games: 'play' }[T];
         const emoji = T === 'games' ? (LH_GAME_ICON[x.kind] || '🎮') : LH_ICON[T];
@@ -6230,133 +6317,9 @@ addEventListener('hashchange',route);route()})();</script>
           <div class="p-4 flex-1 flex flex-col"><h3 class="font-bold text-forest text-base mb-1">${lhE(lhTitle(x))}</h3>
             ${lhDesc(x) ? `<p class="text-xs sm:text-sm text-charcoal/75 leading-relaxed mb-3">${lhE(lhDesc(x))}</p>` : ''}
             <span class="mt-auto inline-flex items-center gap-1 text-sm font-bold text-gold-dark group-hover:text-forest">${lhT(cta)} ${lhAr() ? '←' : '→'}</span></div></button>`;
-      }).join('') + lhTeaser(types);
+      }).join('');
     }
     LH.tab = (k) => { lhTab = k; lhColl = ''; renderLh(); };
-
-    // =========================== ACCESS: full library only for admin / teachers / active students ===========================
-    // Everyone else (visitors, students without an active subscription) sees a small sample (items marked "free", else the first two).
-    const lhHasAccess = () => !!(isAdminUnlocked || (studentUser && (portalRole === 'teacher' || (portalRole === 'student' && portalActive))));
-    function lhSample(T) { const all = lhItems(T), fr = all.filter(x => x.free === true); return fr.length ? fr : all.slice(0, 2); }
-    function lhIsSample(T, id) { return lhSample(T).some(x => x.id === id); }
-    window.lhHasAccess = lhHasAccess;
-    let lhUnsubs = [], lhListenFull = null;
-    window.lhListen = function () {
-      if (!db || typeof onSnapshot !== 'function') return;
-      const full = lhHasAccess();
-      if (lhListenFull === full) return;
-      lhListenFull = full;
-      lhUnsubs.forEach(u => { try { u(); } catch (e) { /* ignore */ } }); lhUnsubs = [];
-      ['stories', 'mushafs', 'games'].forEach((col) => {
-        // Visitors / non-subscribers: the query itself is limited to free samples (Firestore rules refuse anything else).
-        const ref = full ? collection(db, col) : query(collection(db, col), where('free', '==', true));
-        lhUnsubs.push(onSnapshot(ref, (snap) => {
-          state[col] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          renderLh();
-          if (isAdminUnlocked) lhAdminList();
-        }, (err) => { console.warn(col + ' listener:', err); renderLh(); }));
-      });
-    };
-    window.lhUserLabel = function () {
-      if (isAdminUnlocked) return lhAr() ? 'الإدارة' : 'Admin';
-      if (!studentUser) return '';
-      const n = String((portalUser && portalUser.name) || studentUser.displayName || String(studentUser.email || '').split('@')[0] || '').trim();
-      return n || (lhAr() ? 'حسابي' : 'My account');
-    };
-    window.lhRefreshAccess = function () {
-      window.LH_PLATFORM = lhHasAccess();
-      const l = window.lhUserLabel(), b = byId('studentPortalBtnLabel');
-      if (b) { b.textContent = l || (lhAr() ? 'دخول' : 'Sign in'); b.classList.toggle('max-w-[9rem]', !!l); b.classList.toggle('truncate', !!l); }
-      const isT = !!(isAdminUnlocked || (studentUser && portalRole === 'teacher')), t = byId('tpNavBtn');
-      if (t) { t.classList.toggle('hidden', !isT); t.classList.toggle('flex', isT); }
-      const r = byId('tpRoot'); if (r && !isT && !r.classList.contains('hidden')) TP.close();
-      if (window.lhListen) window.lhListen();
-      renderLh();
-    };
-    LH.subscribe = function () { const m = byId('lhLockModal'); if (m) m.classList.add('hidden'); const r = byId('register'); if (r) r.scrollIntoView({ behavior: 'smooth' }); };
-    LH.locked = function () {
-      let m = byId('lhLockModal');
-      if (!m) { m = document.createElement('div'); m.id = 'lhLockModal'; m.className = 'hidden fixed inset-0 z-[10000] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4'; m.onclick = (e) => { if (e.target === m) m.classList.add('hidden'); }; document.body.appendChild(m); }
-      const ar = lhAr(), notSub = !!studentUser && portalRole === 'student';
-      const msg = notSub ? (ar ? 'حسابك غير مفعّل كاشتراك حاليًا. تواصل مع الأكاديمية أو اشترك لتفتح كل القصص والمصاحف والألعاب والسبورة الذكية.' : 'Your account has no active subscription. Contact the academy or subscribe to unlock everything.')
-        : (ar ? 'ما تراه الآن عينة من المكتبة. اشترك معنا أو سجّل الدخول لتفتح كل القصص والمصاحف والألعاب والسبورة الذكية.' : 'You are viewing a sample. Subscribe or sign in to unlock all stories, mushafs, games and the smart board.');
-      m.innerHTML = `<div class="bg-white rounded-3xl shadow-card max-w-md w-full p-7 text-center border-2 border-gold" dir="${ar ? 'rtl' : 'ltr'}">
-        <div class="text-5xl mb-3">🔒</div>
-        <h3 class="font-calligraphy text-2xl font-bold text-forest mb-2">${ar ? 'المكتبة الكاملة للمشتركين' : 'The full library is for subscribers'}</h3>
-        <p class="text-sm text-charcoal/75 leading-relaxed mb-5">${msg}</p>
-        <div class="flex flex-col sm:flex-row gap-2 justify-center">
-          <button type="button" onclick="LH.subscribe()" class="px-5 py-2.5 rounded-full bg-forest text-white font-bold text-sm">${ar ? 'اشترك الآن' : 'Subscribe now'}</button>
-          ${notSub ? '' : `<button type="button" onclick="byId('lhLockModal').classList.add('hidden');openStudentPortal()" class="px-5 py-2.5 rounded-full bg-white border border-forest text-forest font-bold text-sm">${ar ? 'تسجيل الدخول' : 'Sign in'}</button>`}
-          <button type="button" onclick="byId('lhLockModal').classList.add('hidden')" class="px-5 py-2.5 rounded-full bg-cream text-forest font-bold text-sm">${ar ? 'لاحقًا' : 'Later'}</button></div></div>`;
-      m.classList.remove('hidden');
-    };
-    function lhTeaser(types) {
-      if (window.LH_PLATFORM) return '';
-      const ar = lhAr();
-      const cards = [0, 1, 2].map(() => `<button type="button" onclick="LH.locked()" class="text-start bg-cream-light rounded-3xl overflow-hidden border border-gold/30 shadow-card flex flex-col"><div class="relative aspect-[4/3] bg-gradient-to-br from-forest to-forest-light flex items-center justify-center text-6xl"><span class="opacity-40">✨</span><span class="absolute inset-0 flex items-center justify-center text-5xl bg-black/40">🔒</span></div><div class="p-4"><h3 class="font-bold text-forest text-base">${ar ? 'محتوى للمشتركين' : 'Subscribers only'}</h3></div></button>`).join('');
-      return cards + `<div class="col-span-full rounded-3xl border-2 border-dashed border-gold bg-white p-6 text-center">
-        <p class="font-bold text-forest mb-1">${ar ? '🔒 هذه عينة فقط — باقي المكتبة للمشتركين' : '🔒 This is only a sample — the rest is for subscribers'}</p>
-        <p class="text-sm text-charcoal/70 mb-4">${ar ? 'اشترك معنا لتفتح كل القصص والمصاحف والألعاب والسبورة الذكية.' : 'Subscribe to unlock every story, mushaf, game and the smart board.'}</p>
-        <div class="flex flex-wrap gap-2 justify-center"><button type="button" onclick="LH.subscribe()" class="px-5 py-2.5 rounded-full bg-forest text-white font-bold text-sm">${ar ? 'اشترك الآن' : 'Subscribe now'}</button><button type="button" onclick="openStudentPortal()" class="px-5 py-2.5 rounded-full bg-white border border-forest text-forest font-bold text-sm">${ar ? 'تسجيل الدخول' : 'Sign in'}</button></div></div>`;
-    }
-
-    // =========================== TEACHER PLATFORM: one clean screen to teach from and share on Meet / Zoom ===========================
-    const TP = window.TP = { type: 'all', q: '', queue: [], qi: -1 };
-    try { TP.queue = JSON.parse(localStorage.getItem('tpQueue') || '[]').filter(a => Array.isArray(a) && a.length === 2); } catch (e) { TP.queue = []; }
-    const tpSave = () => { try { localStorage.setItem('tpQueue', JSON.stringify(TP.queue)); } catch (e) { /* ignore */ } };
-    TP.open = function () {
-      if (!(isAdminUnlocked || (studentUser && portalRole === 'teacher'))) {
-        showToast(lhAr() ? 'منصة المعلم للمعلمين فقط. سجّل الدخول بحساب معلم.' : 'The teacher platform is for teachers only.', 'error');
-        if (!studentUser && window.openStudentPortal) window.openStudentPortal();
-        return;
-      }
-      byId('tpRoot').classList.remove('hidden'); document.body.style.overflow = 'hidden'; TP.render();
-    };
-    TP.close = function () { const r = byId('tpRoot'); if (r) r.classList.add('hidden'); document.body.style.overflow = ''; if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); };
-    TP.full = function () { const d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (d.requestFullscreen) d.requestFullscreen().catch(() => {}); };
-    TP.setType = (t) => { TP.type = t; TP.render(); };
-    TP.search = (v) => { TP.q = String(v || '').trim().toLowerCase(); TP.grid(); };
-    TP.go = (T, id) => LH.open(T, id);
-    TP.toggleQ = (T, id) => { const i = TP.queue.findIndex(a => a[0] === T && a[1] === id); if (i >= 0) TP.queue.splice(i, 1); else TP.queue.push([T, id]); tpSave(); TP.render(); };
-    TP.unq = (i) => { TP.queue.splice(i, 1); TP.qi = -1; tpSave(); TP.render(); };
-    TP.clearQ = () => { TP.queue = []; TP.qi = -1; tpSave(); TP.render(); };
-    TP.playQ = (i) => { const a = TP.queue[i]; if (!a) return; TP.qi = i; LH.open(a[0], a[1]); TP.render(); };
-    TP.nextQ = () => { if (TP.queue.length) TP.playQ((TP.qi + 1) % TP.queue.length); };
-    TP.portal = () => { TP.close(); if (window.openStudentPortal) window.openStudentPortal(); };
-    TP.grid = function () {
-      const g = byId('tpGrid'); if (!g) return;
-      const all = ['stories', 'mushafs', 'games'].flatMap(T => lhItems(T).map(x => Object.assign({ __t: T }, x)));
-      const l = all.filter(x => (TP.type === 'all' || x.__t === TP.type) && (!TP.q || ((x.titleAr || '') + ' ' + (x.titleEn || '') + ' ' + (lhCollOf(x.__t, x) || '')).toLowerCase().includes(TP.q)));
-      g.innerHTML = l.length ? l.map(x => {
-        const inQ = TP.queue.some(a => a[0] === x.__t && a[1] === x.id), emoji = x.__t === 'games' ? (LH_GAME_ICON[x.kind] || '🎮') : LH_ICON[x.__t];
-        return `<div class="flex items-center gap-3 bg-white rounded-2xl border border-gold/30 p-3 shadow-sm"><button type="button" onclick="TP.go('${x.__t}','${lhE(x.id)}')" class="flex-1 min-w-0 flex items-center gap-3 text-start"><span class="w-12 h-12 shrink-0 rounded-xl bg-forest text-2xl flex items-center justify-center">${lhE(x.icon || emoji)}</span><span class="min-w-0"><span class="block font-bold text-forest text-sm truncate">${lhE(lhTitle(x))}</span><span class="block text-[11px] text-charcoal/60 truncate">${lhE(lhCollOf(x.__t, x) || lhT(x.__t))}</span></span></button><button type="button" onclick="TP.toggleQ('${x.__t}','${lhE(x.id)}')" aria-label="قائمة الحصة" class="w-9 h-9 shrink-0 rounded-xl font-bold ${inQ ? 'bg-gold text-forest-dark' : 'bg-cream text-forest'}">${inQ ? '✓' : '＋'}</button></div>`;
-      }).join('') : '<p class="col-span-full text-center py-10 text-charcoal/60">لا توجد نتائج.</p>';
-    };
-    TP.render = function () {
-      const r = byId('tpRoot'); if (!r) return;
-      const tabs = [['all', '✨ الكل'], ['stories', '📖 القصص'], ['mushafs', '🕌 المصاحف'], ['games', '🎮 الألعاب']].map(([k, l]) => `<button type="button" onclick="TP.setType('${k}')" class="px-4 py-2 rounded-full text-sm font-bold border ${TP.type === k ? 'bg-forest text-white border-forest' : 'bg-white text-forest border-gold/40'}">${l}</button>`).join('');
-      const q = TP.queue.map((a, i) => { const x = lhFind(a[0], a[1]); if (!x) return ''; return `<div class="flex items-center gap-2 rounded-xl border border-gold/30 p-2 ${TP.qi === i ? 'bg-gold/30' : 'bg-white'}"><span class="w-6 text-center text-xs font-bold text-forest">${i + 1}</span><button type="button" onclick="TP.playQ(${i})" class="flex-1 min-w-0 text-start text-sm font-bold text-forest truncate">${lhE(lhTitle(x))}</button><button type="button" onclick="TP.unq(${i})" aria-label="حذف" class="w-7 h-7 rounded-lg bg-red-50 text-red-700 text-xs font-bold">✕</button></div>`; }).join('') || '<p class="text-xs text-charcoal/60 py-2">اضغط ＋ بجانب أي محتوى لإضافته إلى قائمة حصتك بالترتيب.</p>';
-      const btn = 'px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-bold';
-      r.innerHTML = `<div class="sticky top-0 z-10 bg-forest text-white shadow-md"><div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-2">
-          <div class="flex items-center gap-2 me-auto"><span class="text-2xl" aria-hidden="true">🧑‍🏫</span><div><div class="font-calligraphy text-xl font-bold leading-tight">منصة المعلم</div><div class="text-[11px] text-gold-light">${lhE(window.lhUserLabel())}</div></div></div>
-          <button type="button" onclick="WB.open()" class="px-3.5 py-2 rounded-xl bg-emerald-400 text-forest-dark text-sm font-extrabold">🖍️ السبورة الذكية</button>
-          <button type="button" onclick="openGames()" class="${btn}">🎮 مصنع الألعاب</button>
-          <button type="button" onclick="TP.full()" class="${btn}">🖥️ ملء الشاشة</button>
-          <button type="button" onclick="TP.close()" class="${btn}">✕ إغلاق</button></div></div>
-        <div class="max-w-7xl mx-auto p-4 grid lg:grid-cols-[1fr_340px] gap-5">
-          <div><div class="flex flex-wrap items-center gap-2 mb-3">${tabs}<input type="search" value="${lhE(TP.q)}" oninput="TP.search(this.value)" placeholder="ابحث بالاسم..." class="${lhInp} sm:max-w-xs sm:ms-auto" /></div>
-            <div id="tpGrid" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-3"></div></div>
-          <aside class="space-y-4">
-            <div class="rounded-2xl bg-cream-light border border-gold/40 p-4"><div class="flex items-center justify-between mb-2"><h3 class="font-bold text-forest">📋 قائمة الحصة</h3>${TP.queue.length ? '<button type="button" onclick="TP.clearQ()" class="text-xs font-bold text-red-700">مسح</button>' : ''}</div>
-              <div class="space-y-1.5">${q}</div>${TP.queue.length ? '<button type="button" onclick="TP.nextQ()" class="mt-3 w-full py-2.5 rounded-xl bg-forest text-white text-sm font-bold">▶ ابدأ / التالي</button>' : ''}</div>
-            <div class="rounded-2xl bg-white border border-gold/40 p-4 text-sm leading-relaxed"><h3 class="font-bold text-forest mb-2">📡 المشاركة في الحصة</h3>
-              <p class="mb-2"><b>Google Meet:</b> «تقديم الآن» ← «علامة تبويب» ← اختر هذا التبويب ← فعّل «مشاركة صوت علامة التبويب».</p>
-              <p class="mb-2"><b>Zoom:</b> «Share Screen» ← «Advanced» ← «Chrome Tab» ← فعّل «Share sound».</p>
-              <p class="text-xs text-charcoal/70">افتح القصة أو المصحف أو السبورة من هذه الصفحة نفسها لتبقى كل الأدوات داخل التبويب المشارَك.</p>
-              <button type="button" onclick="TP.portal()" class="mt-3 w-full py-2.5 rounded-xl bg-gold/25 hover:bg-gold/40 text-forest-dark text-sm font-bold">📤 ركن المعلم — أرسل الدرس لشاشة الطالب</button></div>
-          </aside></div>`;
-      TP.grid();
-    };
 
     // =========================== PUBLIC: modal shell ===========================
     let lhCur = null, lhAudio = null;
@@ -6370,7 +6333,6 @@ addEventListener('hashchange',route);route()})();</script>
     };
     LH.open = function (type, id) {
       const x = lhFind(type, id); if (!x) return;
-      if (!window.LH_PLATFORM && !lhIsSample(type, id)) return LH.locked();
       if (x.builtin) { window.openFunHubLegacy(x.builtin === 'kids' ? 'kids' : undefined); return; }
       lhCur = { type, id }; LH.stop();
       byId('lhModalTitle').textContent = lhTitle(x);
@@ -7419,7 +7381,7 @@ addEventListener('hashchange',route);route()})();</script>
       st.textContent = '@keyframes wbFall{from{transform:translateY(-10%) rotate(0)}to{transform:translateY(115vh) rotate(540deg)}}@keyframes wbPop{0%{transform:scale(.2);opacity:0}30%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:0}}#wbModal button{touch-action:manipulation}#wbModal .wbb{padding:.35rem .6rem;border-radius:.7rem;font-weight:700;font-size:.8rem;background:rgba(255,255,255,.12);color:#fff;white-space:nowrap}#wbModal .wbb.on{background:#d4af37;color:#1a2e24}#wbModal ::-webkit-scrollbar{height:4px}';
       document.head.appendChild(st);
       const d = document.createElement('div'); d.id = 'wbModal'; d.dir = 'rtl';
-      d.className = 'hidden fixed inset-0 z-[9500] flex flex-col bg-slate-900 text-white';
+      d.className = 'hidden fixed inset-0 flex flex-col bg-slate-900 text-white';
       d.style.zIndex = 9990;
       d.innerHTML = `
         <div class="flex items-center gap-2 px-2 py-1.5 bg-slate-800 overflow-x-auto">
@@ -7480,7 +7442,6 @@ addEventListener('hashchange',route);route()})();</script>
       b.style.width = bw + 'px'; b.style.height = (bw * 9 / 16) + 'px';
     }
     WB.open = function () {
-      if (!window.LH_PLATFORM) return LH.locked();
       wbBuild();
       const sel = wbEl('Stu'), src = byId('tcStu');
       sel.innerHTML = src ? src.innerHTML : '<option value="">—</option>'; if (src) sel.value = src.value;
@@ -7684,6 +7645,7 @@ addEventListener('hashchange',route);route()})();</script>
         { k: 'cast', l: 'الشخصيات الكرتونية', t: 'sel', opts: Object.entries(LH_CAST).map(([k, v]) => [k, v[0]]), show: ['dialog'], by: 'style' },
         { k: 'bg', l: 'الخلفية الافتراضية للقصة', t: 'sel', opts: [['', 'حسب كل صفحة / بدون']].concat(LH_SC.keys.map(k => [k, LH_SC.label(k)])) },
         { k: 'certOn', l: 'إصدار شهادة تلقائيًا عند الإكمال؟', t: 'sel', opts: [['no', 'لا'], ['yes', 'نعم — شهادة بـ QR للتحقق']] },
+        { k: 'free', l: 'مفتوح لزوار الموقع (يظهر في الصفحة الرئيسية)؟', t: 'sel', opts: [['no', 'لا — للمعلمين والمشتركين فقط'], ['yes', 'نعم — مفتوح للجميع']] },
         { k: 'minSec', l: 'أقل وقت تفاعل فعلي لاحتساب الإنجاز (ثانية)', t: 'num', def: 30 }, { k: 'passPct', l: 'نسبة النجاح في أسئلة القصة %', t: 'num', def: 60 },
         { k: 'descAr', l: 'وصف مختصر', t: 'text', full: 1 }, { k: 'audioUrl', l: 'رابط تسجيل صوتي للقصة (اختياري mp3)', t: 'url', ltr: 1, full: 1 },
         { k: 'pagesText', l: 'صفحات القصة *', t: 'area', rows: 9, full: 1, req: 1, help: 'افصل بين الصفحات بسطر فيه --- فقط. لإضافة صورة للصفحة اكتب في أول سطرها: img: https://رابط-الصورة — ولاختيار خلفية اكتب: bg:desert (وتبقى للصفحات التالية حتى تغيّرها). الخلفيات: ' + LH_SC.keys.map(k => k + ' = ' + LH_SC.label(k)).join('، ') },
@@ -7693,6 +7655,7 @@ addEventListener('hashchange',route);route()})();</script>
         { k: 'cover', l: 'رابط صورة الغلاف (اتركه فارغًا لتظهر واجهة المصحف المرسومة)', t: 'url', ltr: 1 }, { k: 'kind', l: 'نوع المصحف', t: 'sel', opts: [['api', 'مصحف المدينة صفحة بصفحة (نص + صوت تلقائي)'], ['images', 'صفحات مصوّرة (صور)'], ['pdf', 'ملف PDF']] },
         { k: 'descAr', l: 'وصف مختصر', t: 'text', full: 1 },
         { k: 'certOn', l: 'إصدار شهادة تلقائيًا عند الإكمال؟', t: 'sel', opts: [['no', 'لا'], ['yes', 'نعم — شهادة بـ QR للتحقق']] },
+        { k: 'free', l: 'مفتوح لزوار الموقع (يظهر في الصفحة الرئيسية)؟', t: 'sel', opts: [['no', 'لا — للمعلمين والمشتركين فقط'], ['yes', 'نعم — مفتوح للجميع']] },
         { k: 'minSec', l: 'أقل وقت تفاعل فعلي لاحتساب الإنجاز (ثانية)', t: 'num', def: 60 },
         { k: 'reciter', l: 'القارئ', t: 'sel', opts: LH_RECITERS, show: ['api'] }, { k: 'translation', l: 'الترجمة (اختياري)', t: 'sel', opts: LH_TRANS, show: ['api'] },
         { k: 'imagesText', l: 'روابط صور الصفحات', t: 'area', rows: 6, full: 1, ltr: 1, show: ['images'], help: 'إما رابط في كل سطر بالترتيب، أو رابط واحد فيه {nnn} لتوليد كل الصفحات تلقائيًا، مثال: https://موقعك/madinah/{nnn}.png' },
@@ -7704,6 +7667,7 @@ addEventListener('hashchange',route);route()})();</script>
         { k: 'collection', l: 'اسم المجموعة (الافتراضي: ألعاب تعليمية)', t: 'text' },
         { k: 'descAr', l: 'وصف مختصر', t: 'text', full: 1 },
         { k: 'certOn', l: 'إصدار شهادة تلقائيًا عند الإكمال؟', t: 'sel', opts: [['no', 'لا'], ['yes', 'نعم — شهادة بـ QR للتحقق']] },
+        { k: 'free', l: 'مفتوح لزوار الموقع (يظهر في الصفحة الرئيسية)؟', t: 'sel', opts: [['no', 'لا — للمعلمين والمشتركين فقط'], ['yes', 'نعم — مفتوح للجميع']] },
         { k: 'minSec', l: 'أقل وقت تفاعل فعلي لاحتساب الإنجاز (ثانية)', t: 'num', def: 20 }, { k: 'passPct', l: 'نسبة النجاح في الاختبار %', t: 'num', def: 60 },
         { k: 'quizText', l: 'الأسئلة', t: 'area', rows: 8, full: 1, show: ['quiz'], help: 'السؤال في سطر، تحته الاختيارات كل واحد في سطر، و * قبل الصحيح. سطر فارغ بين الأسئلة.' },
         { k: 'pairsText', l: 'الأزواج', t: 'area', rows: 8, full: 1, show: ['match', 'memory'], help: 'كل زوج في سطر بهذا الشكل: الكلمة | ما يناسبها (حد أقصى 8 أزواج)' },
@@ -7732,9 +7696,10 @@ addEventListener('hashchange',route);route()})();</script>
             <span id="lhEditBanner" class="hidden px-3 py-1 rounded-full bg-gold/20 text-forest text-xs font-bold"></span></div>
           <form id="lhForm" onsubmit="LH.save(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3"><input type="hidden" id="lhEditId" />${fields}
             <div class="grid grid-cols-2 gap-3 sm:col-span-2"><div><label class="block text-xs font-bold text-forest mb-1" for="lhf_order">الترتيب (رقم أصغر يظهر أولًا)</label><input type="number" id="lhf_order" class="${lhInp}" /></div>
-              <label class="flex items-center gap-2 text-sm font-bold text-forest mt-5"><input type="checkbox" id="lhf_hidden" class="w-4 h-4" /> إخفاء من الموقع</label><label class="flex items-center gap-2 text-sm font-bold text-forest mt-2"><input type="checkbox" id="lhf_free" class="w-4 h-4" /> ⭐ عينة مجانية (تظهر للزوّار وغير المشتركين)</label></div>
+              <label class="flex items-center gap-2 text-sm font-bold text-forest mt-5"><input type="checkbox" id="lhf_hidden" class="w-4 h-4" /> إخفاء من الموقع</label></div>
             <div class="flex gap-2 sm:col-span-2"><button type="submit" id="lhSubmit" class="flex-1 py-2.5 rounded-xl bg-forest hover:bg-forest-light text-white font-bold text-sm">حفظ</button>
               <button type="button" onclick="LH.reset()" class="px-3 py-2.5 rounded-xl bg-cream hover:bg-cream-dark text-forest font-bold text-xs">إلغاء</button></div></form>
+          <button type="button" onclick="LH.autoFree()" class="px-4 py-2 rounded-xl bg-forest/10 hover:bg-forest/20 text-forest text-xs font-bold">✨ فتح أول عنصرين من كل قسم لزوار الموقع</button>
           ${lhAdm === 'stories' ? '<button type="button" onclick="LH.importProphets()" class="px-4 py-2 rounded-xl bg-gold/25 hover:bg-gold/40 text-forest-dark text-xs font-bold">⬇ إضافة قصص الأنبياء الـ25 الجاهزة (حوارية بالشخصيات والخلفيات)</button>' : ''}
           ${state[lhAdm].length ? '' : '<p class="text-[11px] text-gold-dark font-bold">الموقع يعرض الآن أمثلة تجريبية، وستختفي تلقائيًا بمجرد إضافة أول عنصر حقيقي.</p>'}
         </div><div id="lhAdminList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4"></div>`;
@@ -7748,20 +7713,31 @@ addEventListener('hashchange',route);route()})();</script>
       l.innerHTML = [...state[lhAdm]].sort((a, b) => ((Number(a.order) || 0) - (Number(b.order) || 0)) || ((b.createdAtMs || 0) - (a.createdAtMs || 0))).map(x => `
         <div class="bg-white rounded-2xl p-4 border border-gold/30 shadow-sm flex flex-col justify-between gap-3 ${x.hidden ? 'opacity-60' : ''}">
           <div><div class="font-bold text-forest text-sm">${lhE(x.titleAr)}</div>
-            <div class="text-xs text-gold-dark font-bold">${x.kind ? lhE(lhT('k_' + x.kind)) : lhE(lhT('story'))}${x.hidden ? ' • مخفي' : ''}${x.free ? ' • ⭐ عينة' : ''}</div></div>
+            <div class="text-xs text-gold-dark font-bold">${x.kind ? lhE(lhT('k_' + x.kind)) : lhE(lhT('story'))}${x.hidden ? ' • مخفي' : ''}${x.free ? ' • مفتوح للزوار' : ''}</div></div>
           <div class="flex items-center gap-2 pt-2 border-t border-gold/15">
             <button type="button" onclick="LH.open('${lhAdm}','${lhE(x.id)}')" class="px-3 py-1.5 rounded-xl bg-gold/20 text-forest-dark text-xs font-bold">معاينة</button>
             <button type="button" onclick="LH.edit('${lhE(x.id)}')" class="flex-1 py-1.5 rounded-xl bg-cream hover:bg-forest hover:text-white text-forest text-xs font-bold">تعديل</button>
             <button type="button" onclick="LH.del('${lhE(x.id)}')" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold">حذف</button></div></div>`).join('');
     }
+    LH.autoFree = async function () {
+      if (!confirm('سيتم فتح أول عنصرين ظاهرين من كل قسم (القصص، المصاحف، الألعاب) لزوار الموقع. متابعة؟')) return;
+      let n = 0;
+      try {
+        for (const k of ['stories', 'mushafs', 'games']) {
+          const arr = [...state[k]].filter(x => !x.hidden).sort((a, b) => ((Number(a.order) || 0) - (Number(b.order) || 0)) || ((b.createdAtMs || 0) - (a.createdAtMs || 0))).slice(0, 2);
+          for (const x of arr) { if (x.free) continue; await saveItem(k, k, Object.assign({}, x, { free: true })); n++; }
+        }
+        showToast(n ? 'تم فتح ' + n + ' عناصر للزوار.' : 'العناصر الأولى مفتوحة بالفعل.');
+      } catch (e) { console.error(e); showToast('تعذر التحديث — تأكد من نشر قواعد Firestore الجديدة.', 'error'); }
+    };
     LH.reset = function () {
       const f = byId('lhForm'); if (!f) return; f.reset(); byId('lhEditId').value = ''; byId('lhEditBanner').classList.add('hidden'); byId('lhSubmit').textContent = 'حفظ'; LH.vis();
     };
     LH.edit = function (id) {
       const x = state[lhAdm].find(v => v.id === id); if (!x) return;
       byId('lhEditId').value = x.id;
-      LH_FIELDS[lhAdm].forEach(f => { byId('lhf_' + f.k).value = f.k === 'certOn' ? (x.certOn ? 'yes' : 'no') : (x[f.k] || (f.t === 'sel' ? f.opts[0][0] : '')); });
-      byId('lhf_order').value = x.order ?? ''; byId('lhf_hidden').checked = !!x.hidden; byId('lhf_free').checked = !!x.free;
+      LH_FIELDS[lhAdm].forEach(f => { byId('lhf_' + f.k).value = f.k === 'certOn' ? (x.certOn ? 'yes' : 'no') : f.k === 'free' ? (x.free ? 'yes' : 'no') : (x[f.k] || (f.t === 'sel' ? f.opts[0][0] : '')); });
+      byId('lhf_order').value = x.order ?? ''; byId('lhf_hidden').checked = !!x.hidden;
       const b = byId('lhEditBanner'); b.textContent = '✏️ جاري تعديل: ' + x.titleAr; b.classList.remove('hidden');
       byId('lhSubmit').textContent = 'حفظ التعديلات'; LH.vis(); highlightEditCard('lhFormCard');
     };
@@ -7771,9 +7747,10 @@ addEventListener('hashchange',route);route()})();</script>
     };
     LH.save = async function (e) {
       e.preventDefault(); const editId = byId('lhEditId').value, ex = editId ? state[lhAdm].find(v => v.id === editId) : null;
-      const d = { id: editId || ('lh_' + Date.now()), createdAtMs: ex ? (ex.createdAtMs || Date.now()) : Date.now(), order: Number(byId('lhf_order').value) || 0, hidden: byId('lhf_hidden').checked, free: byId('lhf_free').checked };
+      const d = { id: editId || ('lh_' + Date.now()), createdAtMs: ex ? (ex.createdAtMs || Date.now()) : Date.now(), order: Number(byId('lhf_order').value) || 0, hidden: byId('lhf_hidden').checked };
       LH_FIELDS[lhAdm].forEach(f => { d[f.k] = byId('lhf_' + f.k).value.trim(); if (f.t === 'num') d[f.k] = Number(d[f.k]) > 0 ? Math.min(100000, Number(d[f.k])) : f.def; });
       d.certOn = d.certOn === 'yes';
+      d.free = d.free === 'yes';
       const bad = (m) => { showToast(m, 'error'); return false; };
       if (!d.titleAr) return bad('اكتب العنوان.');
       for (const f of LH_FIELDS[lhAdm]) if (f.t === 'url' && d[f.k] && !isHttpUrl(d[f.k])) return bad('الروابط يجب أن تبدأ بـ https://');
@@ -9832,6 +9809,5 @@ const one=(n,en)=>{if(en){const t=tr(n.nodeValue);if(t!==n.nodeValue){O.set(n,[n
 Object.assign(D,{"مشمس": "Sunny", "غائم": "Cloudy", "ممطر": "Rainy", "عاصف": "Windy", "بارد": "Cold", "سعيد": "Happy", "هادئ": "Calm", "نعسان": "Sleepy", "حزين": "Sad", "غاضب": "Angry", "اكتب فوق الحروف الباهتة": "Trace over the faded letters", "اكتب حرفاً أولاً": "Type a letter first", "ابدأ التتبع أولاً": "Start tracing first", "🏆 أحسنت يا بطل!": "🏆 Well done, champion!", "عجلة الأسماء": "Name wheel", "دوّر": "Spin", "اكتب كل اسم في سطر": "One name per line", "المؤقت": "Timer", "⏰ انتهى الوقت": "⏰ Time is up", "🎁 ماذا خلف الستارة؟": "🎁 What is behind the curtain?", "افتح الستارة": "Open the curtain", "خط مستقيم": "Line", "أسد 🦁": "Lion 🦁", "بطة 🦆": "Duck 🦆", "تفاحة 🍎": "Apple 🍎", "ثعلب 🦊": "Fox 🦊", "جمل 🐪": "Camel 🐪", "حصان 🐎": "Horse 🐎", "خروف 🐑": "Sheep 🐑", "دب 🐻": "Bear 🐻", "ذرة 🌽": "Corn 🌽", "رمان 🔴": "Pomegranate 🔴", "زرافة 🦒": "Giraffe 🦒", "سمكة 🐟": "Fish 🐟", "شمس ☀️": "Sun ☀️", "صاروخ 🚀": "Rocket 🚀", "ضفدع 🐸": "Frog 🐸", "طائرة ✈️": "Plane ✈️", "ظرف ✉️": "Envelope ✉️", "عنب 🍇": "Grapes 🍇", "غزال 🦌": "Deer 🦌", "فيل 🐘": "Elephant 🐘", "قمر 🌙": "Moon 🌙", "كتاب 📕": "Book 📕", "ليمون 🍋": "Lemon 🍋", "موز 🍌": "Banana 🍌", "نحلة 🐝": "Bee 🐝", "هلال 🌙": "Crescent 🌙", "وردة 🌹": "Rose 🌹", "يد ✋": "Hand ✋"});const run=()=>{const en=document.documentElement.lang.startsWith('en');const md=document.getElementById('mDate'),dt=new Date().toLocaleDateString(en?'en-GB':'ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});if(md&&md.textContent!==dt)md.textContent=dt;document.querySelectorAll('#board,#gm,[data-board],[data-game],.nav-desk,a[href="library.html"]').forEach(r=>{const w=document.createTreeWalker(r,4);let n;while(n=w.nextNode())one(n,en);
 r.querySelectorAll('[placeholder]').forEach(i=>{i.dataset.ar??=i.placeholder;i.placeholder=en?D[i.dataset.ar]||i.dataset.ar:i.dataset.ar});if(r.id==='board'||r.id==='gm')r.dir=en?'ltr':'rtl'})};
 let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;run()})}).observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['lang']});run()})();</script>
-<div id="tpRoot" class="hidden fixed inset-0 z-[9000] overflow-y-auto bg-cream" dir="rtl"></div>
 </body>
 </html>
