@@ -796,16 +796,61 @@
     <!-- ===================================================================== -->
     <section id="hub" class="py-16 lg:py-24 islamic-pattern border-y border-gold/25">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center max-w-3xl mx-auto mb-8">
-          <span id="lhBadge" class="inline-block px-3.5 py-1 rounded-full bg-forest-50 text-forest text-xs font-bold tracking-wide mb-3 border border-forest/10">المنصة التفاعلية</span>
-          <h2 id="lhTitle" class="font-calligraphy text-3xl sm:text-4xl font-bold text-forest mb-3">تعلّم بالمتعة مع أكاديمية القلم</h2>
-          <p id="lhSub" class="text-sm sm:text-base text-charcoal/75"></p>
+        <!-- عناصر قديمة مخفية: الحفاظ على الـ ids حتى لا تتعطل دوال الصفحة -->
+        <div style="display:none"><span id="lhBadge"></span><h2 id="lhTitle"></h2><p id="lhSub"></p><div id="lhTabs"></div><div id="lhGrid" data-teaser></div></div>
+        <div id="libCard" class="lib-card" role="link" tabindex="0" data-locked="true" aria-label="المكتبة التفاعلية">
+          <span class="lib-corner lib-c1"></span><span class="lib-corner lib-c2"></span><span class="lib-corner lib-c3"></span><span class="lib-corner lib-c4"></span>
+          <div class="lib-logo"><svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%"><path d="M88 14C76 18 57 35 46 58C43 64 41 70 39 76L33 88L24 98L37 91L48 80C56 76 68 65 77 52C74 52 70 53 67 54C75 46 84 34 89 22C90 18 91 13 88 14Z" fill="#143B2B"/><path d="M84 20C68 38 49 63 31 92" stroke="#F7F4EB" stroke-width="2" stroke-linecap="round"/><path d="M26 64L40 72L35 84L20 76L26 64Z" fill="#143B2B" stroke="#F7F4EB" stroke-width="1.5" stroke-linejoin="round"/><path d="M50 75L64 73L60 88L46 86L50 75Z" fill="#143B2B" stroke="#F7F4EB" stroke-width="1.5" stroke-linejoin="round"/><circle cx="21" cy="100" r="3.5" fill="#143B2B"/><path d="M24 101C36 102 44 94 55 96C66 98 78 90 95 83" stroke="#143B2B" stroke-width="3.5" stroke-linecap="round"/><path d="M26 101C38 102 46 95 57 97C67 99 78 91 93 85" stroke="#C5A059" stroke-width="1.2" stroke-linecap="round" opacity="0.8"/></svg></div>
+          <div class="lib-kicker">أكاديمية القلم</div>
+          <h2 class="lib-title font-calligraphy">المكتبة التفاعلية</h2>
+          <p class="lib-sub">قصص وألعاب ومصاحف تفاعلية، مع السبورة الذكية للحصص — كل شيء في مكان واحد</p>
+          <div class="lib-chips"><span>📖 قصص</span><span>🎮 ألعاب</span><span>🕌 مصحف</span><span>🖍️ سبورة ذكية</span></div>
+          <div class="lib-lock" id="libLockNote">🔒 مخصّصة للمشتركين فقط</div>
+          <a id="libEnterLink" href="#register" class="lib-cta">اشترك لتفتح المكتبة كاملة</a>
         </div>
-        <div id="lhTabs" class="flex flex-wrap justify-center gap-2 mb-8"></div>
-        <div id="lhGrid" data-teaser class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
-<div style="text-align:center;margin-top:2rem"><a id="libEnterLink" href="library.html" style="display:inline-block;padding:14px 30px;border-radius:999px;background:#0F4D31;color:#fff;font-weight:700">ادخل المنصة التفاعلية والسبورة الذكية</a></div>
-<style>#lhTabs{display:none!important}</style>
-<script>document.getElementById('lhGrid').addEventListener('click',e=>{if(e.target.closest('button')){e.stopPropagation();e.preventDefault();location.href=e.target.closest('[data-board]')?'library.html#board':e.target.closest('[data-game]')?'library.html#games':'library.html'}},true)</script>
+        <style>
+          #lhTabs{display:none!important}
+          .lib-card{position:relative;width:min(100%,460px);aspect-ratio:1/1;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55rem;padding:1.5rem 1.4rem;text-align:center;border-radius:2rem;background:linear-gradient(160deg,#fffdf6 0%,#f7f4eb 55%,#efe6cf 100%);border:2px solid #C5A059;box-shadow:0 18px 50px -12px rgba(20,59,43,.35),inset 0 0 0 7px #fffdf6,inset 0 0 0 8px rgba(197,160,89,.55);cursor:pointer;transition:transform .25s,box-shadow .25s}
+          .lib-card:hover{transform:translateY(-4px);box-shadow:0 26px 60px -14px rgba(20,59,43,.45),inset 0 0 0 7px #fffdf6,inset 0 0 0 8px rgba(197,160,89,.7)}
+          .lib-card:focus-visible{outline:3px solid #143B2B;outline-offset:4px}
+          .lib-logo{width:clamp(96px,30%,140px);aspect-ratio:1/1;padding:14px;border-radius:50%;background:#fff;border:2px solid #C5A059;box-shadow:0 8px 22px -8px rgba(20,59,43,.4)}
+          .lib-kicker{color:#9E7C3B;font-weight:700;font-size:.8rem;letter-spacing:.08em}
+          .lib-title{color:#143B2B;font-weight:800;font-size:clamp(1.7rem,6.5vw,2.4rem);line-height:1.15;margin:0}
+          .lib-sub{color:rgba(30,30,30,.72);font-size:clamp(.78rem,2.9vw,.92rem);line-height:1.6;max-width:34ch;margin:0}
+          .lib-chips{display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center}
+          .lib-chips span{background:#e8f0ec;color:#143B2B;border:1px solid rgba(20,59,43,.12);border-radius:999px;padding:.18rem .6rem;font-size:.72rem;font-weight:700}
+          .lib-lock{font-size:.78rem;font-weight:700;color:#9a3412}
+          .lib-card[data-locked="false"] .lib-lock{color:#15803d}
+          .lib-cta{display:inline-block;margin-top:.2rem;padding:.7rem 1.7rem;border-radius:999px;background:#0F4D31;color:#fff;font-weight:800;font-size:.92rem;box-shadow:0 6px 16px -6px rgba(15,77,49,.7)}
+          .lib-card[data-locked="true"] .lib-cta{background:#C5A059;color:#143B2B}
+          .lib-corner{position:absolute;width:18px;height:18px;border:2px solid #C5A059;opacity:.9}
+          .lib-c1{top:16px;right:16px;border-left:0;border-bottom:0;border-top-right-radius:6px}
+          .lib-c2{top:16px;left:16px;border-right:0;border-bottom:0;border-top-left-radius:6px}
+          .lib-c3{bottom:16px;right:16px;border-left:0;border-top:0;border-bottom-right-radius:6px}
+          .lib-c4{bottom:16px;left:16px;border-right:0;border-top:0;border-bottom-left-radius:6px}
+          @media(max-width:380px){.lib-chips{display:none}}
+        </style>
+        <script>
+        (function(){
+          var card=document.getElementById('libCard'),link=document.getElementById('libEnterLink'),note=document.getElementById('libLockNote');
+          if(!card||!link)return;
+          function sync(){
+            var h=link.getAttribute('href')||'';
+            var open=/library\.html/.test(h);   // مفتوحة فقط لو الحساب مشترك ومفعّل
+            card.setAttribute('data-locked',open?'false':'true');
+            if(note)note.textContent=open?'✅ اشتراكك مفعّل — أهلاً بك':'🔒 مخصّصة للمشتركين فقط';
+          }
+          function go(){
+            var h=link.getAttribute('href')||'#register';
+            if(/library\.html/.test(h))location.href='library.html';
+            else{var r=document.getElementById('register');if(r)r.scrollIntoView({behavior:'smooth'});else location.hash='register';}
+          }
+          card.addEventListener('click',function(e){e.preventDefault();go();});
+          card.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
+          new MutationObserver(sync).observe(link,{attributes:true,attributeFilter:['href'],childList:true,characterData:true,subtree:true});
+          sync();
+        })();
+        </script>
       </div>
     </section>
     <div id="lhCertModal" class="hidden fixed inset-0 z-[10000] bg-black/70 flex items-center justify-center p-3" onclick="if(event.target===this)LHT.closeCert()">
