@@ -10030,5 +10030,7 @@ Object.assign(D,{"مشمس": "Sunny", "غائم": "Cloudy", "ممطر": "Rainy",
 r.querySelectorAll('[placeholder]').forEach(i=>{i.dataset.ar??=i.placeholder;i.placeholder=en?D[i.dataset.ar]||i.dataset.ar:i.dataset.ar});if(r.id==='board'||r.id==='gm')r.dir=en?'ltr':'rtl'})};
 let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;run()})}).observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['lang']});run()})();</script>
 <div id="tpRoot" class="hidden fixed inset-0 z-[9000] overflow-y-auto bg-cream" dir="rtl"></div>
+  <script src="js/arabic-tashkeel.js"></script>
+<script src="js/smart-board.js"></script>
 </body>
 </html>
