@@ -3440,6 +3440,7 @@
           ${stat(cnt('absent'), sx('غياب', 'Absent'), 'bg-red-50 text-red-700')}
           ${stat(cnt('excused'), sx('غياب بإذن', 'Excused'), 'bg-gold/20 text-forest')}
         </div>
+        <div id="spFuBox" class="mb-5"></div>
         <div id="spLhBox" class="mb-5"></div>
         <h4 class="text-sm font-bold text-forest mb-2">${sx('حصصي القادمة', 'My upcoming sessions')}</h4>
         <div id="spSessions" class="space-y-2"></div>
@@ -3447,6 +3448,7 @@
         <div id="spCerts" class="space-y-2"></div>`;
       loadStudentCerts();
       if (window.LHT) window.LHT.mountStudent();
+      if (window.FU) window.FU.mountStudent();
       renderStudentSessions();
       tickStudentDashboard();
     }
@@ -4752,6 +4754,7 @@
       menu.innerHTML = `
         <div class="px-4 py-3 border-b border-gold/20"><div class="text-sm font-bold text-forest truncate">${escapeHtml(nm)}</div><div class="text-[11px] font-bold text-gold-dark">${isT ? sx('معلم', 'Teacher') : sx('طالب', 'Student')}</div></div>
         <button type="button" class="${it}" onclick="hdrGo()"><span>${isT ? '🗂️' : '📅'}</span>${isT ? sx('لوحة المعلم — التقارير والحصص', 'Teacher dashboard') : sx('لوحتي — حصصي ومواعيدي', 'My dashboard — sessions & schedule')}</button>
+        ${isT || portalRole === 'teacher' ? `<a href="library.html#teacher" class="${it}"><span>🧑‍🏫</span>${sx('منصة المعلم', 'Teacher platform')}</a>` : ''}
         ${window.LH_PLATFORM ? `<a href="index.html" class="${it}"><span>🏠</span>${sx('الصفحة الرئيسية', 'Home')}</a>` : ''}
         ${libAccess ? (window.LH_PLATFORM ? '' : `<a href="library.html" class="${it}"><span>📚</span>${sx('المكتبة التفاعلية', 'Interactive library')}</a>`)
                     : `<div class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-charcoal/55"><span>🔒</span>${sx('المكتبة التفاعلية تُفتح بعد تفعيل الاشتراك', 'Library unlocks once your subscription is active')}</div>`}
@@ -6762,6 +6765,18 @@
       q.pend.add(n);
     };
 
+
+    // ---- student view of teacher follow-up (read-only) ----
+    window.FU = window.FU || {};
+    { const FU = window.FU, lhE = escapeHtml;
+    FU.mountStudent = async function () {
+      const box = byId('spFuBox'); if (!box || !studentUser || !db) return;
+      try {
+        const l = (await getDocs(query(collection(db, 'followups'), where('studentId', '==', studentUser.uid)))).docs.map(d => d.data()).sort((a, b) => String(b.dateStr).localeCompare(String(a.dateStr))).slice(0, 30);
+        box.innerHTML = l.length ? `<h4 class="text-sm font-bold text-forest mb-2">📒 متابعة المعلم</h4><div class="space-y-2">${l.map(e => `<div class="rounded-2xl border border-gold/30 bg-white p-3"><div class="flex flex-wrap items-center gap-2 mb-1"><span class="text-xs font-bold text-forest">${lhE(e.dateStr)}</span><span class="px-2 py-0.5 rounded-full bg-gold/25 text-[11px] font-bold text-forest-dark">${lhE(e.spec)}${e.track ? ' • ' + lhE(e.track) : ''}</span>${e.rating ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">${lhE(FU_RATE[e.rating] || '')}</span>` : ''}</div><div class="text-sm font-bold text-forest">${lhE(e.lesson || '')}${e.fromTo ? ` <span class="font-normal text-charcoal/70">(${lhE(e.fromTo)})</span>` : ''}</div>${e.homework ? `<div class="text-xs text-charcoal/75 mt-0.5">الواجب: ${lhE(e.homework)}</div>` : ''}${e.notes ? `<div class="text-xs text-charcoal/75 mt-0.5">ملاحظات: ${lhE(e.notes)}</div>` : ''}</div>`).join('')}</div>` : '';
+      } catch (e) { box.innerHTML = ''; }
+    };
+    }
     // ---- student portal: "My achievements" ----
     LHT.mountStudent = async function () {
       const box = byId('spLhBox'), uid = studentUser && studentUser.uid; if (!box || !uid || !db) return;

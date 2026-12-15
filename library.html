@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" class="scroll-smooth">
 <head>
-<script>window.LH_PLATFORM=true</script>
+<script>window.LH_PLATFORM=false</script>
   <meta charset="UTF-8" />
   <!-- CSP: allow-list of the only hosts this site uses. 'unsafe-inline' is still needed (inline scripts/handlers);
        'unsafe-eval' is needed only by the Tailwind CDN script - remove it after switching to the built tailwind.css. -->
@@ -508,6 +508,7 @@
 
         <!-- Action Controls (Language Toggle & Mobile Menu) -->
         <div class="flex items-center gap-2 sm:gap-3">
+          <button id="tpNavBtn" type="button" onclick="TP.open()" class="hidden items-center gap-1.5 h-10 px-4 rounded-full bg-gold text-forest-dark text-sm font-bold shadow-sm hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-forest"><span aria-hidden="true">🧑‍🏫</span><span>منصة المعلم</span></button>
           <div id="hdrAuth" class="relative"><button type="button" id="hdrLoginBtn" onclick="openStudentPortal()" title="بوابة الطلاب والمعلمين" aria-label="بوابة الطلاب والمعلمين" class="group flex items-center gap-2 h-10 ps-1.5 pe-4 rounded-full border border-gold/50 bg-white hover:bg-forest hover:border-forest text-forest hover:text-white text-sm font-bold shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"><span class="w-7 h-7 rounded-full bg-forest group-hover:bg-white/15 text-gold-light flex items-center justify-center transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1"/></svg></span><span id="studentPortalBtnLabel">دخول</span></button><button type="button" id="hdrUserBtn" onclick="hdrToggleMenu()" aria-haspopup="true" class="hidden group flex items-center gap-2 h-10 ps-1.5 pe-3.5 rounded-full border border-gold/50 bg-white hover:bg-cream text-forest text-sm font-bold shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"><span id="hdrUserInit" class="w-7 h-7 rounded-full bg-forest text-gold-light flex items-center justify-center text-[13px] font-bold"></span><span id="hdrUserName" class="max-w-[84px] sm:max-w-[130px] truncate"></span><svg class="w-3.5 h-3.5 opacity-60" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg></button><div id="hdrUserMenu" class="hidden absolute end-0 top-12 w-64 max-w-[85vw] bg-white rounded-2xl shadow-2xl border border-gold/30 overflow-hidden z-50"></div></div>
           <button id="langToggleBtn" onclick="toggleLanguage()" class="flex items-center gap-1.5 h-10 px-3.5 rounded-full border border-gold/50 bg-white hover:bg-forest hover:border-forest hover:text-white text-forest text-sm font-bold transition-all shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-gold" title="Switch Language">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
@@ -541,8 +542,7 @@
   <!-- ===================================================================== -->
   <!-- MAIN PUBLIC VIEW                                                      -->
   <!-- ===================================================================== -->
-  <section id="libGate" class="min-h-[70vh] flex items-center justify-center px-4 py-16 islamic-pattern"><div class="max-w-md w-full text-center bg-white rounded-3xl border border-gold/40 shadow-card p-8"><div class="text-5xl mb-3">📚</div><h1 id="libGateTitle" class="font-calligraphy text-2xl font-bold text-forest mb-2"></h1><p id="libGateText" class="text-sm text-charcoal/75 leading-loose mb-6"></p><div id="libGateBtns" class="flex flex-col gap-2.5"></div></div></section>
-  <main id="publicSite" class="hidden">
+  <main id="publicSite">
 
     <!-- HERO SECTION -->
     <section id="hero" class="relative overflow-hidden islamic-pattern pt-12 pb-20 lg:pt-20 lg:pb-28 border-b border-gold/25">
@@ -803,7 +803,6 @@
           <h2 id="lhTitle" class="font-calligraphy text-3xl sm:text-4xl font-bold text-forest mb-3">القصص والمصاحف والألعاب</h2>
           <p id="lhSub" class="text-sm sm:text-base text-charcoal/75"></p>
         </div>
-        <div id="lhOwnerBar" class="hidden"></div>
         <div id="lhTabs" class="flex flex-wrap justify-center gap-2 mb-8"></div>
         <div id="lhGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
       </div>
@@ -1944,7 +1943,6 @@ addEventListener('hashchange',route);route()})();</script>
 
     let currentLang = 'ar';
     let isAdminUnlocked = false;
-    let libAccess = false, libChecked = false, libUnsubs = [], libMode = null;
     let selectedPricingCourseFilter = 'all';
     let selectedTeacherFilter = 'all';
     let selectedCurriculumLevel = 'all';
@@ -2507,7 +2505,7 @@ addEventListener('hashchange',route);route()})();</script>
           if (isAdminUnlocked) renderAdminAnimations();
         }, (err) => { console.warn('animations listener:', err); });
 
-        libSubscribe(libAccess);
+        if (window.lhListen) window.lhListen();
 
         onSnapshot(collection(db, 'programCategories'), (snap) => {
           state.programCategories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -2976,8 +2974,7 @@ addEventListener('hashchange',route);route()})();</script>
 
     function renderAll() {
       const spb = document.getElementById('studentPortalBtnLabel');
-      if (spb) spb.textContent = currentLang === 'ar' ? 'دخول' : 'Sign in';
-      renderHeaderUser(); libGateRender();
+      if (spb) spb.textContent = (window.lhUserLabel && window.lhUserLabel()) || (currentLang === 'ar' ? 'دخول' : 'Sign in');
       renderContacts();
       renderCourses();
       renderPricingFilters();
@@ -3476,16 +3473,18 @@ addEventListener('hashchange',route);route()})();</script>
     async function onStudentAuthChange(user) {
       studentUser = user || null;
       if (signupInFlight) return;
-      portalRole = null; portalUser = null;
+      portalRole = null; portalUser = null; portalActive = false;
       if (!user) { spData = null; tdata = null; clearInterval(spTimer); }
       else if (db) {
         try {
           const u = await getDoc(doc(db, 'users', user.uid));
           if (u.exists()) { portalUser = u.data(); portalRole = portalUser.role || null; }
         } catch (e) { console.warn('role lookup:', e); }
+        if (portalRole === 'student') {
+          try { const st = await getDoc(doc(db, 'students', user.uid)); portalActive = st.exists() && st.data().status === 'active'; } catch (e) { console.warn('subscription lookup:', e); }
+        }
       }
-      renderHeaderUser();
-      libRefreshAccess();
+      if (window.lhRefreshAccess) window.lhRefreshAccess();
       const m = document.getElementById('studentPortalModal');
       if (m && !m.classList.contains('hidden')) refreshStudentView();
     }
@@ -3607,6 +3606,7 @@ addEventListener('hashchange',route);route()})();</script>
           ${stat(cnt('absent'), sx('غياب', 'Absent'), 'bg-red-50 text-red-700')}
           ${stat(cnt('excused'), sx('غياب بإذن', 'Excused'), 'bg-gold/20 text-forest')}
         </div>
+        <div id="spFuBox" class="mb-5"></div>
         <div id="spLhBox" class="mb-5"></div>
         <h4 class="text-sm font-bold text-forest mb-2">${sx('حصصي القادمة', 'My upcoming sessions')}</h4>
         <div id="spSessions" class="space-y-2"></div>
@@ -3614,6 +3614,7 @@ addEventListener('hashchange',route);route()})();</script>
         <div id="spCerts" class="space-y-2"></div>`;
       loadStudentCerts();
       if (window.LHT) window.LHT.mountStudent();
+      if (window.FU) window.FU.mountStudent();
       renderStudentSessions();
       tickStudentDashboard();
     }
@@ -3779,6 +3780,7 @@ addEventListener('hashchange',route);route()})();</script>
     const ACADEMY_TZ = 'Africa/Cairo';          // month boundaries for reports/targets
     let portalRole = null;
     let portalUser = null;
+    let portalActive = false;                    // student with an active subscription
     let tdata = null;                            // teacher dashboard data
     let tdMonth = null;                          // 'YYYY-MM' being viewed
     let tdAttOpen = null;                        // session id whose attendance panel is open
@@ -4843,110 +4845,6 @@ addEventListener('hashchange',route);route()})();</script>
       } catch (e) { console.warn(e); showToast('تعذر تحديث حالة التعويض.', 'error'); }
     };
 
-
-    // ---------- Interactive library access + header account button ----------
-    function libSubscribe(full) {
-      if (!db) return;
-      const mode = full ? 'full' : 'free';
-      if (libMode === mode) return;
-      libMode = mode;
-      libUnsubs.forEach(u => { try { u(); } catch (e) {} }); libUnsubs = [];
-      ['stories', 'mushafs', 'games'].forEach(c => { state[c] = []; });
-      if (!full && window.LH_PLATFORM) { renderLh(); return; }
-      ['stories', 'mushafs', 'games'].forEach((col) => {
-        const q = full ? collection(db, col) : query(collection(db, col), where('free', '==', true));
-        libUnsubs.push(onSnapshot(q, (snap) => {
-          state[col] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          renderLh();
-          if (isAdminUnlocked) lhAdminList();
-        }, (err) => { console.warn(col + ' listener:', err); renderLh(); }));
-      });
-    }
-    async function libRefreshAccess() {
-      let ok = false;
-      try {
-        if (isAdminUnlocked) ok = true;
-        else if (studentUser && portalRole === 'teacher') ok = true;
-        else if (studentUser && portalRole === 'student' && db) {
-          const s = await getDoc(doc(db, 'students', studentUser.uid));
-          ok = s.exists() && s.data().status === 'active';
-        }
-      } catch (e) { console.warn('library access check:', e); }
-      libAccess = ok; libChecked = true;
-      libSubscribe(ok);
-      renderHeaderUser();
-      libGateRender();
-    }
-    function libGateRender() {
-      const el = id => document.getElementById(id);
-      const a = el('libEnterLink');
-      if (a) {
-        a.href = libAccess ? 'library.html' : '#register';
-        a.textContent = libAccess ? sx('ادخل المكتبة التفاعلية والسبورة الذكية', 'Enter the interactive library & smart board')
-                                  : sx('اشترك لتفتح المكتبة كاملة', 'Subscribe to unlock the full library');
-      }
-      if (!window.LH_PLATFORM) return;
-      const g = el('libGate'), main = el('publicSite'); if (!g || !main) return;
-      main.classList.toggle('hidden', !libAccess);
-      g.classList.toggle('hidden', libAccess);
-      if (libAccess) return;
-      const btn = (cls, js, txt) => `<button type="button" onclick="${js}" class="w-full py-3 rounded-2xl font-bold text-sm transition-all ${cls}">${txt}</button>`;
-      const pri = 'bg-forest hover:bg-forest-light text-white shadow-md', sec = 'bg-cream hover:bg-cream-dark text-forest border border-gold/40';
-      let t, p, b = '';
-      if (!libChecked) { t = sx('جارٍ التحقق من حسابك…', 'Checking your account…'); p = ''; }
-      else if (studentUser && portalRole === 'student') {
-        t = sx('اشتراكك بانتظار التفعيل', 'Your subscription is awaiting activation');
-        p = sx('ستُفتح لك المكتبة التفاعلية فور تفعيل اشتراكك من إدارة الأكاديمية.', 'The library opens for you as soon as the academy activates your subscription.');
-        b = btn(pri, 'openStudentPortal()', sx('لوحتي', 'My dashboard')) + btn(sec, "location.href='index.html'", sx('الصفحة الرئيسية', 'Home'));
-      } else {
-        t = sx('المكتبة التفاعلية لمعلّمي أكاديمية القلم وطلابها', 'The interactive library for AL QALAM teachers and students');
-        p = sx('قصص وألعاب ومصاحف تفاعلية مع سبورة ذكية للحصص، تُفتح لك بعد الاشتراك وتسجيل الدخول بحسابك.', 'Interactive stories, games and mushafs with a smart board for lessons — unlocked after you subscribe and sign in.');
-        b = btn(pri, 'openStudentPortal()', sx('تسجيل الدخول', 'Sign in')) + btn(sec, "location.href='index.html#register'", sx('اشترك الآن', 'Subscribe now')) + btn(sec, "location.href='index.html'", sx('الصفحة الرئيسية', 'Home'));
-      }
-      el('libGateTitle').textContent = t; el('libGateText').textContent = p; el('libGateBtns').innerHTML = b;
-    }
-    function renderHeaderUser() {
-      const lb = document.getElementById('hdrLoginBtn'), ub = document.getElementById('hdrUserBtn'), menu = document.getElementById('hdrUserMenu');
-      if (!lb || !ub || !menu) return;
-      // Owner (admin) session: clear badge + admin panel button instead of the student login button
-      const auth0 = document.getElementById('hdrAuth');
-      let ow = document.getElementById('hdrOwner');
-      if (isAdminUnlocked) {
-        lb.classList.add('hidden'); ub.classList.add('hidden'); menu.classList.add('hidden');
-        if (!ow && auth0) { ow = document.createElement('div'); ow.id = 'hdrOwner'; ow.className = 'flex items-center gap-1.5 sm:gap-2'; auth0.appendChild(ow); }
-        if (ow) {
-          const em = (auth && auth.currentUser && auth.currentUser.email) || '';
-          ow.innerHTML = `<span title="${escapeHtml(em)}" class="inline-flex items-center gap-1.5 h-10 px-3 rounded-full bg-gold/25 border border-gold text-forest text-xs font-bold whitespace-nowrap"><span class="text-base">👑</span><span class="hidden sm:inline">${sx('مسجّل كمالك الأكاديمية', 'Signed in as Academy owner')}</span></span>`
-            + `<button type="button" onclick="hdrOwnerPanel()" class="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full bg-forest hover:bg-forest-light text-white text-xs sm:text-sm font-bold shadow-sm whitespace-nowrap"><span>⚙️</span><span>${sx('لوحة الإدارة', 'Admin panel')}</span></button>`
-            + `<button type="button" onclick="adminLogout()" title="${sx('تسجيل الخروج', 'Sign out')}" aria-label="${sx('تسجيل الخروج', 'Sign out')}" class="inline-flex items-center justify-center h-10 w-10 rounded-full border border-gold/50 bg-white hover:bg-red-50 text-red-700 text-sm font-bold">↩</button>`;
-          ow.classList.remove('hidden');
-        }
-        return;
-      }
-      if (ow) ow.remove();
-      const signed = !!studentUser && (portalRole === 'teacher' || portalRole === 'student');
-      lb.classList.toggle('hidden', signed); ub.classList.toggle('hidden', !signed);
-      if (!signed) { menu.classList.add('hidden'); return; }
-      const isT = portalRole === 'teacher';
-      const nm = String((portalUser && portalUser.name) || studentUser.displayName || (studentUser.email || '').split('@')[0] || '').trim();
-      document.getElementById('hdrUserInit').textContent = (nm.charAt(0) || '•').toUpperCase();
-      document.getElementById('hdrUserName').textContent = nm.split(/\s+/).slice(0, 2).join(' ');
-      const it = 'flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-bold text-forest hover:bg-cream text-start transition-colors';
-      menu.innerHTML = `
-        <div class="px-4 py-3 border-b border-gold/20"><div class="text-sm font-bold text-forest truncate">${escapeHtml(nm)}</div><div class="text-[11px] font-bold text-gold-dark">${isT ? sx('معلم', 'Teacher') : sx('طالب', 'Student')}</div></div>
-        <button type="button" class="${it}" onclick="hdrGo()"><span>${isT ? '🗂️' : '📅'}</span>${isT ? sx('لوحة المعلم — التقارير والحصص', 'Teacher dashboard') : sx('لوحتي — حصصي ومواعيدي', 'My dashboard — sessions & schedule')}</button>
-        ${window.LH_PLATFORM ? `<a href="index.html" class="${it}"><span>🏠</span>${sx('الصفحة الرئيسية', 'Home')}</a>` : ''}
-        ${libAccess ? (window.LH_PLATFORM ? '' : `<a href="library.html" class="${it}"><span>📚</span>${sx('المكتبة التفاعلية', 'Interactive library')}</a>`)
-                    : `<div class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-charcoal/55"><span>🔒</span>${sx('المكتبة التفاعلية تُفتح بعد تفعيل الاشتراك', 'Library unlocks once your subscription is active')}</div>`}
-        <button type="button" class="${it} !text-red-700 border-t border-gold/15" onclick="hdrLogout()"><span>↩</span>${sx('تسجيل الخروج', 'Sign out')}</button>`;
-    }
-    window.hdrOwnerPanel = function (tab) { if (!isAdminUnlocked) return; openAdminDashboard(); if (tab) window.switchAdminTab(tab); };
-    window.hdrToggleMenu = function () { const m = document.getElementById('hdrUserMenu'); if (m) m.classList.toggle('hidden'); };
-    window.hdrGo = function () { const m = document.getElementById('hdrUserMenu'); if (m) m.classList.add('hidden'); openStudentPortal(); };
-    window.hdrLogout = function () { const m = document.getElementById('hdrUserMenu'); if (m) m.classList.add('hidden'); studentLogout(); };
-    document.addEventListener('click', (e) => { const m = document.getElementById('hdrUserMenu'); if (m && !m.classList.contains('hidden') && !e.target.closest('#hdrAuth')) m.classList.add('hidden'); });
-    setTimeout(() => { if (!libChecked) { libChecked = true; libGateRender(); } }, 12000);
-
     function setupAuthWatcher() {
       setPersistence(auth, browserLocalPersistence).catch(() => {});
       onAuthStateChanged(auth, async (user) => {
@@ -4971,9 +4869,6 @@ addEventListener('hashchange',route);route()})();</script>
     function setAdminState(ok) {
       const was = isAdminUnlocked;
       isAdminUnlocked = ok;
-      renderHeaderUser();
-      if (typeof renderLh === 'function') renderLh();
-      libRefreshAccess();
       armIdleLogout();
       if (ok && !was) {
         subscribeReviews(true);
@@ -6310,15 +6205,6 @@ addEventListener('hashchange',route);route()})();</script>
       const grid = byId('lhGrid'); if (!grid) return;
       const set = (id, v) => { const e = byId(id); if (e) e.textContent = v; };
       set('lhBadge', lhT('badge')); set('lhTitle', lhT('title')); set('lhSub', lhT('sub'));
-      const ob = byId('lhOwnerBar');
-      if (ob) {
-        if (isAdminUnlocked) {
-          ob.className = 'max-w-3xl mx-auto mb-6 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-gold bg-gold/15 px-4 py-3';
-          ob.innerHTML = `<span class="text-sm font-bold text-forest">👑 ${lhAr() ? 'أنت مسجّل كمالك الأكاديمية' : 'You are signed in as the Academy owner'}</span>`
-            + `<button type="button" onclick="hdrOwnerPanel('hub')" class="px-4 py-2 rounded-xl bg-forest hover:bg-forest-light text-white text-xs font-bold">➕ ${lhAr() ? 'إضافة / إدارة قصص المكتبة' : 'Add / manage library stories'}</button>`
-            + `<button type="button" onclick="hdrOwnerPanel()" class="px-4 py-2 rounded-xl bg-white border border-gold/50 text-forest text-xs font-bold">⚙️ ${lhAr() ? 'لوحة الإدارة' : 'Admin panel'}</button>`;
-        } else { ob.className = 'hidden'; ob.innerHTML = ''; }
-      }
       document.querySelectorAll('[data-lh-nav]').forEach(a => { a.textContent = lhT('nav'); });
       byId('lhTabs').innerHTML = ['all', 'stories', 'mushafs', 'games'].map(k =>
         `<button type="button" onclick="LH.tab('${k}')" class="px-5 py-2.5 rounded-full text-sm font-bold border transition-all ${k === lhTab ? 'bg-forest text-white border-forest shadow-soft' : 'bg-white text-forest border-gold/40 hover:bg-forest-50'}">${k === 'all' ? '✨' : LH_ICON[k]} ${lhT(k)}</button>`).join('');
@@ -6331,10 +6217,10 @@ addEventListener('hashchange',route);route()})();</script>
         l.forEach(x => { const c = lhCollOf(T, x); if (!c) { list.push(x); return; } if (!seen[c]) { seen[c] = { __f: 1, type: T, name: c, n: 0, first: x }; list.push(seen[c]); } seen[c].n++; });
       });
       if (inColl && !list.length) { lhColl = ''; return renderLh(); }
-      if (!window.LH_PLATFORM) list = types.flatMap(T => list.filter(x => (x.__f ? x.type : x.__t) === T).slice(0, 2));
+      if (!window.LH_PLATFORM) { lhColl = ''; list = types.flatMap(T => lhSample(T).map(x => Object.assign({ __t: T }, x))); }
       if (inColl) back = `<div class="col-span-full flex items-center gap-3 mb-1"><button type="button" onclick="LH.coll('', 'all')" class="px-4 py-2 rounded-full bg-white border border-gold/40 text-forest text-sm font-bold hover:bg-forest-50">${lhAr() ? '→ رجوع' : '← Back'}</button><h3 class="font-bold text-forest text-lg">📂 ${lhE(lhColl)}</h3></div>`;
       if (!list.length) { grid.innerHTML = `<div class="col-span-full text-center py-12 text-charcoal/60">${lhT('empty')}</div>`; return; }
-      grid.innerHTML = back + (inColl || (window.LH_PLATFORM && lhTab !== 'all') ? '' : `<button type="button" data-game onclick="openGames()" class="rounded-3xl border-4 border-gold bg-cream-light shadow-card p-4"><div style="display:flex;justify-content:center;gap:4px;height:170px;direction:ltr"><div class="lh-ch lh-c-boy" style="height:100%;width:30%;max-width:90px"></div><div class="lh-ch lh-c-teacher" style="height:100%;width:30%;max-width:90px"></div><div class="lh-ch lh-c-girl" style="height:100%;width:30%;max-width:90px"></div></div><h3 class="font-bold text-forest">مصنع الألعاب</h3><p class="text-xs">حروف وقرآن وقصص الأنبياء</p></button><button type="button" data-board onclick="openBoard()" class="text-start rounded-3xl overflow-hidden border-4 border-gold shadow-card hover:-translate-y-1 transition-all flex flex-col bg-cream-light"><div class="aspect-[4/3] flex items-center justify-center text-7xl" style="background:linear-gradient(#8fd3ff,#fff3b0)">🌞🌈</div><div class="p-4"><h3 class="font-bold text-forest text-base mb-1">سبورة القلم الذكية</h3><p class="text-xs text-charcoal/75">يومي، طقسي، حرفي، عددي، ورسمي. اجمع النجوم!</p></div></button>`) + list.map(x => {
+      grid.innerHTML = back + (inColl || (window.LH_PLATFORM && lhTab !== 'all') ? '' : `<button type="button" data-game onclick="${window.LH_PLATFORM ? 'openGames()' : 'LH.locked()'}" class="rounded-3xl border-4 border-gold bg-cream-light shadow-card p-4"><div style="display:flex;justify-content:center;gap:4px;height:170px;direction:ltr"><div class="lh-ch lh-c-boy" style="height:100%;width:30%;max-width:90px"></div><div class="lh-ch lh-c-teacher" style="height:100%;width:30%;max-width:90px"></div><div class="lh-ch lh-c-girl" style="height:100%;width:30%;max-width:90px"></div></div><h3 class="font-bold text-forest">مصنع الألعاب</h3><p class="text-xs">حروف وقرآن وقصص الأنبياء</p></button><button type="button" data-board onclick="${window.LH_PLATFORM ? 'openBoard()' : 'LH.locked()'}" class="text-start rounded-3xl overflow-hidden border-4 border-gold shadow-card hover:-translate-y-1 transition-all flex flex-col bg-cream-light"><div class="aspect-[4/3] flex items-center justify-center text-7xl" style="background:linear-gradient(#8fd3ff,#fff3b0)">🌞🌈</div><div class="p-4"><h3 class="font-bold text-forest text-base mb-1">سبورة القلم الذكية</h3><p class="text-xs text-charcoal/75">يومي، طقسي، حرفي، عددي، ورسمي. اجمع النجوم!</p></div></button>`) + list.map(x => {
         if (x.__f) return lhFolderCard(x);
         const T = x.__t, cta = { stories: 'read', mushafs: 'open', games: 'play' }[T];
         const emoji = T === 'games' ? (LH_GAME_ICON[x.kind] || '🎮') : LH_ICON[T];
@@ -6346,9 +6232,316 @@ addEventListener('hashchange',route);route()})();</script>
           <div class="p-4 flex-1 flex flex-col"><h3 class="font-bold text-forest text-base mb-1">${lhE(lhTitle(x))}</h3>
             ${lhDesc(x) ? `<p class="text-xs sm:text-sm text-charcoal/75 leading-relaxed mb-3">${lhE(lhDesc(x))}</p>` : ''}
             <span class="mt-auto inline-flex items-center gap-1 text-sm font-bold text-gold-dark group-hover:text-forest">${lhT(cta)} ${lhAr() ? '←' : '→'}</span></div></button>`;
-      }).join('');
+      }).join('') + lhTeaser(types);
     }
     LH.tab = (k) => { lhTab = k; lhColl = ''; renderLh(); };
+
+    // =========================== ACCESS: full library only for admin / teachers / active students ===========================
+    // Everyone else (visitors, students without an active subscription) sees a small sample (items marked "free", else the first two).
+    const lhHasAccess = () => !!(isAdminUnlocked || (studentUser && (portalRole === 'teacher' || (portalRole === 'student' && portalActive))));
+    function lhSample(T) { const all = lhItems(T), fr = all.filter(x => x.free === true); return fr.length ? fr : all.slice(0, 2); }
+    function lhIsSample(T, id) { return lhSample(T).some(x => x.id === id); }
+    window.lhHasAccess = lhHasAccess;
+    let lhUnsubs = [], lhListenFull = null;
+    window.lhListen = function () {
+      if (!db || typeof onSnapshot !== 'function') return;
+      const full = lhHasAccess();
+      if (lhListenFull === full) return;
+      lhListenFull = full;
+      lhUnsubs.forEach(u => { try { u(); } catch (e) { /* ignore */ } }); lhUnsubs = [];
+      ['stories', 'mushafs', 'games'].forEach((col) => {
+        // Visitors / non-subscribers: the query itself is limited to free samples (Firestore rules refuse anything else).
+        const ref = full ? collection(db, col) : query(collection(db, col), where('free', '==', true));
+        lhUnsubs.push(onSnapshot(ref, (snap) => {
+          state[col] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderLh();
+          if (isAdminUnlocked) lhAdminList();
+        }, (err) => { console.warn(col + ' listener:', err); renderLh(); }));
+      });
+    };
+    window.lhUserLabel = function () {
+      if (isAdminUnlocked) return lhAr() ? 'الإدارة' : 'Admin';
+      if (!studentUser) return '';
+      const n = String((portalUser && portalUser.name) || studentUser.displayName || String(studentUser.email || '').split('@')[0] || '').trim();
+      return n || (lhAr() ? 'حسابي' : 'My account');
+    };
+
+    window.lhHeaderUser = function () {
+      const lb = byId('hdrLoginBtn'), ub = byId('hdrUserBtn'), menu = byId('hdrUserMenu');
+      if (!lb || !ub || !menu) return;
+      const isAdm = !!isAdminUnlocked, isT = !!(studentUser && portalRole === 'teacher'), isS = !!(studentUser && portalRole === 'student');
+      const signed = isAdm || isT || isS;
+      lb.classList.toggle('hidden', signed); ub.classList.toggle('hidden', !signed);
+      if (!signed) { menu.classList.add('hidden'); return; }
+      const nm = window.lhUserLabel();
+      byId('hdrUserInit').textContent = (nm.charAt(0) || '•').toUpperCase();
+      byId('hdrUserName').textContent = nm.split(/\s+/).slice(0, 2).join(' ');
+      const ar = lhAr(), full = lhHasAccess();
+      const it = 'flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-bold text-forest hover:bg-cream text-start transition-colors';
+      const role = isAdm ? (ar ? 'الإدارة' : 'Admin') : isT ? (ar ? 'معلم' : 'Teacher') : (ar ? 'طالب' : 'Student');
+      menu.innerHTML = `<div class="px-4 py-3 border-b border-gold/20"><div class="text-sm font-bold text-forest truncate">${lhE(nm)}</div><div class="text-[11px] font-bold text-gold-dark">${role}${isS ? (full ? (ar ? ' • مشترك ✓' : ' • Subscribed ✓') : (ar ? ' • بانتظار التفعيل' : ' • Pending')) : ''}</div></div>
+        <button type="button" class="${it}" onclick="hdrGo()"><span>${isT || isAdm ? '🗂️' : '📅'}</span>${isT || isAdm ? (ar ? 'لوحتي — التقارير والحصص' : 'My dashboard') : (ar ? 'لوحتي — حصصي ومواعيدي' : 'My dashboard')}</button>
+        ${isT || isAdm ? `<button type="button" class="${it}" onclick="hdrMenuClose();TP.open()"><span>🧑‍🏫</span>${ar ? 'منصة المعلم' : 'Teacher platform'}</button>` : ''}
+        ${full ? '' : `<div class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-charcoal/55"><span>🔒</span>${ar ? 'المكتبة كاملة تُفتح بعد تفعيل الاشتراك' : 'Full library unlocks with an active subscription'}</div>`}
+        <button type="button" class="${it} !text-red-700 border-t border-gold/15" onclick="hdrLogout()"><span>↩</span>${ar ? 'تسجيل الخروج' : 'Sign out'}</button>`;
+    };
+    window.hdrMenuClose = function () { const m = byId('hdrUserMenu'); if (m) m.classList.add('hidden'); };
+    window.hdrToggleMenu = function () { const m = byId('hdrUserMenu'); if (m) m.classList.toggle('hidden'); };
+    window.hdrGo = function () { hdrMenuClose(); openStudentPortal(); };
+    window.hdrLogout = function () { hdrMenuClose(); if (typeof studentLogout === 'function') studentLogout(); };
+    document.addEventListener('click', (e) => { const m = byId('hdrUserMenu'); if (m && !m.classList.contains('hidden') && !e.target.closest('#hdrAuth')) m.classList.add('hidden'); });
+    window.lhRefreshAccess = function () {
+      window.LH_PLATFORM = lhHasAccess();
+      const l = window.lhUserLabel(), b = byId('studentPortalBtnLabel');
+      if (b) { b.textContent = l || (lhAr() ? 'دخول' : 'Sign in'); b.classList.toggle('max-w-[9rem]', !!l); b.classList.toggle('truncate', !!l); }
+      const isT = !!(isAdminUnlocked || (studentUser && portalRole === 'teacher')), t = byId('tpNavBtn');
+      if (t) { t.classList.toggle('hidden', !isT); t.classList.toggle('flex', isT); }
+      const r = byId('tpRoot'); if (r && !isT && !r.classList.contains('hidden')) TP.close();
+      window.lhHeaderUser();
+      if (isT && location.hash === '#teacher' && !window.__tpHash) { window.__tpHash = 1; setTimeout(() => TP.open(), 300); }
+      if (window.lhListen) window.lhListen();
+      renderLh();
+    };
+    LH.subscribe = function () { const m = byId('lhLockModal'); if (m) m.classList.add('hidden'); const r = byId('register'); if (r) r.scrollIntoView({ behavior: 'smooth' }); };
+    LH.locked = function () {
+      let m = byId('lhLockModal');
+      if (!m) { m = document.createElement('div'); m.id = 'lhLockModal'; m.className = 'hidden fixed inset-0 z-[10000] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4'; m.onclick = (e) => { if (e.target === m) m.classList.add('hidden'); }; document.body.appendChild(m); }
+      const ar = lhAr(), notSub = !!studentUser && portalRole === 'student';
+      const msg = notSub ? (ar ? 'حسابك غير مفعّل كاشتراك حاليًا. تواصل مع الأكاديمية أو اشترك لتفتح كل القصص والمصاحف والألعاب والسبورة الذكية.' : 'Your account has no active subscription. Contact the academy or subscribe to unlock everything.')
+        : (ar ? 'ما تراه الآن عينة من المكتبة. اشترك معنا أو سجّل الدخول لتفتح كل القصص والمصاحف والألعاب والسبورة الذكية.' : 'You are viewing a sample. Subscribe or sign in to unlock all stories, mushafs, games and the smart board.');
+      m.innerHTML = `<div class="bg-white rounded-3xl shadow-card max-w-md w-full p-7 text-center border-2 border-gold" dir="${ar ? 'rtl' : 'ltr'}">
+        <div class="text-5xl mb-3">🔒</div>
+        <h3 class="font-calligraphy text-2xl font-bold text-forest mb-2">${ar ? 'المكتبة الكاملة للمشتركين' : 'The full library is for subscribers'}</h3>
+        <p class="text-sm text-charcoal/75 leading-relaxed mb-5">${msg}</p>
+        <div class="flex flex-col sm:flex-row gap-2 justify-center">
+          <button type="button" onclick="LH.subscribe()" class="px-5 py-2.5 rounded-full bg-forest text-white font-bold text-sm">${ar ? 'اشترك الآن' : 'Subscribe now'}</button>
+          ${notSub ? '' : `<button type="button" onclick="byId('lhLockModal').classList.add('hidden');openStudentPortal()" class="px-5 py-2.5 rounded-full bg-white border border-forest text-forest font-bold text-sm">${ar ? 'تسجيل الدخول' : 'Sign in'}</button>`}
+          <button type="button" onclick="byId('lhLockModal').classList.add('hidden')" class="px-5 py-2.5 rounded-full bg-cream text-forest font-bold text-sm">${ar ? 'لاحقًا' : 'Later'}</button></div></div>`;
+      m.classList.remove('hidden');
+    };
+    function lhTeaser(types) {
+      if (window.LH_PLATFORM) return '';
+      const ar = lhAr();
+      const cards = [0, 1, 2].map(() => `<button type="button" onclick="LH.locked()" class="text-start bg-cream-light rounded-3xl overflow-hidden border border-gold/30 shadow-card flex flex-col"><div class="relative aspect-[4/3] bg-gradient-to-br from-forest to-forest-light flex items-center justify-center text-6xl"><span class="opacity-40">✨</span><span class="absolute inset-0 flex items-center justify-center text-5xl bg-black/40">🔒</span></div><div class="p-4"><h3 class="font-bold text-forest text-base">${ar ? 'محتوى للمشتركين' : 'Subscribers only'}</h3></div></button>`).join('');
+      return cards + `<div class="col-span-full rounded-3xl border-2 border-dashed border-gold bg-white p-6 text-center">
+        <p class="font-bold text-forest mb-1">${ar ? '🔒 هذه عينة فقط — باقي المكتبة للمشتركين' : '🔒 This is only a sample — the rest is for subscribers'}</p>
+        <p class="text-sm text-charcoal/70 mb-4">${ar ? 'اشترك معنا لتفتح كل القصص والمصاحف والألعاب والسبورة الذكية.' : 'Subscribe to unlock every story, mushaf, game and the smart board.'}</p>
+        <div class="flex flex-wrap gap-2 justify-center"><button type="button" onclick="LH.subscribe()" class="px-5 py-2.5 rounded-full bg-forest text-white font-bold text-sm">${ar ? 'اشترك الآن' : 'Subscribe now'}</button><button type="button" onclick="openStudentPortal()" class="px-5 py-2.5 rounded-full bg-white border border-forest text-forest font-bold text-sm">${ar ? 'تسجيل الدخول' : 'Sign in'}</button></div></div>`;
+    }
+
+    // =========================== TEACHER PLATFORM: one clean screen to teach from and share on Meet / Zoom ===========================
+    const TP = window.TP = { type: 'all', q: '', queue: [], qi: -1 };
+    try { TP.queue = JSON.parse(localStorage.getItem('tpQueue') || '[]').filter(a => Array.isArray(a) && a.length === 2); } catch (e) { TP.queue = []; }
+    const tpSave = () => { try { localStorage.setItem('tpQueue', JSON.stringify(TP.queue)); } catch (e) { /* ignore */ } };
+    TP.open = function () {
+      if (!(isAdminUnlocked || (studentUser && portalRole === 'teacher'))) {
+        showToast(lhAr() ? 'منصة المعلم للمعلمين فقط. سجّل الدخول بحساب معلم.' : 'The teacher platform is for teachers only.', 'error');
+        if (!studentUser && window.openStudentPortal) window.openStudentPortal();
+        return;
+      }
+      byId('tpRoot').classList.remove('hidden'); document.body.style.overflow = 'hidden'; TP.render();
+    };
+    TP.close = function () { const r = byId('tpRoot'); if (r) r.classList.add('hidden'); document.body.style.overflow = ''; if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); };
+    TP.full = function () { const d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (d.requestFullscreen) d.requestFullscreen().catch(() => {}); };
+    TP.setType = (t) => { TP.type = t; TP.render(); };
+    TP.search = (v) => { TP.q = String(v || '').trim().toLowerCase(); TP.grid(); };
+    TP.go = (T, id) => LH.open(T, id);
+    TP.toggleQ = (T, id) => { const i = TP.queue.findIndex(a => a[0] === T && a[1] === id); if (i >= 0) TP.queue.splice(i, 1); else TP.queue.push([T, id]); tpSave(); TP.render(); };
+    TP.unq = (i) => { TP.queue.splice(i, 1); TP.qi = -1; tpSave(); TP.render(); };
+    TP.clearQ = () => { TP.queue = []; TP.qi = -1; tpSave(); TP.render(); };
+    TP.playQ = (i) => { const a = TP.queue[i]; if (!a) return; TP.qi = i; LH.open(a[0], a[1]); TP.render(); };
+    TP.nextQ = () => { if (TP.queue.length) TP.playQ((TP.qi + 1) % TP.queue.length); };
+    TP.portal = () => { TP.close(); if (window.openStudentPortal) window.openStudentPortal(); };
+    TP.grid = function () {
+      const g = byId('tpGrid'); if (!g) return;
+      const all = ['stories', 'mushafs', 'games'].flatMap(T => lhItems(T).map(x => Object.assign({ __t: T }, x)));
+      const l = all.filter(x => (TP.type === 'all' || x.__t === TP.type) && (!TP.q || ((x.titleAr || '') + ' ' + (x.titleEn || '') + ' ' + (lhCollOf(x.__t, x) || '')).toLowerCase().includes(TP.q)));
+      g.innerHTML = l.length ? l.map(x => {
+        const inQ = TP.queue.some(a => a[0] === x.__t && a[1] === x.id), emoji = x.__t === 'games' ? (LH_GAME_ICON[x.kind] || '🎮') : LH_ICON[x.__t];
+        return `<div class="flex items-center gap-3 bg-white rounded-2xl border border-gold/30 p-3 shadow-sm"><button type="button" onclick="TP.go('${x.__t}','${lhE(x.id)}')" class="flex-1 min-w-0 flex items-center gap-3 text-start"><span class="w-12 h-12 shrink-0 rounded-xl bg-forest text-2xl flex items-center justify-center">${lhE(x.icon || emoji)}</span><span class="min-w-0"><span class="block font-bold text-forest text-sm truncate">${lhE(lhTitle(x))}</span><span class="block text-[11px] text-charcoal/60 truncate">${lhE(lhCollOf(x.__t, x) || lhT(x.__t))}</span></span></button><button type="button" onclick="TP.toggleQ('${x.__t}','${lhE(x.id)}')" aria-label="قائمة الحصة" class="w-9 h-9 shrink-0 rounded-xl font-bold ${inQ ? 'bg-gold text-forest-dark' : 'bg-cream text-forest'}">${inQ ? '✓' : '＋'}</button></div>`;
+      }).join('') : '<p class="col-span-full text-center py-10 text-charcoal/60">لا توجد نتائج.</p>';
+    };
+    TP.mode = 'lib';
+    TP.setMode = (m) => { TP.mode = m; TP.render(); if (m === 'follow' && window.FU) window.FU.init(); };
+    TP.render = function () {
+      const r = byId('tpRoot'); if (!r) return;
+      if (TP.mode === 'follow' && window.FU) return window.FU.render();
+      const tabs = [['all', '✨ الكل'], ['stories', '📖 القصص'], ['mushafs', '🕌 المصاحف'], ['games', '🎮 الألعاب']].map(([k, l]) => `<button type="button" onclick="TP.setType('${k}')" class="px-4 py-2 rounded-full text-sm font-bold border ${TP.type === k ? 'bg-forest text-white border-forest' : 'bg-white text-forest border-gold/40'}">${l}</button>`).join('');
+      const q = TP.queue.map((a, i) => { const x = lhFind(a[0], a[1]); if (!x) return ''; return `<div class="flex items-center gap-2 rounded-xl border border-gold/30 p-2 ${TP.qi === i ? 'bg-gold/30' : 'bg-white'}"><span class="w-6 text-center text-xs font-bold text-forest">${i + 1}</span><button type="button" onclick="TP.playQ(${i})" class="flex-1 min-w-0 text-start text-sm font-bold text-forest truncate">${lhE(lhTitle(x))}</button><button type="button" onclick="TP.unq(${i})" aria-label="حذف" class="w-7 h-7 rounded-lg bg-red-50 text-red-700 text-xs font-bold">✕</button></div>`; }).join('') || '<p class="text-xs text-charcoal/60 py-2">اضغط ＋ بجانب أي محتوى لإضافته إلى قائمة حصتك بالترتيب.</p>';
+      const btn = 'px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-bold';
+      r.innerHTML = `<div class="sticky top-0 z-10 bg-forest text-white shadow-md"><div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-2 me-auto"><span class="text-2xl" aria-hidden="true">🧑‍🏫</span><div><div class="font-calligraphy text-xl font-bold leading-tight">منصة المعلم</div><div class="text-[11px] text-gold-light">${lhE(window.lhUserLabel())}</div></div></div>
+          <button type="button" onclick="WB.open()" class="px-3.5 py-2 rounded-xl bg-emerald-400 text-forest-dark text-sm font-extrabold">🖍️ السبورة الذكية</button>
+          <button type="button" onclick="openGames()" class="${btn}">🎮 مصنع الألعاب</button>
+          <button type="button" onclick="TP.setMode('follow')" class="${btn}">📒 متابعة الطلاب</button>
+          <button type="button" onclick="TP.full()" class="${btn}">🖥️ ملء الشاشة</button>
+          <button type="button" onclick="TP.close()" class="${btn}">✕ إغلاق</button></div></div>
+        <div class="max-w-7xl mx-auto p-4 grid lg:grid-cols-[1fr_340px] gap-5">
+          <div><div class="flex flex-wrap items-center gap-2 mb-3">${tabs}<input type="search" value="${lhE(TP.q)}" oninput="TP.search(this.value)" placeholder="ابحث بالاسم..." class="${lhInp} sm:max-w-xs sm:ms-auto" /></div>
+            <div id="tpGrid" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-3"></div></div>
+          <aside class="space-y-4">
+            <div class="rounded-2xl bg-cream-light border border-gold/40 p-4"><div class="flex items-center justify-between mb-2"><h3 class="font-bold text-forest">📋 قائمة الحصة</h3>${TP.queue.length ? '<button type="button" onclick="TP.clearQ()" class="text-xs font-bold text-red-700">مسح</button>' : ''}</div>
+              <div class="space-y-1.5">${q}</div>${TP.queue.length ? '<button type="button" onclick="TP.nextQ()" class="mt-3 w-full py-2.5 rounded-xl bg-forest text-white text-sm font-bold">▶ ابدأ / التالي</button>' : ''}</div>
+            <div class="rounded-2xl bg-white border border-gold/40 p-4 text-sm leading-relaxed"><h3 class="font-bold text-forest mb-2">📡 المشاركة في الحصة</h3>
+              <p class="mb-2"><b>Google Meet:</b> «تقديم الآن» ← «علامة تبويب» ← اختر هذا التبويب ← فعّل «مشاركة صوت علامة التبويب».</p>
+              <p class="mb-2"><b>Zoom:</b> «Share Screen» ← «Advanced» ← «Chrome Tab» ← فعّل «Share sound».</p>
+              <p class="text-xs text-charcoal/70">افتح القصة أو المصحف أو السبورة من هذه الصفحة نفسها لتبقى كل الأدوات داخل التبويب المشارَك.</p>
+              <button type="button" onclick="TP.portal()" class="mt-3 w-full py-2.5 rounded-xl bg-gold/25 hover:bg-gold/40 text-forest-dark text-sm font-bold">📤 ركن المعلم — أرسل الدرس لشاشة الطالب</button></div>
+          </aside></div>`;
+      TP.grid();
+    };
+
+    // =========================== FOLLOW-UP: per-student progress, one sheet per specialty (or combined by choice) ===========================
+    const FU_SPECS = [
+      { n: 'القرآن الكريم', t: ['حفظ جديد', 'ماضٍ قريب', 'ماضٍ بعيد', 'ورد يومي', 'تلاوة وتجويد'] },
+      { n: 'العلوم الشرعية', t: ['عقيدة', 'فقه', 'سيرة نبوية', 'حديث', 'تفسير', 'أخلاق وآداب'] },
+      { n: 'القصص', t: ['قصص الأنبياء', 'قصص القرآن', 'قصص تربوية'] },
+      { n: 'اللغة العربية', t: ['قراءة', 'كتابة وإملاء', 'نحو وصرف', 'محادثة'] }
+    ];
+    const FU_RATE = { excellent: 'ممتاز', good: 'جيد', repeat: 'إعادة' };
+    const FU = window.FU = { students: [], sid: '', specs: [], custom: [], entries: [], editId: '', from: '', to: '' };
+    try { FU.specs = JSON.parse(localStorage.getItem('fuSpecs') || '[]'); FU.custom = JSON.parse(localStorage.getItem('fuCustom') || '[]'); } catch (e) { /* ignore */ }
+    const fuSave = () => { try { localStorage.setItem('fuSpecs', JSON.stringify(FU.specs)); localStorage.setItem('fuCustom', JSON.stringify(FU.custom)); } catch (e) { /* ignore */ } };
+    // Specialties = the built-in ones + every course the owner adds in the admin panel + any custom name typed here.
+    FU.catalog = function () {
+      const m = new Map(); FU_SPECS.forEach(x => m.set(x.n, x));
+      (state.courses || []).forEach(c => { const n = String(c.titleAr || c.nameAr || '').trim(); if (n && !m.has(n)) m.set(n, { n, t: [] }); });
+      FU.custom.forEach(n => { if (n && !m.has(n)) m.set(n, { n, t: [] }); });
+      return [...m.values()];
+    };
+    FU.tracksOf = (n) => { const x = FU.catalog().find(v => v.n === n); return x ? x.t : []; };
+    const fuToday = () => { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
+    const fuTid = () => (portalUser && portalUser.teacherId) || '';
+    FU.init = async function () {
+      if (!db) return;
+      try {
+        let q;
+        if (isAdminUnlocked) q = collection(db, 'students');
+        else { if (!fuTid()) { showToast('حسابك غير مرتبط بملف معلم.', 'error'); return; } q = query(collection(db, 'students'), where('teacherId', '==', fuTid())); }
+        FU.students = (await getDocs(q)).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
+        FU.render();
+      } catch (e) { console.warn(e); showToast('تعذر تحميل الطلاب.', 'error'); }
+    };
+    FU.pick = async function (sid) {
+      FU.sid = sid; FU.entries = []; FU.editId = ''; FU.render();
+      if (!sid || !db) return;
+      try {
+        const q = (isAdminUnlocked || !fuTid()) ? query(collection(db, 'followups'), where('studentId', '==', sid)) : query(collection(db, 'followups'), where('studentId', '==', sid), where('teacherId', '==', fuTid()));
+        FU.entries = (await getDocs(q)).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.dateStr).localeCompare(String(a.dateStr)) || ((b.createdAtMs || 0) - (a.createdAtMs || 0)));
+        FU.render();
+      } catch (e) { console.warn(e); showToast('تعذر تحميل المتابعة — تأكد من نشر قواعد Firestore الجديدة (followups).', 'error'); }
+    };
+    FU.toggleSpec = (n) => { const i = FU.specs.indexOf(n); if (i >= 0) FU.specs.splice(i, 1); else FU.specs.push(n); fuSave(); FU.render(); };
+    FU.addCustom = function () {
+      const n = String(prompt('اسم التخصص أو الدورة:') || '').trim().slice(0, 60); if (!n) return;
+      if (!FU.catalog().some(x => x.n === n)) FU.custom.push(n);
+      if (!FU.specs.includes(n)) FU.specs.push(n); fuSave(); FU.render();
+    };
+    FU.range = (k, v) => { FU[k] = v; FU.render(); };
+    FU.view = () => FU.entries.filter(e => FU.specs.includes(e.spec) && (!FU.from || e.dateStr >= FU.from) && (!FU.to || e.dateStr <= FU.to));
+    FU.specChanged = function () { const dl = byId('fuTracks'), sp = byId('fuSpec'); if (dl && sp) dl.innerHTML = FU.tracksOf(sp.value).map(t => `<option value="${lhE(t)}">`).join(''); };
+    FU.edit = (id) => { FU.editId = id; FU.render(); const c = byId('fuForm'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+    FU.cancel = () => { FU.editId = ''; FU.render(); };
+    FU.save = async function () {
+      const v = (id) => String((byId(id) || {}).value || '').trim();
+      const stu = FU.students.find(x => x.id === FU.sid); if (!stu) return showToast('اختر الطالب أولًا.', 'error');
+      const ex = FU.editId ? FU.entries.find(x => x.id === FU.editId) : null;
+      const d = { studentId: FU.sid, studentName: String(stu.name || '').slice(0, 120), teacherId: String(isAdminUnlocked ? (stu.teacherId || '') : fuTid()), issuerUid: String((auth && auth.currentUser && auth.currentUser.uid) || ''),
+        spec: v('fuSpec').slice(0, 80), track: v('fuTrack').slice(0, 80), dateStr: v('fuDate'), lesson: v('fuLesson').slice(0, 300), fromTo: v('fuFromTo').slice(0, 160),
+        rating: v('fuRate'), homework: v('fuHw').slice(0, 300), notes: v('fuNotes').slice(0, 500), createdAtMs: ex ? (ex.createdAtMs || Date.now()) : Date.now(), updatedAtMs: Date.now() };
+      if (!d.spec) return showToast('اختر التخصص.', 'error');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d.dateStr)) return showToast('اختر التاريخ.', 'error');
+      if (!d.lesson && !d.fromTo && !d.notes) return showToast('اكتب الدرس أو المقدار أو ملاحظة.', 'error');
+      try {
+        const id = FU.editId || doc(collection(db, 'followups')).id;
+        await setDoc(doc(db, 'followups', id), d);
+        FU.entries = [{ id, ...d }, ...FU.entries.filter(x => x.id !== id)].sort((a, b) => String(b.dateStr).localeCompare(String(a.dateStr)) || ((b.createdAtMs || 0) - (a.createdAtMs || 0)));
+        FU.editId = ''; FU.render(); showToast('تم الحفظ.');
+      } catch (e) { console.warn(e); showToast('تعذر الحفظ — تأكد من نشر قواعد Firestore الجديدة (followups).', 'error'); }
+    };
+    FU.del = async function (id) {
+      if (!confirm('حذف هذا السجل؟')) return;
+      try { await deleteDoc(doc(db, 'followups', id)); FU.entries = FU.entries.filter(x => x.id !== id); FU.render(); } catch (e) { showToast('تعذر الحذف.', 'error'); }
+    };
+    FU.render = function () {
+      const r = byId('tpRoot'); if (!r) return;
+      if (!FU.specs.length) FU.specs = [FU_SPECS[0].n];
+      const cat = FU.catalog(), ex = FU.editId ? FU.entries.find(x => x.id === FU.editId) : null, btn = 'px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-sm font-bold';
+      const chips = cat.map(x => `<button type="button" onclick="FU.toggleSpec('${lhE(x.n).replace(/'/g, '&#39;')}')" class="px-4 py-2 rounded-full text-sm font-bold border ${FU.specs.includes(x.n) ? 'bg-forest text-white border-forest' : 'bg-white text-forest border-gold/40'}">${FU.specs.includes(x.n) ? '✓ ' : ''}${lhE(x.n)}</button>`).join('');
+      const sel = FU.specs.map(n => `<option value="${lhE(n)}" ${ex && ex.spec === n ? 'selected' : ''}>${lhE(n)}</option>`).join('');
+      const inp = lhInp, val = (k, d) => lhE(ex ? (ex[k] || '') : (d || ''));
+      const rows = FU.view().map(e => `<div class="rounded-2xl bg-white border border-gold/30 p-3 flex flex-wrap items-start gap-3"><div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-2 mb-1"><span class="text-xs font-bold text-forest">${lhE(e.dateStr)}</span><span class="px-2 py-0.5 rounded-full bg-gold/25 text-[11px] font-bold text-forest-dark">${lhE(e.spec)}${e.track ? ' • ' + lhE(e.track) : ''}</span>${e.rating ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">${lhE(FU_RATE[e.rating] || '')}</span>` : ''}</div>
+          <div class="text-sm font-bold text-forest">${lhE(e.lesson || '')}${e.fromTo ? ` <span class="font-normal text-charcoal/70">(${lhE(e.fromTo)})</span>` : ''}</div>
+          ${e.homework ? `<div class="text-xs text-charcoal/75 mt-0.5">الواجب: ${lhE(e.homework)}</div>` : ''}${e.notes ? `<div class="text-xs text-charcoal/75 mt-0.5">ملاحظات: ${lhE(e.notes)}</div>` : ''}</div>
+          <div class="flex gap-1.5"><button type="button" onclick="FU.edit('${lhE(e.id)}')" class="px-3 py-1.5 rounded-lg bg-cream text-forest text-xs font-bold">تعديل</button><button type="button" onclick="FU.del('${lhE(e.id)}')" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 text-xs font-bold">حذف</button></div></div>`).join('');
+      r.innerHTML = `<div class="sticky top-0 z-10 bg-forest text-white shadow-md"><div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-2 me-auto"><span class="text-2xl" aria-hidden="true">📒</span><div class="font-calligraphy text-xl font-bold">متابعة الطلاب</div></div>
+          <button type="button" onclick="FU.print('blank')" class="${btn}">🖨️ طباعة ورقة فاضية</button>
+          <button type="button" onclick="FU.print('student')" class="px-3.5 py-2 rounded-xl bg-emerald-400 text-forest-dark text-sm font-extrabold">🖨️ طباعة ورقة الطالب</button>
+          <button type="button" onclick="TP.setMode('lib')" class="${btn}">📚 المكتبة</button>
+          <button type="button" onclick="TP.close()" class="${btn}">✕ إغلاق</button></div></div>
+        <div class="max-w-5xl mx-auto p-4 space-y-4">
+          <div class="rounded-2xl bg-cream-light border border-gold/40 p-4"><div class="grid sm:grid-cols-3 gap-3">
+            <label class="block text-xs font-bold text-forest sm:col-span-1">الطالب<select onchange="FU.pick(this.value)" class="${inp} mt-1"><option value="">— اختر الطالب —</option>${FU.students.map(x => `<option value="${lhE(x.id)}" ${x.id === FU.sid ? 'selected' : ''}>${lhE(x.name || x.email || x.id)}</option>`).join('')}</select></label>
+            <label class="block text-xs font-bold text-forest">من تاريخ<input type="date" value="${lhE(FU.from)}" onchange="FU.range('from',this.value)" class="${inp} mt-1" /></label>
+            <label class="block text-xs font-bold text-forest">إلى تاريخ<input type="date" value="${lhE(FU.to)}" onchange="FU.range('to',this.value)" class="${inp} mt-1" /></label></div>
+            <div class="mt-4"><div class="text-xs font-bold text-forest mb-2">التخصص — كل تخصص ورقته لوحدها، واختر أكثر من تخصص لو عايزها مجمّعة</div><div class="flex flex-wrap gap-2">${chips}<button type="button" onclick="FU.addCustom()" class="px-4 py-2 rounded-full text-sm font-bold border border-dashed border-gold text-forest bg-white">＋ تخصص أو دورة أخرى</button></div></div></div>
+          ${FU.sid ? `<div id="fuForm" class="rounded-2xl bg-white border border-gold/40 p-4"><h3 class="font-bold text-forest mb-3">${ex ? '✏️ تعديل سجل' : '➕ سجل جديد'}</h3><div class="grid sm:grid-cols-4 gap-3">
+            <label class="block text-xs font-bold text-forest">التاريخ<input id="fuDate" type="date" value="${lhE(ex ? ex.dateStr : fuToday())}" class="${inp} mt-1" /></label>
+            <label class="block text-xs font-bold text-forest">التخصص<select id="fuSpec" onchange="FU.specChanged()" class="${inp} mt-1">${sel}</select></label>
+            <label class="block text-xs font-bold text-forest sm:col-span-2">المسار (اختياري)<input id="fuTrack" list="fuTracks" value="${val('track')}" placeholder="مثال: حفظ جديد، فقه، سيرة" class="${inp} mt-1" /><datalist id="fuTracks"></datalist></label>
+            <label class="block text-xs font-bold text-forest sm:col-span-2">الدرس / المقرر<input id="fuLesson" value="${val('lesson')}" class="${inp} mt-1" /></label>
+            <label class="block text-xs font-bold text-forest">من – إلى<input id="fuFromTo" value="${val('fromTo')}" placeholder="مثال: البقرة 1-5" class="${inp} mt-1" /></label>
+            <label class="block text-xs font-bold text-forest">التقييم<select id="fuRate" class="${inp} mt-1"><option value="">—</option>${Object.entries(FU_RATE).map(([k, l]) => `<option value="${k}" ${ex && ex.rating === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+            <label class="block text-xs font-bold text-forest sm:col-span-2">الواجب<input id="fuHw" value="${val('homework')}" class="${inp} mt-1" /></label>
+            <label class="block text-xs font-bold text-forest sm:col-span-2">ملاحظات<input id="fuNotes" value="${val('notes')}" class="${inp} mt-1" /></label></div>
+            <div class="mt-3 flex gap-2"><button type="button" onclick="FU.save()" class="px-6 py-2.5 rounded-xl bg-forest text-white font-bold text-sm">${ex ? 'حفظ التعديل' : 'حفظ'}</button>${ex ? '<button type="button" onclick="FU.cancel()" class="px-5 py-2.5 rounded-xl bg-cream text-forest font-bold text-sm">إلغاء</button>' : ''}</div></div>
+          <div class="space-y-2">${rows || '<p class="text-center text-sm text-charcoal/60 py-6">لا توجد سجلات لهذا التخصص في هذه الفترة.</p>'}</div>` : '<p class="text-center text-sm text-charcoal/60 py-6">اختر الطالب لعرض المتابعة وإضافة سجلات. ويمكنك طباعة ورقة فاضية بدون اختيار طالب.</p>'}
+        </div>`;
+      FU.specChanged();
+    };
+    // ---- printing (A4, works without a connection and with an empty sheet) ----
+    FU.print = function (mode) {
+      const stu = mode === 'student' ? FU.students.find(x => x.id === FU.sid) : null;
+      if (mode === 'student' && !stu) return showToast('اختر الطالب أولًا.', 'error');
+      const specs = FU.specs.length ? FU.specs : [FU_SPECS[0].n], blankN = specs.length > 1 ? 7 : 15;
+      const tbl = (n) => {
+        const es = mode === 'student' ? FU.view().filter(e => e.spec === n).sort((a, b) => String(a.dateStr).localeCompare(String(b.dateStr))) : [];
+        const body = es.map(e => `<tr><td>${lhE(e.dateStr)}</td><td>${lhE(e.track || '')}</td><td>${lhE(e.lesson || '')}</td><td>${lhE(e.fromTo || '')}</td><td>${lhE(FU_RATE[e.rating] || '')}</td><td>${lhE(e.homework || '')}</td><td>${lhE(e.notes || '')}</td></tr>`).join('')
+          + '<tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>'.repeat(Math.max(mode === 'student' ? 3 : 0, blankN - es.length));
+        return `<h2>${lhE(n)}</h2><table><thead><tr><th style="width:11%">التاريخ</th><th style="width:12%">المسار</th><th style="width:26%">الدرس / المقرر</th><th style="width:15%">من – إلى</th><th style="width:8%">التقييم</th><th style="width:14%">الواجب</th><th>ملاحظات</th></tr></thead><tbody>${body}</tbody></table>`;
+      };
+      const per = (FU.from || FU.to) ? `${lhE(FU.from || '…')} → ${lhE(FU.to || '…')}` : '';
+      const html = `<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>ورقة متابعة</title><style>
+        @page{size:A4;margin:9mm}*{box-sizing:border-box}
+        body{margin:0;font-family:Cairo,Tahoma,Arial,sans-serif;color:#1B2B24;background:#F3EAD8;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+        .hd{background:#1E4D3B;color:#F3EAD8;border-radius:12px;padding:12px 18px;display:flex;justify-content:space-between;align-items:center}.hd b{font-size:22px}.hd span{font-size:13px;color:#DCCDAC}
+        .f{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin:12px 0}.f div{display:flex;gap:6px;align-items:flex-end;font-weight:700;color:#1E4D3B;font-size:13px}
+        .f i{flex:1;border-bottom:1.5px solid #7C8B81;min-height:20px;font-style:normal;color:#1B2B24;font-weight:600;padding:0 4px}
+        h2{margin:12px 0 5px;font-size:15px;color:#1E4D3B;break-after:avoid}
+        table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;border:1.5px solid #1E4D3B;border-radius:10px;overflow:hidden;font-size:11.5px}
+        th{background:#1E4D3B;color:#F3EAD8;padding:6px 4px;font-size:12px}
+        td{height:28px;padding:2px 5px;border-top:1px solid #CDBE9F;border-left:1px solid #CDBE9F;background:#FBF7EE;overflow:hidden}
+        tr:nth-child(even) td{background:#F5EEDD}td:last-child,th:last-child{border-left:0}tr{break-inside:avoid}
+        .sg{display:flex;justify-content:space-between;margin-top:14px;font-size:12px;font-weight:700;color:#1E4D3B}.sg i{display:inline-block;width:150px;border-bottom:1.5px solid #7C8B81}
+        </style></head><body>
+        <div class="hd"><b>أكاديمية القلم</b><span>ورقة متابعة${specs.length > 1 ? ' (مجمّعة)' : ''}</span></div>
+        <div class="f"><div>اسم الطالب <i>${stu ? lhE(stu.name || '') : ''}</i></div><div>المعلم / المعلمة <i>${stu ? lhE(stu.teacherName || '') : ''}</i></div><div>الفترة <i>${per}</i></div><div>الحلقة / المستوى <i></i></div></div>
+        ${specs.map(tbl).join('')}
+        <div class="sg"><span>توقيع المعلم <i></i></span><span>توقيع ولي الأمر <i></i></span></div></body></html>`;
+      const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
+      const d = f.contentWindow.document; d.open(); d.write(html); d.close();
+      setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { showToast('تعذرت الطباعة.', 'error'); } setTimeout(() => f.remove(), 60000); }, 400);
+    };
+    // ---- the student / parent sees the teacher's follow-up on their own dashboard ----
+    FU.mountStudent = async function () {
+      const box = byId('spFuBox'); if (!box || !studentUser || !db) return;
+      try {
+        const l = (await getDocs(query(collection(db, 'followups'), where('studentId', '==', studentUser.uid)))).docs.map(d => d.data()).sort((a, b) => String(b.dateStr).localeCompare(String(a.dateStr))).slice(0, 30);
+        box.innerHTML = l.length ? `<h4 class="text-sm font-bold text-forest mb-2">📒 متابعة المعلم</h4><div class="space-y-2">${l.map(e => `<div class="rounded-2xl border border-gold/30 bg-white p-3"><div class="flex flex-wrap items-center gap-2 mb-1"><span class="text-xs font-bold text-forest">${lhE(e.dateStr)}</span><span class="px-2 py-0.5 rounded-full bg-gold/25 text-[11px] font-bold text-forest-dark">${lhE(e.spec)}${e.track ? ' • ' + lhE(e.track) : ''}</span>${e.rating ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">${lhE(FU_RATE[e.rating] || '')}</span>` : ''}</div><div class="text-sm font-bold text-forest">${lhE(e.lesson || '')}${e.fromTo ? ` <span class="font-normal text-charcoal/70">(${lhE(e.fromTo)})</span>` : ''}</div>${e.homework ? `<div class="text-xs text-charcoal/75 mt-0.5">الواجب: ${lhE(e.homework)}</div>` : ''}${e.notes ? `<div class="text-xs text-charcoal/75 mt-0.5">ملاحظات: ${lhE(e.notes)}</div>` : ''}</div>`).join('')}</div>` : '';
+      } catch (e) { box.innerHTML = ''; }
+    };
 
     // =========================== PUBLIC: modal shell ===========================
     let lhCur = null, lhAudio = null;
@@ -6362,6 +6555,7 @@ addEventListener('hashchange',route);route()})();</script>
     };
     LH.open = function (type, id) {
       const x = lhFind(type, id); if (!x) return;
+      if (!window.LH_PLATFORM && !lhIsSample(type, id)) return LH.locked();
       if (x.builtin) { window.openFunHubLegacy(x.builtin === 'kids' ? 'kids' : undefined); return; }
       lhCur = { type, id }; LH.stop();
       byId('lhModalTitle').textContent = lhTitle(x);
@@ -7283,21 +7477,6 @@ addEventListener('hashchange',route);route()})();</script>
       } catch (e) { console.warn(e); showToast('تعذرت الإضافة — تأكد من نشر قواعد Firestore.', 'error'); }
     };
 
-    // ---- Starter pack: stories of the Mothers of the Believers (realistic scenery pictures hosted in /images/ummahat/). Editable after import. ----
-    const LH_MOTHERS = [{"id": "lh_mother_khadijah", "order": 101, "titleAr": "السَّيِّدَةُ خَدِيجَةُ بِنْتُ خُوَيْلِدٍ", "titleEn": "Khadijah bint Khuwaylid (may Allah be pleased with her)", "descAr": "الطَّاهِرَةُ – أُولَى الْمُؤْمِنَاتِ", "descEn": "Story of one of the Mothers of the Believers", "cover": "https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/03_hijaz_desert_dunes.jpg", "collection": "قصص أمهات المؤمنين", "pagesText": "img:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/03_hijaz_desert_dunes.jpg\nالسَّيِّدَةُ خَدِيجَةُ بِنْتُ خُوَيْلِدٍ رَضِيَ اللَّهُ عَنْهَا\nالطَّاهِرَةُ • أُولَى الْمُؤْمِنَاتِ\nالزَّوَاجُ: قَبْلَ الْبَعْثَةِ بِخَمْسَ عَشْرَةَ سَنَةً\n\nسَيِّدَةُ نِسَاءِ قُرَيْشٍ، وَأَوَّلُ مَنْ آمَنَ بِرَسُولِ اللَّهِ ﷺ، وَسَانَدَتْهُ بِنَفْسِهَا وَمَالِهَا وَحِكْمَتِهَا فِي بَدْءِ الْوَحْيِ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/02_madinah_mudbrick_home.jpg\nهِيَ أُمُّ الْمُؤْمِنِينَ خَدِيجَةُ بِنْتُ خُوَيْلِدٍ الْأَسَدِيَّةُ الْقُرَشِيَّةُ رَضِيَ اللَّهُ عَنْهَا، كَانَتْ تُلَقَّبُ فِي قُرَيْشٍ بِـ«الطَّاهِرَةِ» لِشَرَفِهَا وَعَفَافِهَا وَحُسْنِ سِيرَتِهَا، وَكَانَتْ صَاحِبَةَ تِجَارَةٍ وَاسِعَةٍ وَعَقْلٍ رَاجِحٍ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/01_makkah_caravan_desert.jpg\nلَمَّا سَمِعَتْ بِصِدْقِ مُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ وَأَمَانَتِهِ وَكَرَمِ أَخْلَاقِهِ، عَرَضَتْ عَلَيْهِ الْخُرُوجَ فِي تِجَارَتِهَا إِلَى الشَّامِ، ثُمَّ تَزَوَّجَتْهُ فَكَانَتْ نِعْمَ الزَّوْجَةُ الْمُخْلِصَةُ، وَرُزِقَ مِنْهَا أَوْلَادَهُ جَمِيعًا إِلَّا إِبْرَاهِيمَ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/04_madinah_alley_sunset.jpg\nوَحِينَ نَزَلَ الْوَحْيُ عَلَى رَسُولِ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ فِي غَارِ حِرَاءٍ وَعَادَ يَرْجُفُ فُؤَادُهُ، كَانَتْ أَوَّلَ مَنْ آمَنَ بِهِ وَصَدَّقَهُ، وَبَشَّرَهُ اللَّهُ تَعَالَى بِبَيْتٍ فِي الْجَنَّةِ مِنْ قَصَبٍ لَا صَخَبَ فِيهِ وَلَا نَصَبَ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/02_madinah_mudbrick_home.jpg\nمَوْقِفٌ خَالِدٌ\n\nقَوْلُهَا لِلنَّبِيِّ ﷺ لَيْلَةَ نُزُولِ الْوَحْيِ: «كَلَّا وَاللَّهِ مَا يُخْزِيكَ اللَّهُ أَبَدًا؛ إِنَّكَ لَتَصِلُ الرَّحِمَ، وَتَحْمِلُ الْكَلَّ، وَتَكْسِبُ الْمَعْدُومَ، وَتَقْرِي الضَّيْفَ، وَتُعِينُ عَلَى نَوَائِبِ الْحَقِّ».\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/01_makkah_caravan_desert.jpg\nإِضَاءَةُ أَكَادِيمِيَّةِ الْقَلَمِ\n\nتُعَلِّمُنَا السَّيِّدَةُ خَدِيجَةُ أَنَّ الْكَلِمَةَ الطَّيِّبَةَ الْمُشَجِّعَةَ تُثَبِّتُ الْقُلُوبَ عِنْدَ الشَّدَائِدِ. وَلُغَوِيًّا: «تَقْرِي الضَّيْفَ» أَيْ تُكْرِمُهُ، وَ«نَوَائِبِ الْحَقِّ» جَمْعُ نَائِبَةٍ وَهِيَ الْحَادِثَةُ وَالْمُهِمَّةُ.", "quizText": "١. مَنْ هِيَ أُمُّ الْمُؤْمِنِينَ الَّتِي لُقِّبَتْ بِالطَّاهِرَةِ وَكَانَتْ أَوَّلَ مَنْ آمَنَ بِرَسُولِ اللَّهِ ﷺ؟\n*السَّيِّدَةُ خَدِيجَةُ بِنْتُ خُوَيْلِدٍ رَضِيَ اللَّهُ عَنْهَا\nالسَّيِّدَةُ حَفْصَةُ بِنْتُ عُمَرَ رَضِيَ اللَّهُ عَنْهَا\nالسَّيِّدَةُ سَوْدَةُ بِنْتُ زَمْعَةَ رَضِيَ اللَّهُ عَنْهَا"}, {"id": "lh_mother_sawdah", "order": 102, "titleAr": "السَّيِّدَةُ سَوْدَةُ بِنْتُ زَمْعَةَ", "titleEn": "Sawdah bint Zam'ah (may Allah be pleased with her)", "descAr": "سَيِّدَةُ الْبَذْلِ وَالْإِيثَارِ", "descEn": "Story of one of the Mothers of the Believers", "cover": "https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/01_makkah_caravan_desert.jpg", "collection": "قصص أمهات المؤمنين", "pagesText": "img:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/01_makkah_caravan_desert.jpg\nالسَّيِّدَةُ سَوْدَةُ بِنْتُ زَمْعَةَ رَضِيَ اللَّهُ عَنْهَا\nسَيِّدَةُ الْبَذْلِ وَالْإِيثَارِ\nالزَّوَاجُ: السَّنَةُ الْعَاشِرَةُ مِنَ الْبَعْثَةِ\n\nمِنَ السَّابِقَاتِ إِلَى الْإِسْلَامِ، هَاجَرَتْ إِلَى الْحَبَشَةِ فِرَارًا بِدِينِهَا، وَتَزَوَّجَهَا النَّبِيُّ ﷺ لِتَرْعَى بَنَاتِهِ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/04_madinah_alley_sunset.jpg\nأَسْلَمَتِ السَّيِّدَةُ سَوْدَةُ بِنْتُ زَمْعَةَ الْعَامِرِيَّةُ الْقُرَشِيَّةُ رَضِيَ اللَّهُ عَنْهَا فِي مَكَّةَ مُبَكِّرًا، وَهَاجَرَتْ مَعَ زَوْجِهَا السَّكْرَانِ بْنِ عَمْرٍو إِلَى أَرْضِ الْحَبَشَةِ فِرَارًا بِدِينِهَا مِنِ اضْطِهَادِ قُرَيْشٍ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/03_hijaz_desert_dunes.jpg\nوَبَعْدَ وَفَاةِ زَوْجِهَا، تَزَوَّجَهَا رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ بَعْدَ وَفَاةِ السَّيِّدَةِ خَدِيجَةَ، فَقَامَتْ عَلَى رِعَايَةِ بَيْتِ النُّبُوَّةِ وَبَنَاتِهِ الْكَرِيمَاتِ بِكُلِّ مَحَبَّةٍ وَإِخْلَاصٍ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/02_madinah_mudbrick_home.jpg\nعُرِفَتْ رَضِيَ اللَّهُ عَنْهَا بِرُوحِهَا السَّمْحَةِ الَّتِي تُدْخِلُ السُّرُورَ عَلَى قَلْبِ النَّبِيِّ ﷺ، وَبِكَرَمِهَا الْفَيَّاضِ فِي الصَّدَقَةِ وَإِيثَارِ الْفُقَرَاءِ عَلَى نَفْسِهَا.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/04_madinah_alley_sunset.jpg\nمَوْقِفٌ خَالِدٌ\n\nأَرْسَلَ إِلَيْهَا عُمَرُ بْنُ الْخَطَّابِ رَضِيَ اللَّهُ عَنْهُ غِرَارَةً مَمْلُوءَةً بِالدَّرَاهِمِ، فَقَالَتْ: مَا هَذِهِ؟ قَالُوا: دَرَاهِمُ! فَفَرَّقَتْهَا كُلَّهَا عَلَى الْفُقَرَاءِ وَالْمَسَاكِينِ فِي سَاعَتِهَا.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/03_hijaz_desert_dunes.jpg\nإِضَاءَةُ أَكَادِيمِيَّةِ الْقَلَمِ\n\nتُرَبِّينَا سِيرَتُهَا عَلَى سُرْعَةِ الْمُبَادَرَةِ إِلَى الْخَيْرِ وَالْإِيثَارِ. وَلُغَوِيًّا: «الْغِرَارَةُ» هِيَ الْوِعَاءُ أَوِ الْكِيسُ الْكَبِيرُ، وَ«دَرَاهِمَ» صِيغَةُ مُنْتَهَى الْجُمُوعِ تُجَرُّ بِالْفَتْحَةِ نِيَابَةً عَنِ الْكَسْرَةِ.", "quizText": ""}, {"id": "lh_mother_aishah", "order": 103, "titleAr": "السَّيِّدَةُ عَائِشَةُ بِنْتُ أَبِي بَكْرٍ", "titleEn": "Aishah bint Abi Bakr (may Allah be pleased with her)", "descAr": "الصِّدِّيقَةُ – فَقِيهَةُ الْأُمَّةِ", "descEn": "Story of one of the Mothers of the Believers", "cover": "https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/02_madinah_mudbrick_home.jpg", "collection": "قصص أمهات المؤمنين", "pagesText": "img:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/02_madinah_mudbrick_home.jpg\nالسَّيِّدَةُ عَائِشَةُ بِنْتُ أَبِي بَكْرٍ رَضِيَ اللَّهُ عَنْهُمَا\nالصِّدِّيقَةُ • فَقِيهَةُ الْأُمَّةِ\nالزَّوَاجُ: السَّنَةُ الْأُولَى لِلْهِجْرَةِ\n\nأَفْقَهُ نِسَاءِ الْأُمَّةِ عَلَى الْإِطْلَاقِ، رَوَتْ أَكْثَرَ مِنْ أَلْفَيْنِ وَمِئَتَيْ حَدِيثٍ، وَكَانَتْ مَرْجِعًا فِي الْفِقْهِ وَالشِّعْرِ وَاللُّغَةِ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/01_makkah_caravan_desert.jpg\nنَشَأَتْ أُمُّ الْمُؤْمِنِينَ عَائِشَةُ بِنْتُ أَبِي بَكْرٍ الصِّدِّيقِ رَضِيَ اللَّهُ عَنْهُمَا فِي بَيْتِ الصِّدْقِ وَالْإِيمَانِ، فَلَمْ تَعْرِفْ إِلَّا الْإِسْلَامَ مُنْذُ طُفُولَتِهَا، وَحَبَاهَا اللَّهُ ذَكَاءً حَادًّا وَذَاكِرَةً لَا تَنْسَى.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/04_madinah_alley_sunset.jpg\nتَلَقَّتِ الْعِلْمَ مُبَاشَرَةً مِنْ رَسُولِ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ فِي حُجْرَتِهَا الْمُتَوَاضِعَةِ، فَصَارَتْ مَدْرَسَةً عِلْمِيَّةً كُبْرَى يَقْصِدُهَا كِبَارُ الصَّحَابَةِ وَالتَّابِعُونَ لِيَسْأَلُوهَا عَنْ دَقَائِقِ الْفِقْهِ وَالسُّنَّةِ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/03_hijaz_desert_dunes.jpg\nكَانَتْ رَضِيَ اللَّهُ عَنْهَا أَفْصَحَ أَهْلِ زَمَانِهَا لِسَانًا، وَأَعْلَمَهُمْ بِأَيَّامِ الْعَرَبِ وَأَنْسَابِهِمْ وَأَشْعَارِهِمْ، حَتَّى قَالَ عُرْوَةُ بْنُ الزُّبَيْرِ: مَا رَأَيْتُ أَحَدًا أَعْلَمَ بِفِقْهٍ وَلَا بِطِبٍّ وَلَا بِشِعْرٍ مِنْ عَائِشَةَ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/01_makkah_caravan_desert.jpg\nمَوْقِفٌ خَالِدٌ\n\nقَالَ أَبُو مُوسَى الْأَشْعَرِيُّ رَضِيَ اللَّهُ عَنْهُ: «مَا أَشْكَلَ عَلَيْنَا أَصْحَابَ رَسُولِ اللَّهِ ﷺ حَدِيثٌ قَطُّ فَسَأَلْنَا عَائِشَةَ إِلَّا وَجَدْنَا عِنْدَهَا مِنْهُ عِلْمًا».\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/04_madinah_alley_sunset.jpg\nإِضَاءَةُ أَكَادِيمِيَّةِ الْقَلَمِ\n\nسِيرَتُهَا قُدْوَةٌ لِكُلِّ طَالِبِ عِلْمٍ فِي الْحِرْصِ عَلَى الْفَهْمِ وَالْحِفْظِ وَإِتْقَانِ الْعَرَبِيَّةِ. وَلُغَوِيًّا: «قَطُّ» ظَرْفُ زَمَانٍ مَبْنِيٌّ عَلَى الضَّمِّ يُفِيدُ اسْتِغْرَاقَ الزَّمَنِ الْمَاضِي الْمَنْفِيِّ.", "quizText": ""}, {"id": "lh_mother_hafsah", "order": 104, "titleAr": "السَّيِّدَةُ حَفْصَةُ بِنْتُ عُمَرَ", "titleEn": "Hafsah bint Umar (may Allah be pleased with her)", "descAr": "الصَّوَّامَةُ الْقَوَّامَةُ – حَارِسَةُ الْمُصْحَفِ", "descEn": "Story of one of the Mothers of the Believers", "cover": "https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/04_madinah_alley_sunset.jpg", "collection": "قصص أمهات المؤمنين", "pagesText": "img:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/04_madinah_alley_sunset.jpg\nالسَّيِّدَةُ حَفْصَةُ بِنْتُ عُمَرَ رَضِيَ اللَّهُ عَنْهُمَا\nالصَّوَّامَةُ الْقَوَّامَةُ • حَارِسَةُ الْمُصْحَفِ\nالزَّوَاجُ: السَّنَةُ الثَّالِثَةُ لِلْهِجْرَةِ\n\nابْنَةُ الْفَارُوقِ عُمَرَ بْنِ الْخَطَّابِ، أَتْقَنَتِ الْقِرَاءَةَ وَالْكِتَابَةَ، وَعِنْدَهَا حُفِظَتِ النُّسْخَةُ الْأُولَى لِلْقُرْآنِ الْكَرِيمِ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/03_hijaz_desert_dunes.jpg\nهِيَ السَّيِّدَةُ حَفْصَةُ بِنْتُ عُمَرَ بْنِ الْخَطَّابِ رَضِيَ اللَّهُ عَنْهُمَا، تَرَبَّتْ فِي بَيْتِ الْعَدْلِ وَالْعِزَّةِ، وَهَاجَرَتْ إِلَى الْمَدِينَةِ الْمُنَوَّرَةِ، وَتَمَيَّزَتْ بِإِتْقَانِ الْقِرَاءَةِ وَالْكِتَابَةِ فِي وَقْتٍ كَانَ الْكَاتِبُونَ فِيهِ قَلِيلِينَ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/02_madinah_mudbrick_home.jpg\nتَزَوَّجَهَا رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ بَعْدَ اسْتِشْهَادِ زَوْجِهَا خُنَيْسِ بْنِ حُذَافَةَ فِي غَزْوَةِ بَدْرٍ، فَكَانَتْ كَثِيرَةَ الصِّيَامِ وَالْقِيَامِ وَالتِّلَاوَةِ لِكِتَابِ اللَّهِ تَعَالَى.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/01_makkah_caravan_desert.jpg\nوَلِثِقَةِ الصَّحَابَةِ الْكِرَامِ فِي عِلْمِهَا وَأَمَانَتِهَا، أُودِعَتْ عِنْدَهَا الصُّحُفُ الْأُولَى لِلْقُرْآنِ الْكَرِيمِ الَّتِي جُمِعَتْ فِي خِلَافَةِ أَبِي بَكْرٍ الصِّدِّيقِ، وَمِنْهَا نُسِخَتِ الْمَصَاحِفُ فِي عَهْدِ عُثْمَانَ رَضِيَ اللَّهُ عَنْهُ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/03_hijaz_desert_dunes.jpg\nمَوْقِفٌ خَالِدٌ\n\nحِفْظُهَا الْأَمِينُ لِلصُّحُفِ الْقُرْآنِيَّةِ الْأُولَى حَتَّى اعْتَمَدَتْهَا الْأُمَّةُ مَرْجِعًا لِجَمْعِ الْمُصْحَفِ الْإِمَامِ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/02_madinah_mudbrick_home.jpg\nإِضَاءَةُ أَكَادِيمِيَّةِ الْقَلَمِ\n\nتُبْرِزُ سِيرَتُهَا قِيمَةَ تَعَلُّمِ الْقِرَاءَةِ وَالْكِتَابَةِ لِخِدْمَةِ الْقُرْآنِ الْكَرِيمِ. وَلُغَوِيًّا: «الصَّوَّامَةُ الْقَوَّامَةُ» صِيغَتَا مُبَالَغَةٍ عَلَى وَزْنِ «فَعَّالَة» تَدُلَّانِ عَلَى كَثْرَةِ الْعِبَادَةِ.", "quizText": "٢. مَنْ هِيَ أُمُّ الْمُؤْمِنِينَ الَّتِي حُفِظَتْ عِنْدَهَا الصُّحُفُ الْأُولَى لِلْقُرْآنِ الْكَرِيمِ؟\nالسَّيِّدَةُ زَيْنَبُ بِنْتُ جَحْشٍ رَضِيَ اللَّهُ عَنْهَا\n*السَّيِّدَةُ حَفْصَةُ بِنْتُ عُمَرَ رَضِيَ اللَّهُ عَنْهَا\nالسَّيِّدَةُ مَيْمُونَةُ بِنْتُ الْحَارِثِ رَضِيَ اللَّهُ عَنْهَا"}, {"id": "lh_mother_zaynab_khuzaymah", "order": 105, "titleAr": "السَّيِّدَةُ زَيْنَبُ بِنْتُ خُزَيْمَةَ", "titleEn": "Zaynab bint Khuzaymah (may Allah be pleased with her)", "descAr": "أُمُّ الْمَسَاكِينِ", "descEn": "Story of one of the Mothers of the Believers", "cover": "https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/02_madinah_mudbrick_home.jpg", "collection": "قصص أمهات المؤمنين", "pagesText": "img:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/02_madinah_mudbrick_home.jpg\nالسَّيِّدَةُ زَيْنَبُ بِنْتُ خُزَيْمَةَ رَضِيَ اللَّهُ عَنْهَا\nأُمُّ الْمَسَاكِينِ\nالزَّوَاجُ: السَّنَةُ الرَّابِعَةُ لِلْهِجْرَةِ\n\nلُقِّبَتْ بِأُمِّ الْمَسَاكِينِ لِرَحْمَتِهَا الْوَاسِعَةِ بِالْفُقَرَاءِ وَالْأَيْتَامِ وَمُدَاوَمَتِهَا عَلَى إِطْعَامِ الطَّعَامِ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/01_makkah_caravan_desert.jpg\nاشْتَهَرَتْ أُمُّ الْمُؤْمِنِينَ زَيْنَبُ بِنْتُ خُزَيْمَةَ الْهِلَالِيَّةُ رَضِيَ اللَّهُ عَنْهَا مُنْذُ الْجَاهِلِيَّةِ وَاسْتَمَرَّتْ فِي الْإِسْلَامِ بِأَنَّهَا «أُمُّ الْمَسَاكِينِ»؛ لِرَأْفَتِهَا الشَّدِيدَةِ بِالضُّعَفَاءِ وَالْأَيْتَامِ وَالْفُقَرَاءِ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/04_madinah_alley_sunset.jpg\nتَزَوَّجَهَا رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ بَعْدَ اسْتِشْهَادِ زَوْجِهَا عَبْدِ اللَّهِ بْنِ جَحْشٍ فِي غَزْوَةِ أُحُدٍ، إِكْرَامًا لَهَا وَلِجَبْرِ خَاطِرِهَا.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/03_hijaz_desert_dunes.jpg\nلَمْ تَمْكُثْ فِي بَيْتِ النُّبُوَّةِ سِوَى أَشْهُرٍ قَلِيلَةٍ حَتَّى تُوُفِّيَتْ رَضِيَ اللَّهُ عَنْهَا، وَصَلَّى عَلَيْهَا النَّبِيُّ بِنَفْسِهِ وَدَفَنَهَا فِي الْبَقِيعِ، وَبَقِيَ لَقَبُهَا عُنْوَانًا لِلْعَطَاءِ وَالرَّحْمَةِ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/01_makkah_caravan_desert.jpg\nمَوْقِفٌ خَالِدٌ\n\nتَفَقُّدُهَا الدَّائِمُ لِبُيُوتِ الْفُقَرَاءِ وَالْأَيْتَامِ فِي الْمَدِينَةِ الْمُنَوَّرَةِ وَإِطْعَامُهُمْ مِمَّا تَمْلِكُ قَبْلَ أَنْ تَأْكُلَ هِيَ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/04_madinah_alley_sunset.jpg\nإِضَاءَةُ أَكَادِيمِيَّةِ الْقَلَمِ\n\nتَدْعُونَا قِصَّتُهَا إِلَى التَّكَافُلِ الِاجْتِمَاعِيِّ وَرَحْمَةِ الْمُحْتَاجِينَ. وَلُغَوِيًّا: «الْمَسَاكِينِ» جَمْعُ تَكْسِيرٍ لِمُفْرَدِهِ «مِسْكِين»، لِذَلِكَ يُجَرُّ بِالْكَسْرَةِ الظَّاهِرَةِ.", "quizText": "٣. مَنْ هِيَ أُمُّ الْمُؤْمِنِينَ الَّتِي لُقِّبَتْ بـ «أُمِّ الْمَسَاكِينِ»؟\n*السَّيِّدَةُ زَيْنَبُ بِنْتُ خُزَيْمَةَ رَضِيَ اللَّهُ عَنْهَا\nالسَّيِّدَةُ صَفِيَّةُ بِنْتُ حُيَيٍّ رَضِيَ اللَّهُ عَنْهَا\nالسَّيِّدَةُ أُمُّ حَبِيبَةَ رَضِيَ اللَّهُ عَنْهَا"}, {"id": "lh_mother_umm_salamah", "order": 106, "titleAr": "السَّيِّدَةُ أُمُّ سَلَمَةَ (هِنْدُ بِنْتُ أَبِي أُمَيَّةَ)", "titleEn": "Umm Salamah (Hind bint Abi Umayyah) (may Allah be pleased with her)", "descAr": "صَاحِبَةُ الرَّأْيِ السَّدِيدِ", "descEn": "Story of one of the Mothers of the Believers", "cover": "https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/01_makkah_caravan_desert.jpg", "collection": "قصص أمهات المؤمنين", "pagesText": "img:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/01_makkah_caravan_desert.jpg\nالسَّيِّدَةُ أُمُّ سَلَمَةَ (هِنْدُ بِنْتُ أَبِي أُمَيَّةَ) رَضِيَ اللَّهُ عَنْهَا\nصَاحِبَةُ الرَّأْيِ السَّدِيدِ\nالزَّوَاجُ: السَّنَةُ الرَّابِعَةُ لِلْهِجْرَةِ\n\nمِنْ أُولَى الْمُهَاجِرَاتِ، عُرِفَتْ بِالْحِكْمَةِ وَرَجَاحَةِ الْعَقْلِ، وَأَنْقَذَتْ بِمَشُورَتِهَا مَوْقِفًا عَظِيمًا يَوْمَ الْحُدَيْبِيَةِ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/04_madinah_alley_sunset.jpg\nهِيَ هِنْدُ بِنْتُ أَبِي أُمَيَّةَ الْمَخْزُومِيَّةُ رَضِيَ اللَّهُ عَنْهَا، كَانَتْ هِيَ وَزَوْجُهَا أَبُو سَلَمَةَ مِنْ أَوَائِلِ الْمُهَاجِرِينَ إِلَى الْحَبَشَةِ ثُمَّ إِلَى الْمَدِينَةِ الْمُنَوَّرَةِ، وَتَحَمَّلَتْ مَشَاقَّ الْفِرَاقِ وَالْغُرْبَةِ بِصَبْرٍ عَظِيمٍ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/03_hijaz_desert_dunes.jpg\nلَمَّا تُوُفِّيَ أَبُو سَلَمَةَ دَعَتْ بِالدُّعَاءِ الَّذِي عَلَّمَهُ لَهَا رَسُولُ اللَّهِ ﷺ: «اللَّهُمَّ أْجُرْنِي فِي مُصِيبَتِي وَأَخْلِفْ لِي خَيْرًا مِنْهَا»، فَأَبْدَلَهَا اللَّهُ خَيْرَ الْبَشَرِ زَوْجًا لَهَا.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/02_madinah_mudbrick_home.jpg\nجَمَعَتْ أُمُّ سَلَمَةَ بَيْنَ رِوَايَةِ الْحَدِيثِ وَالْفِقْهِ وَالْحِكْمَةِ السِّيَاسِيَّةِ وَالِاجْتِمَاعِيَّةِ، فَكَانَتْ مَشُورَتُهَا مِفْتَاحَ الْفَرَجِ يَوْمَ صُلْحِ الْحُدَيْبِيَةِ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/04_madinah_alley_sunset.jpg\nمَوْقِفٌ خَالِدٌ\n\nحِينَ تَرَدَّدَ الصَّحَابَةُ يَوْمَ الْحُدَيْبِيَةِ فِي التَّحَلُّلِ مِنَ الْإِحْرَامِ، أَشَارَتْ عَلَى النَّبِيِّ ﷺ أَنْ يَخْرُجَ فَيَنْحَرَ هَدْيَهُ وَيَحْلِقَ رَأْسَهُ دُونَ أَنْ يُكَلِّمَ أَحَدًا، فَبَادَرَ الصَّحَابَةُ فَوْرًا لِلِاقْتِدَاءِ بِهِ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/03_hijaz_desert_dunes.jpg\nإِضَاءَةُ أَكَادِيمِيَّةِ الْقَلَمِ\n\nتُعَلِّمُنَا أَنَّ الْقُدْوَةَ الْعَمَلِيَّةَ وَالْحِكْمَةَ أَبْلَغُ مِنْ كَثْرَةِ الْكَلَامِ. وَلُغَوِيًّا: «الرَّأْيُ السَّدِيدُ» أَيِ الصَّائِبُ الْمُسْتَقِيمُ الْمُوَافِقُ لِلْحَقِّ.", "quizText": "٤. مَنْ هِيَ أُمُّ الْمُؤْمِنِينَ الَّتِي أَشَارَتْ عَلَى النَّبِيِّ ﷺ بِرَأْيِهَا السَّدِيدِ يَوْمَ صُلْحِ الْحُدَيْبِيَةِ؟\nالسَّيِّدَةُ جُوَيْرِيَةُ بِنْتُ الْحَارِثِ رَضِيَ اللَّهُ عَنْهَا\n*السَّيِّدَةُ أُمُّ سَلَمَةَ رَضِيَ اللَّهُ عَنْهَا\nالسَّيِّدَةُ عَائِشَةُ رَضِيَ اللَّهُ عَنْهَا"}, {"id": "lh_mother_zaynab_jahsh", "order": 107, "titleAr": "السَّيِّدَةُ زَيْنَبُ بِنْتُ جَحْشٍ", "titleEn": "Zaynab bint Jahsh (may Allah be pleased with her)", "descAr": "أَطْوَلُهُنَّ يَدًا فِي الصَّدَقَةِ", "descEn": "Story of one of the Mothers of the Believers", "cover": "https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/04_madinah_alley_sunset.jpg", "collection": "قصص أمهات المؤمنين", "pagesText": "img:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/04_madinah_alley_sunset.jpg\nالسَّيِّدَةُ زَيْنَبُ بِنْتُ جَحْشٍ رَضِيَ اللَّهُ عَنْهَا\nأَطْوَلُهُنَّ يَدًا فِي الصَّدَقَةِ\nالزَّوَاجُ: السَّنَةُ الْخَامِسَةُ لِلْهِجْرَةِ\n\nابْنَةُ عَمَّةِ رَسُولِ اللَّهِ ﷺ، كَانَتْ تَعْمَلُ بِيَدِهَا فِي الدِّبَاغَةِ وَالْخِيَاطَةِ وَتَتَصَدَّقُ بِجَمِيعِ رِبْحِهَا عَلَى الْفُقَرَاءِ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/03_hijaz_desert_dunes.jpg\nهِيَ السَّيِّدَةُ زَيْنَبُ بِنْتُ جَحْشٍ الْأَسَدِيَّةُ رَضِيَ اللَّهُ عَنْهَا، ابْنَةُ عَمَّةِ رَسُولِ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ أُمَيْمَةَ بِنْتِ عَبْدِ الْمُطَّلِبِ، وَكَانَتْ مِثَالًا لِلْوَرَعِ وَالْعِبَادَةِ وَالْإِنْفَاقِ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/02_madinah_mudbrick_home.jpg\nلَمْ تَكْتَفِ بِمَا يَأْتِيهَا مِنْ عَطَاءٍ، بَلْ كَانَتْ صَاحِبَةَ حِرْفَةٍ يَدَوِيَّةٍ مُتْقَنَةٍ؛ فَتَدْبُغُ الْجُلُودَ وَتَخْرِزُهَا وَتَبِيعُهَا، ثُمَّ تُنْفِقُ كُلَّ دِرْهَمٍ تَكْسِبُهُ فِي سَبِيلِ اللَّهِ عَلَى الْأَيْتَامِ وَالْمَسَاكِينِ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/01_makkah_caravan_desert.jpg\nقَالَتْ عَنْهَا السَّيِّدَةُ عَائِشَةُ رَضِيَ اللَّهُ عَنْهَا: لَمْ أَرَ امْرَأَةً قَطُّ خَيْرًا فِي الدِّينِ مِنْ زَيْنَبَ، وَأَتْقَى لِلَّهِ، وَأَصْدَقَ حَدِيثًا، وَأَوْصَلَ لِلرَّحِمِ، وَأَعْظَمَ صَدَقَةً.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/03_hijaz_desert_dunes.jpg\nمَوْقِفٌ خَالِدٌ\n\nقَالَ النَّبِيُّ ﷺ لِأَزْوَاجِهِ: «أَسْرَعُكُنَّ لَحَاقًا بِي أَطْوَلُكُنَّ يَدًا»، فَلَمَّا تُوُفِّيَتْ زَيْنَبُ أَوَّلَهُنَّ بَعْدَهُ عَلِمْنَ أَنَّ طُولَ الْيَدِ هُوَ كَثْرَةُ الصَّدَقَةِ وَالْعَطَاءِ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/02_madinah_mudbrick_home.jpg\nإِضَاءَةُ أَكَادِيمِيَّةِ الْقَلَمِ\n\nتُعَزِّزُ سِيرَتُهَا قِيمَةَ الْعَمَلِ وَالْإِنْتَاجِ وَالتَّصَدُّقِ مِنَ الْكَسْبِ الْحَلَالِ. وَلُغَوِيًّا: «طُولُ الْيَدِ» كِنَايَةٌ بَلَاغِيَّةٌ عَنِ الْجُودِ وَالسَّخَاءِ، وَ«يَدًا» تَمْيِيزٌ مَنْصُوبٌ.", "quizText": "٥. مَا مَعْنَى قَوْلِ النَّبِيِّ ﷺ عَنِ السَّيِّدَةِ زَيْنَبَ بِنْتِ جَحْشٍ إِنَّهَا «أَطْوَلُهُنَّ يَدًا»؟\nأَكْثَرُهُنَّ طُولًا فِي الْقَامَةِ\n*أَكْثَرُهُنَّ صَدَقَةً وَجُودًا وَإِنْفَاقًا\nأَكْثَرُهُنَّ سَفَرًا وَتَرْحَالًا"}, {"id": "lh_mother_juwayriyah", "order": 108, "titleAr": "السَّيِّدَةُ جُوَيْرِيَةُ بِنْتُ الْحَارِثِ", "titleEn": "Juwayriyah bint al-Harith (may Allah be pleased with her)", "descAr": "أَعْظَمُ النِّسَاءِ بَرَكَةً عَلَى قَوْمِهَا", "descEn": "Story of one of the Mothers of the Believers", "cover": "https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/03_hijaz_desert_dunes.jpg", "collection": "قصص أمهات المؤمنين", "pagesText": "img:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/03_hijaz_desert_dunes.jpg\nالسَّيِّدَةُ جُوَيْرِيَةُ بِنْتُ الْحَارِثِ رَضِيَ اللَّهُ عَنْهَا\nأَعْظَمُ النِّسَاءِ بَرَكَةً عَلَى قَوْمِهَا\nالزَّوَاجُ: السَّنَةُ الْخَامِسَةُ لِلْهِجْرَةِ\n\nبِسَبَبِ زَوَاجِ النَّبِيِّ ﷺ مِنْهَا أَعْتَقَ الصَّحَابَةُ مِئَةَ أَهْلِ بَيْتٍ مِنْ قَوْمِهَا بَنِي الْمُصْطَلِقِ فَأَسْلَمُوا جَمِيعًا.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/02_madinah_mudbrick_home.jpg\nوَقَعَتِ السَّيِّدَةُ جُوَيْرِيَةُ بِنْتُ الْحَارِثِ سَيِّدِ بَنِي الْمُصْطَلِقِ فِي الْأَسْرِ بَعْدَ غَزْوَةِ الْمُرَيْسِيعِ، فَجَاءَتْ إِلَى رَسُولِ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ تَسْتَعِينُ بِهِ فِي كِتَابَتِهَا لِتَنَالَ حُرِّيَّتَهَا.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/01_makkah_caravan_desert.jpg\nفَأَدَّى عَنْهَا النَّبِيُّ ﷺ كِتَابَتَهَا وَأَعْتَقَهَا وَتَزَوَّجَهَا، فَلَمَّا سَمِعَ الصَّحَابَةُ الْكِرَامُ بِذَلِكَ قَالُوا: أَصْهَارُ رَسُولِ اللَّهِ لَا يُؤْسَرُونَ! فَأَعْتَقُوا كُلَّ أَسْرَى بَنِي الْمُصْطَلِقِ إِكْرَامًا لِرَسُولِ اللَّهِ ﷺ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/04_madinah_alley_sunset.jpg\nكَانَ ذَلِكَ السَّبَبَ الْمُبَاشِرَ فِي إِسْلَامِ قَبِيلَتِهَا كُلِّهَا، وَعَاشَتْ بَعْدَ ذَلِكَ عَابِدَةً ذَاكِرَةً لِلَّهِ تَعَالَى مُنْذُ الْفَجْرِ حَتَّى الضُّحَى.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/02_madinah_mudbrick_home.jpg\nمَوْقِفٌ خَالِدٌ\n\nقَالَتْ السَّيِّدَةُ عَائِشَةُ رَضِيَ اللَّهُ عَنْهَا: «فَأُعْتِقَ بِتَزْوِيجِهِ إِيَّاهَا مِئَةُ أَهْلِ بَيْتٍ مِنْ بَنِي الْمُصْطَلِقِ، فَمَا أَعْلَمُ امْرَأَةً كَانَتْ أَعْظَمَ بَرَكَةً عَلَى قَوْمِهَا مِنْهَا».\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/01_makkah_caravan_desert.jpg\nإِضَاءَةُ أَكَادِيمِيَّةِ الْقَلَمِ\n\nتُعَلِّمُنَا أَنْ يَكُونَ الْإِنْسَانُ مِفْتَاحًا لِلْخَيْرِ وَالْحُرِّيَّةِ وَالْهِدَايَةِ لِقَوْمِهِ. وَلُغَوِيًّا: «بَرَكَةً» تَمْيِيزٌ مَنْصُوبٌ بَعْدَ اسْمِ التَّفْضِيلِ «أَعْظَم».", "quizText": ""}, {"id": "lh_mother_umm_habibah", "order": 109, "titleAr": "السَّيِّدَةُ أُمُّ حَبِيبَةَ (رَمْلَةُ بِنْتُ أَبِي سُفْيَانَ)", "titleEn": "Umm Habibah (Ramlah bint Abi Sufyan) (may Allah be pleased with her)", "descAr": "الثَّابِتَةُ عَلَى التَّوْحِيدِ", "descEn": "Story of one of the Mothers of the Believers", "cover": "https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/01_makkah_caravan_desert.jpg", "collection": "قصص أمهات المؤمنين", "pagesText": "img:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/01_makkah_caravan_desert.jpg\nالسَّيِّدَةُ أُمُّ حَبِيبَةَ (رَمْلَةُ بِنْتُ أَبِي سُفْيَانَ) رَضِيَ اللَّهُ عَنْهَا\nالثَّابِتَةُ عَلَى التَّوْحِيدِ\nالزَّوَاجُ: السَّنَةُ السَّابِعَةُ لِلْهِجْرَةِ\n\nهَاجَرَتْ إِلَى الْحَبَشَةِ وَثَبَتَتْ عَلَى إِيمَانِهَا رَغْمَ مُعَارَضَةِ أُسْرَتِهَا، فَأَكْرَمَهَا اللَّهُ بِالزَّوَاجِ مِنَ النَّبِيِّ ﷺ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/04_madinah_alley_sunset.jpg\nأَسْلَمَتِ السَّيِّدَةُ رَمْلَةُ بِنْتُ أَبِي سُفْيَانَ رَضِيَ اللَّهُ عَنْهَا مُبَكِّرًا فِي مَكَّةَ وَالِدُهَا يَوْمَئِذٍ زَعِيمُ قُرَيْشٍ، فَهَاجَرَتْ بِدِينِهَا إِلَى الْحَبَشَةِ لِتَحْفَظَ تَوْحِيدَهَا وَإِيمَانَهَا.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/03_hijaz_desert_dunes.jpg\nوَبَعْدَ أَنْ تَرَكَهَا زَوْجُهَا فِي الْغُرْبَةِ، ثَبَتَتْ كَالْجَبَلِ الرَّاسِخِ عَلَى الْإِسْلَامِ، فَأَرْسَلَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ يَخْطُبُهَا وَهِيَ فِي الْحَبَشَةِ، وَأَصْدَقَهَا النَّجَاشِيُّ مَلِكُ الْحَبَشَةِ أَرْبَعَمِئَةِ دِينَارٍ إِكْرَامًا لِلنَّبِيِّ ﷺ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/02_madinah_mudbrick_home.jpg\nعَادَتْ إِلَى الْمَدِينَةِ الْمُنَوَّرَةِ مُعَزَّزَةً مُكَرَّمَةً فِي بَيْتِ النُّبُوَّةِ، وَرَوَتْ أَحَادِيثَ عَظِيمَةً مِنْهَا فَضْلُ السُّنَنِ الرَّوَاتِبِ الِاثْنَتَيْ عَشْرَةَ رَكْعَةً.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/04_madinah_alley_sunset.jpg\nمَوْقِفٌ خَالِدٌ\n\nحِينَ زَارَهَا أَبُوهَا أَبُو سُفْيَانَ فِي الْمَدِينَةِ قَبْلَ إِسْلَامِهِ وَأَرَادَ الْجُلُوسَ عَلَى فِرَاشِ رَسُولِ اللَّهِ ﷺ، طَوَتْهُ عَنْهُ وَقَالَتْ: هُوَ فِرَاشُ رَسُولِ اللَّهِ وَأَنْتَ امْرُؤٌ مُشْرِكٌ!\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/03_hijaz_desert_dunes.jpg\nإِضَاءَةُ أَكَادِيمِيَّةِ الْقَلَمِ\n\nتُعَلِّمُنَا تَعْظِيمَ شَعَائِرِ اللَّهِ وَالثَّبَاتَ عَلَى الْمَبْدَأِ بِعِزَّةٍ وَأَدَبٍ. وَلُغَوِيًّا: «أَصْدَقَهَا» أَيْ أَعْطَاهَا الصَّدَاقَ وَهُوَ الْمَهْرُ.", "quizText": ""}, {"id": "lh_mother_safiyyah", "order": 110, "titleAr": "السَّيِّدَةُ صَفِيَّةُ بِنْتُ حُيَيٍّ", "titleEn": "Safiyyah bint Huyayy (may Allah be pleased with her)", "descAr": "الْحَلِيمَةُ الصَّابِرَةُ", "descEn": "Story of one of the Mothers of the Believers", "cover": "https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/03_hijaz_desert_dunes.jpg", "collection": "قصص أمهات المؤمنين", "pagesText": "img:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/03_hijaz_desert_dunes.jpg\nالسَّيِّدَةُ صَفِيَّةُ بِنْتُ حُيَيٍّ رَضِيَ اللَّهُ عَنْهَا\nالْحَلِيمَةُ الصَّابِرَةُ\nالزَّوَاجُ: السَّنَةُ السَّابِعَةُ لِلْهِجْرَةِ\n\nعُرِفَتْ بِالْحِلْمِ وَالْوَقَارِ وَصِدْقِ الْإِيمَانِ، وَشَهِدَ لَهَا رَسُولُ اللَّهِ ﷺ بِصِدْقِهَا وَحُسْنِ إِسْلَامِهَا.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/02_madinah_mudbrick_home.jpg\nأَكْرَمَ اللَّهُ السَّيِّدَةَ صَفِيَّةَ بِنْتَ حُيَيٍّ رَضِيَ اللَّهُ عَنْهَا بِالْإِسْلَامِ بَعْدَ فَتْحِ خَيْبَرَ، فَأَعْتَقَهَا رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ وَتَزَوَّجَهَا، وَجَعَلَ عِتْقَهَا صَدَاقَهَا.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/01_makkah_caravan_desert.jpg\nعَاشَتْ فِي بَيْتِ النُّبُوَّةِ مِثَالًا لِلْحِلْمِ وَالتَّوَاضُعِ وَالصَّفْحِ عَمَّنْ يُسِيءُ إِلَيْهَا، وَكَانَتْ كَثِيرَةَ الصَّدَقَةِ وَالْبِرِّ وَالْإِحْسَانِ إِلَى الْفُقَرَاءِ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/04_madinah_alley_sunset.jpg\nوَفِي مَرَضِ النَّبِيِّ ﷺ الْأَخِيرِ دَخَلَتْ عَلَيْهِ وَقَالَتْ بِصِدْقٍ وَإِخْلَاصٍ: وَاللَّهِ يَا نَبِيَّ اللَّهِ لَوَدِدْتُ أَنَّ الَّذِي بِكَ بِي؛ فَشَهِدَ النَّبِيُّ لَهَا بِالصِّدْقِ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/02_madinah_mudbrick_home.jpg\nمَوْقِفٌ خَالِدٌ\n\nبَلَغَهَا أَنَّ جَارِيَةً لَهَا وَشَتْ بِهَا عِنْدَ الْخَلِيفَةِ عُمَرَ بْنِ الْخَطَّابِ كَذِبًا، فَلَمَّا ثَبَتَتْ بَرَاءَتُهَا قَالَتْ لِلْجَارِيَةِ: مَا حَمَلَكِ عَلَى هَذَا؟ قَالَتِ: الشَّيْطَانُ! فَقَالَتْ صَفِيَّةُ: اذْهَبِي فَأَنْتِ حُرَّةٌ لِوَجْهِ اللَّهِ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/01_makkah_caravan_desert.jpg\nإِضَاءَةُ أَكَادِيمِيَّةِ الْقَلَمِ\n\nتُرَبِّينَا سِيرَتُهَا عَلَى مُقَابَلَةِ الْإِسَاءَةِ بِالْإِحْسَانِ وَالْعَفْوِ عِنْدَ الْمَقْدِرَةِ. وَلُغَوِيًّا: «يَا نَبِيَّ اللَّهِ» مُنَادًى مُضَافٌ مَنْصُوبٌ بِالْفَتْحَةِ الظَّاهِرَةِ.", "quizText": ""}, {"id": "lh_mother_maymunah", "order": 111, "titleAr": "السَّيِّدَةُ مَيْمُونَةُ بِنْتُ الْحَارِثِ", "titleEn": "Maymunah bint al-Harith (may Allah be pleased with her)", "descAr": "الْوَاصِلَةُ لِلرَّحِمِ التَّقِيَّةُ", "descEn": "Story of one of the Mothers of the Believers", "cover": "https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/02_madinah_mudbrick_home.jpg", "collection": "قصص أمهات المؤمنين", "pagesText": "img:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/02_madinah_mudbrick_home.jpg\nالسَّيِّدَةُ مَيْمُونَةُ بِنْتُ الْحَارِثِ رَضِيَ اللَّهُ عَنْهَا\nالْوَاصِلَةُ لِلرَّحِمِ التَّقِيَّةُ\nالزَّوَاجُ: السَّنَةُ السَّابِعَةُ لِلْهِجْرَةِ\n\nآخِرُ مَنْ تَزَوَّجَهُنَّ رَسُولُ اللَّهِ ﷺ، عُرِفَتْ بِالتَّقْوَى وَصِلَةِ الرَّحِمِ، وَرَوَتْ سُنَنًا مُهِمَّةً لِلْأُمَّةِ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/01_makkah_caravan_desert.jpg\nهِيَ أُمُّ الْمُؤْمِنِينَ مَيْمُونَةُ بِنْتُ الْحَارِثِ الْهِلَالِيَّةُ رَضِيَ اللَّهُ عَنْهَا، خَالَةُ سَيْفِ اللَّهِ الْمَسْلُولِ خَالِدِ بْنِ الْوَلِيدِ وَحَبْرِ الْأُمَّةِ عَبْدِ اللَّهِ بْنِ عَبَّاسٍ رَضِيَ اللَّهُ عَنْهُمْ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/04_madinah_alley_sunset.jpg\nتَزَوَّجَهَا رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ فِي عُمْرَةِ الْقَضَاءِ، وَكَانَتْ آخِرَ أُمَّهَاتِ الْمُؤْمِنِينَ زَوَاجًا بِهِ، وَعَاشَتْ عَابِدَةً زَاهِدَةً مُكْثِرَةً لِلصَّلَاةِ وَالِاسْتِغْفَارِ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/03_hijaz_desert_dunes.jpg\nحَرَصَتْ رَضِيَ اللَّهُ عَنْهَا عَلَى نَقْلِ آدَابِ النَّبِيِّ ﷺ وَسُنَنِهِ فِي الْوُضُوءِ وَالصَّلَاةِ إِلَى الْمُسْلِمِينَ، فَرَوَى عَنْهَا ابْنُ أُخْتِهَا ابْنُ عَبَّاسٍ الْكَثِيرَ مِنَ الْعِلْمِ.\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/01_makkah_caravan_desert.jpg\nمَوْقِفٌ خَالِدٌ\n\nشَهِدَتْ لَهَا السَّيِّدَةُ عَائِشَةُ رَضِيَ اللَّهُ عَنْهَا فَقَالَتْ: «أَمَا إِنَّهَا كَانَتْ مِنْ أَتْقَانَا لِلَّهِ وَأَوْصَلِنَا لِلرَّحِمِ».\n---\nimg:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/04_madinah_alley_sunset.jpg\nإِضَاءَةُ أَكَادِيمِيَّةِ الْقَلَمِ\n\nتُؤَكِّدُ سِيرَتُهَا أَنَّ صِلَةَ الرَّحِمِ وَالتَّقْوَى فِي الْخَلْوَةِ هُمَا أَسَاسُ النَّجَاةِ. وَلُغَوِيًّا: «أَتْقَانَا» وَ«أَوْصَلِنَا» اسْمَا تَفْضِيلٍ يَدُلَّانِ عَلَى السَّبْقِ فِي الْخَيْرِ.", "quizText": ""}, {"id": "lh_mother_quiz", "order": 120, "titleAr": "اختبار أمهات المؤمنين", "titleEn": "Mothers of the Believers Quiz", "descAr": "خمسة أسئلة تراجع بها ما تعلّمته من القصص", "descEn": "Five questions to review the stories", "cover": "https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/02_madinah_mudbrick_home.jpg", "collection": "قصص أمهات المؤمنين", "pagesText": "img:https://omarazb527-cmd.github.io/AL-QALAM-ACADEMY/images/ummahat/02_madinah_mudbrick_home.jpg\nاِخْتِبَارُ أُمَّهَاتِ الْمُؤْمِنِينَ\n\nرَاجِعْ مَا تَعَلَّمْتَهُ مِنْ سِيَرِ أُمَّهَاتِ الْمُؤْمِنِينَ رَضِيَ اللَّهُ عَنْهُنَّ، ثُمَّ أَجِبْ عَنِ الْأَسْئِلَةِ التَّالِيَةِ.", "quizText": "١. مَنْ هِيَ أُمُّ الْمُؤْمِنِينَ الَّتِي لُقِّبَتْ بِالطَّاهِرَةِ وَكَانَتْ أَوَّلَ مَنْ آمَنَ بِرَسُولِ اللَّهِ ﷺ؟\n*السَّيِّدَةُ خَدِيجَةُ بِنْتُ خُوَيْلِدٍ رَضِيَ اللَّهُ عَنْهَا\nالسَّيِّدَةُ حَفْصَةُ بِنْتُ عُمَرَ رَضِيَ اللَّهُ عَنْهَا\nالسَّيِّدَةُ سَوْدَةُ بِنْتُ زَمْعَةَ رَضِيَ اللَّهُ عَنْهَا\n\n٢. مَنْ هِيَ أُمُّ الْمُؤْمِنِينَ الَّتِي حُفِظَتْ عِنْدَهَا الصُّحُفُ الْأُولَى لِلْقُرْآنِ الْكَرِيمِ؟\nالسَّيِّدَةُ زَيْنَبُ بِنْتُ جَحْشٍ رَضِيَ اللَّهُ عَنْهَا\n*السَّيِّدَةُ حَفْصَةُ بِنْتُ عُمَرَ رَضِيَ اللَّهُ عَنْهَا\nالسَّيِّدَةُ مَيْمُونَةُ بِنْتُ الْحَارِثِ رَضِيَ اللَّهُ عَنْهَا\n\n٣. مَنْ هِيَ أُمُّ الْمُؤْمِنِينَ الَّتِي لُقِّبَتْ بـ «أُمِّ الْمَسَاكِينِ»؟\n*السَّيِّدَةُ زَيْنَبُ بِنْتُ خُزَيْمَةَ رَضِيَ اللَّهُ عَنْهَا\nالسَّيِّدَةُ صَفِيَّةُ بِنْتُ حُيَيٍّ رَضِيَ اللَّهُ عَنْهَا\nالسَّيِّدَةُ أُمُّ حَبِيبَةَ رَضِيَ اللَّهُ عَنْهَا\n\n٤. مَنْ هِيَ أُمُّ الْمُؤْمِنِينَ الَّتِي أَشَارَتْ عَلَى النَّبِيِّ ﷺ بِرَأْيِهَا السَّدِيدِ يَوْمَ صُلْحِ الْحُدَيْبِيَةِ؟\nالسَّيِّدَةُ جُوَيْرِيَةُ بِنْتُ الْحَارِثِ رَضِيَ اللَّهُ عَنْهَا\n*السَّيِّدَةُ أُمُّ سَلَمَةَ رَضِيَ اللَّهُ عَنْهَا\nالسَّيِّدَةُ عَائِشَةُ رَضِيَ اللَّهُ عَنْهَا\n\n٥. مَا مَعْنَى قَوْلِ النَّبِيِّ ﷺ عَنِ السَّيِّدَةِ زَيْنَبَ بِنْتِ جَحْشٍ إِنَّهَا «أَطْوَلُهُنَّ يَدًا»؟\nأَكْثَرُهُنَّ طُولًا فِي الْقَامَةِ\n*أَكْثَرُهُنَّ صَدَقَةً وَجُودًا وَإِنْفَاقًا\nأَكْثَرُهُنَّ سَفَرًا وَتَرْحَالًا"}];
-    LH.importMothers = async function () {
-      if (!confirm(`سيتم إضافة ${LH_MOTHERS.length} عنصرًا (قصص أمهات المؤمنين الـ11 + اختبار) بصورها الواقعية، وتحديث النسخ القديمة منها إن وُجدت. ويمكنك تعديلها أو حذفها لاحقًا. متابعة؟`)) return;
-      let n = 0;
-      try {
-        for (const s of LH_MOTHERS) {
-          const ex = state.stories.find(x => x.id === s.id); if (ex && (ex.seedVer || 0) >= 1) continue;
-          await saveItem('stories', 'stories', Object.assign({ audioUrl: '', age: '8-14', minSec: 45, passPct: 60, certOn: false, hidden: false, createdAtMs: Date.now(), seedVer: 1, icon: '🕌' }, s,
-            ex ? { createdAtMs: ex.createdAtMs || Date.now(), hidden: !!ex.hidden, certOn: !!ex.certOn, minSec: ex.minSec || 45, passPct: ex.passPct || 60 } : {})); n++;
-        }
-        showToast(n ? `تمت إضافة ${n} عنصرًا.` : 'القصص مضافة من قبل.');
-      } catch (e) { console.warn(e); showToast('تعذرت الإضافة — تأكد من نشر قواعد Firestore.', 'error'); }
-    };
-
     // =========================== TEACHER CORNER + LIVE SHARING ===========================
     // The teacher picks a library item and "sends" it to a student's screen. Page turns are mirrored live through live/{studentUid}.
     const LHL = { unsub: null, uid: null, teach: null, follow: false, page: 0, closedKey: '' };
@@ -7425,7 +7604,7 @@ addEventListener('hashchange',route);route()})();</script>
       st.textContent = '@keyframes wbFall{from{transform:translateY(-10%) rotate(0)}to{transform:translateY(115vh) rotate(540deg)}}@keyframes wbPop{0%{transform:scale(.2);opacity:0}30%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:0}}#wbModal button{touch-action:manipulation}#wbModal .wbb{padding:.35rem .6rem;border-radius:.7rem;font-weight:700;font-size:.8rem;background:rgba(255,255,255,.12);color:#fff;white-space:nowrap}#wbModal .wbb.on{background:#d4af37;color:#1a2e24}#wbModal ::-webkit-scrollbar{height:4px}';
       document.head.appendChild(st);
       const d = document.createElement('div'); d.id = 'wbModal'; d.dir = 'rtl';
-      d.className = 'hidden fixed inset-0 flex flex-col bg-slate-900 text-white';
+      d.className = 'hidden fixed inset-0 z-[9500] flex flex-col bg-slate-900 text-white';
       d.style.zIndex = 9990;
       d.innerHTML = `
         <div class="flex items-center gap-2 px-2 py-1.5 bg-slate-800 overflow-x-auto">
@@ -7486,6 +7665,7 @@ addEventListener('hashchange',route);route()})();</script>
       b.style.width = bw + 'px'; b.style.height = (bw * 9 / 16) + 'px';
     }
     WB.open = function () {
+      if (!window.LH_PLATFORM) return LH.locked();
       wbBuild();
       const sel = wbEl('Stu'), src = byId('tcStu');
       sel.innerHTML = src ? src.innerHTML : '<option value="">—</option>'; if (src) sel.value = src.value;
@@ -7689,7 +7869,6 @@ addEventListener('hashchange',route);route()})();</script>
         { k: 'cast', l: 'الشخصيات الكرتونية', t: 'sel', opts: Object.entries(LH_CAST).map(([k, v]) => [k, v[0]]), show: ['dialog'], by: 'style' },
         { k: 'bg', l: 'الخلفية الافتراضية للقصة', t: 'sel', opts: [['', 'حسب كل صفحة / بدون']].concat(LH_SC.keys.map(k => [k, LH_SC.label(k)])) },
         { k: 'certOn', l: 'إصدار شهادة تلقائيًا عند الإكمال؟', t: 'sel', opts: [['no', 'لا'], ['yes', 'نعم — شهادة بـ QR للتحقق']] },
-        { k: 'free', l: 'مفتوح لزوار الموقع (يظهر في الصفحة الرئيسية)؟', t: 'sel', opts: [['no', 'لا — للمعلمين والمشتركين فقط'], ['yes', 'نعم — مفتوح للجميع']] },
         { k: 'minSec', l: 'أقل وقت تفاعل فعلي لاحتساب الإنجاز (ثانية)', t: 'num', def: 30 }, { k: 'passPct', l: 'نسبة النجاح في أسئلة القصة %', t: 'num', def: 60 },
         { k: 'descAr', l: 'وصف مختصر', t: 'text', full: 1 }, { k: 'audioUrl', l: 'رابط تسجيل صوتي للقصة (اختياري mp3)', t: 'url', ltr: 1, full: 1 },
         { k: 'pagesText', l: 'صفحات القصة *', t: 'area', rows: 9, full: 1, req: 1, help: 'افصل بين الصفحات بسطر فيه --- فقط. لإضافة صورة للصفحة اكتب في أول سطرها: img: https://رابط-الصورة — ولاختيار خلفية اكتب: bg:desert (وتبقى للصفحات التالية حتى تغيّرها). الخلفيات: ' + LH_SC.keys.map(k => k + ' = ' + LH_SC.label(k)).join('، ') },
@@ -7699,7 +7878,6 @@ addEventListener('hashchange',route);route()})();</script>
         { k: 'cover', l: 'رابط صورة الغلاف (اتركه فارغًا لتظهر واجهة المصحف المرسومة)', t: 'url', ltr: 1 }, { k: 'kind', l: 'نوع المصحف', t: 'sel', opts: [['api', 'مصحف المدينة صفحة بصفحة (نص + صوت تلقائي)'], ['images', 'صفحات مصوّرة (صور)'], ['pdf', 'ملف PDF']] },
         { k: 'descAr', l: 'وصف مختصر', t: 'text', full: 1 },
         { k: 'certOn', l: 'إصدار شهادة تلقائيًا عند الإكمال؟', t: 'sel', opts: [['no', 'لا'], ['yes', 'نعم — شهادة بـ QR للتحقق']] },
-        { k: 'free', l: 'مفتوح لزوار الموقع (يظهر في الصفحة الرئيسية)؟', t: 'sel', opts: [['no', 'لا — للمعلمين والمشتركين فقط'], ['yes', 'نعم — مفتوح للجميع']] },
         { k: 'minSec', l: 'أقل وقت تفاعل فعلي لاحتساب الإنجاز (ثانية)', t: 'num', def: 60 },
         { k: 'reciter', l: 'القارئ', t: 'sel', opts: LH_RECITERS, show: ['api'] }, { k: 'translation', l: 'الترجمة (اختياري)', t: 'sel', opts: LH_TRANS, show: ['api'] },
         { k: 'imagesText', l: 'روابط صور الصفحات', t: 'area', rows: 6, full: 1, ltr: 1, show: ['images'], help: 'إما رابط في كل سطر بالترتيب، أو رابط واحد فيه {nnn} لتوليد كل الصفحات تلقائيًا، مثال: https://موقعك/madinah/{nnn}.png' },
@@ -7711,7 +7889,6 @@ addEventListener('hashchange',route);route()})();</script>
         { k: 'collection', l: 'اسم المجموعة (الافتراضي: ألعاب تعليمية)', t: 'text' },
         { k: 'descAr', l: 'وصف مختصر', t: 'text', full: 1 },
         { k: 'certOn', l: 'إصدار شهادة تلقائيًا عند الإكمال؟', t: 'sel', opts: [['no', 'لا'], ['yes', 'نعم — شهادة بـ QR للتحقق']] },
-        { k: 'free', l: 'مفتوح لزوار الموقع (يظهر في الصفحة الرئيسية)؟', t: 'sel', opts: [['no', 'لا — للمعلمين والمشتركين فقط'], ['yes', 'نعم — مفتوح للجميع']] },
         { k: 'minSec', l: 'أقل وقت تفاعل فعلي لاحتساب الإنجاز (ثانية)', t: 'num', def: 20 }, { k: 'passPct', l: 'نسبة النجاح في الاختبار %', t: 'num', def: 60 },
         { k: 'quizText', l: 'الأسئلة', t: 'area', rows: 8, full: 1, show: ['quiz'], help: 'السؤال في سطر، تحته الاختيارات كل واحد في سطر، و * قبل الصحيح. سطر فارغ بين الأسئلة.' },
         { k: 'pairsText', l: 'الأزواج', t: 'area', rows: 8, full: 1, show: ['match', 'memory'], help: 'كل زوج في سطر بهذا الشكل: الكلمة | ما يناسبها (حد أقصى 8 أزواج)' },
@@ -7740,11 +7917,11 @@ addEventListener('hashchange',route);route()})();</script>
             <span id="lhEditBanner" class="hidden px-3 py-1 rounded-full bg-gold/20 text-forest text-xs font-bold"></span></div>
           <form id="lhForm" onsubmit="LH.save(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3"><input type="hidden" id="lhEditId" />${fields}
             <div class="grid grid-cols-2 gap-3 sm:col-span-2"><div><label class="block text-xs font-bold text-forest mb-1" for="lhf_order">الترتيب (رقم أصغر يظهر أولًا)</label><input type="number" id="lhf_order" class="${lhInp}" /></div>
-              <label class="flex items-center gap-2 text-sm font-bold text-forest mt-5"><input type="checkbox" id="lhf_hidden" class="w-4 h-4" /> إخفاء من الموقع</label></div>
+              <label class="flex items-center gap-2 text-sm font-bold text-forest mt-5"><input type="checkbox" id="lhf_hidden" class="w-4 h-4" /> إخفاء من الموقع</label><label class="flex items-center gap-2 text-sm font-bold text-forest mt-2"><input type="checkbox" id="lhf_free" class="w-4 h-4" /> ⭐ عينة مجانية (تظهر للزوّار وغير المشتركين)</label></div>
             <div class="flex gap-2 sm:col-span-2"><button type="submit" id="lhSubmit" class="flex-1 py-2.5 rounded-xl bg-forest hover:bg-forest-light text-white font-bold text-sm">حفظ</button>
               <button type="button" onclick="LH.reset()" class="px-3 py-2.5 rounded-xl bg-cream hover:bg-cream-dark text-forest font-bold text-xs">إلغاء</button></div></form>
           <button type="button" onclick="LH.autoFree()" class="px-4 py-2 rounded-xl bg-forest/10 hover:bg-forest/20 text-forest text-xs font-bold">✨ فتح أول عنصرين من كل قسم لزوار الموقع</button>
-          ${lhAdm === 'stories' ? '<button type="button" onclick="LH.importProphets()" class="px-4 py-2 rounded-xl bg-gold/25 hover:bg-gold/40 text-forest-dark text-xs font-bold">⬇ إضافة قصص الأنبياء الـ25 الجاهزة (حوارية بالشخصيات والخلفيات)</button><button type="button" onclick="LH.importMothers()" class="px-4 py-2 rounded-xl bg-gold/25 hover:bg-gold/40 text-forest-dark text-xs font-bold">⬇ إضافة قصص أمهات المؤمنين الـ11 + الاختبار (بالصور الواقعية)</button>' : ''}
+          ${lhAdm === 'stories' ? '<button type="button" onclick="LH.importProphets()" class="px-4 py-2 rounded-xl bg-gold/25 hover:bg-gold/40 text-forest-dark text-xs font-bold">⬇ إضافة قصص الأنبياء الـ25 الجاهزة (حوارية بالشخصيات والخلفيات)</button>' : ''}
           ${state[lhAdm].length ? '' : '<p class="text-[11px] text-gold-dark font-bold">الموقع يعرض الآن أمثلة تجريبية، وستختفي تلقائيًا بمجرد إضافة أول عنصر حقيقي.</p>'}
         </div><div id="lhAdminList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4"></div>`;
       LH.vis(); lhAdminList();
@@ -7757,12 +7934,15 @@ addEventListener('hashchange',route);route()})();</script>
       l.innerHTML = [...state[lhAdm]].sort((a, b) => ((Number(a.order) || 0) - (Number(b.order) || 0)) || ((b.createdAtMs || 0) - (a.createdAtMs || 0))).map(x => `
         <div class="bg-white rounded-2xl p-4 border border-gold/30 shadow-sm flex flex-col justify-between gap-3 ${x.hidden ? 'opacity-60' : ''}">
           <div><div class="font-bold text-forest text-sm">${lhE(x.titleAr)}</div>
-            <div class="text-xs text-gold-dark font-bold">${x.kind ? lhE(lhT('k_' + x.kind)) : lhE(lhT('story'))}${x.hidden ? ' • مخفي' : ''}${x.free ? ' • مفتوح للزوار' : ''}</div></div>
+            <div class="text-xs text-gold-dark font-bold">${x.kind ? lhE(lhT('k_' + x.kind)) : lhE(lhT('story'))}${x.hidden ? ' • مخفي' : ''}${x.free ? ' • ⭐ عينة مفتوحة للزوار' : ''}</div></div>
           <div class="flex items-center gap-2 pt-2 border-t border-gold/15">
             <button type="button" onclick="LH.open('${lhAdm}','${lhE(x.id)}')" class="px-3 py-1.5 rounded-xl bg-gold/20 text-forest-dark text-xs font-bold">معاينة</button>
             <button type="button" onclick="LH.edit('${lhE(x.id)}')" class="flex-1 py-1.5 rounded-xl bg-cream hover:bg-forest hover:text-white text-forest text-xs font-bold">تعديل</button>
             <button type="button" onclick="LH.del('${lhE(x.id)}')" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold">حذف</button></div></div>`).join('');
     }
+    LH.reset = function () {
+      const f = byId('lhForm'); if (!f) return; f.reset(); byId('lhEditId').value = ''; byId('lhEditBanner').classList.add('hidden'); byId('lhSubmit').textContent = 'حفظ'; LH.vis();
+    };
     LH.autoFree = async function () {
       if (!confirm('سيتم فتح أول عنصرين ظاهرين من كل قسم (القصص، المصاحف، الألعاب) لزوار الموقع. متابعة؟')) return;
       let n = 0;
@@ -7774,14 +7954,11 @@ addEventListener('hashchange',route);route()})();</script>
         showToast(n ? 'تم فتح ' + n + ' عناصر للزوار.' : 'العناصر الأولى مفتوحة بالفعل.');
       } catch (e) { console.error(e); showToast('تعذر التحديث — تأكد من نشر قواعد Firestore الجديدة.', 'error'); }
     };
-    LH.reset = function () {
-      const f = byId('lhForm'); if (!f) return; f.reset(); byId('lhEditId').value = ''; byId('lhEditBanner').classList.add('hidden'); byId('lhSubmit').textContent = 'حفظ'; LH.vis();
-    };
     LH.edit = function (id) {
       const x = state[lhAdm].find(v => v.id === id); if (!x) return;
       byId('lhEditId').value = x.id;
-      LH_FIELDS[lhAdm].forEach(f => { byId('lhf_' + f.k).value = f.k === 'certOn' ? (x.certOn ? 'yes' : 'no') : f.k === 'free' ? (x.free ? 'yes' : 'no') : (x[f.k] || (f.t === 'sel' ? f.opts[0][0] : '')); });
-      byId('lhf_order').value = x.order ?? ''; byId('lhf_hidden').checked = !!x.hidden;
+      LH_FIELDS[lhAdm].forEach(f => { byId('lhf_' + f.k).value = f.k === 'certOn' ? (x.certOn ? 'yes' : 'no') : (x[f.k] || (f.t === 'sel' ? f.opts[0][0] : '')); });
+      byId('lhf_order').value = x.order ?? ''; byId('lhf_hidden').checked = !!x.hidden; byId('lhf_free').checked = !!x.free;
       const b = byId('lhEditBanner'); b.textContent = '✏️ جاري تعديل: ' + x.titleAr; b.classList.remove('hidden');
       byId('lhSubmit').textContent = 'حفظ التعديلات'; LH.vis(); highlightEditCard('lhFormCard');
     };
@@ -7791,10 +7968,9 @@ addEventListener('hashchange',route);route()})();</script>
     };
     LH.save = async function (e) {
       e.preventDefault(); const editId = byId('lhEditId').value, ex = editId ? state[lhAdm].find(v => v.id === editId) : null;
-      const d = { id: editId || ('lh_' + Date.now()), createdAtMs: ex ? (ex.createdAtMs || Date.now()) : Date.now(), order: Number(byId('lhf_order').value) || 0, hidden: byId('lhf_hidden').checked };
+      const d = { id: editId || ('lh_' + Date.now()), createdAtMs: ex ? (ex.createdAtMs || Date.now()) : Date.now(), order: Number(byId('lhf_order').value) || 0, hidden: byId('lhf_hidden').checked, free: byId('lhf_free').checked };
       LH_FIELDS[lhAdm].forEach(f => { d[f.k] = byId('lhf_' + f.k).value.trim(); if (f.t === 'num') d[f.k] = Number(d[f.k]) > 0 ? Math.min(100000, Number(d[f.k])) : f.def; });
       d.certOn = d.certOn === 'yes';
-      d.free = d.free === 'yes';
       const bad = (m) => { showToast(m, 'error'); return false; };
       if (!d.titleAr) return bad('اكتب العنوان.');
       for (const f of LH_FIELDS[lhAdm]) if (f.t === 'url' && d[f.k] && !isHttpUrl(d[f.k])) return bad('الروابط يجب أن تبدأ بـ https://');
@@ -9853,5 +10029,6 @@ const one=(n,en)=>{if(en){const t=tr(n.nodeValue);if(t!==n.nodeValue){O.set(n,[n
 Object.assign(D,{"مشمس": "Sunny", "غائم": "Cloudy", "ممطر": "Rainy", "عاصف": "Windy", "بارد": "Cold", "سعيد": "Happy", "هادئ": "Calm", "نعسان": "Sleepy", "حزين": "Sad", "غاضب": "Angry", "اكتب فوق الحروف الباهتة": "Trace over the faded letters", "اكتب حرفاً أولاً": "Type a letter first", "ابدأ التتبع أولاً": "Start tracing first", "🏆 أحسنت يا بطل!": "🏆 Well done, champion!", "عجلة الأسماء": "Name wheel", "دوّر": "Spin", "اكتب كل اسم في سطر": "One name per line", "المؤقت": "Timer", "⏰ انتهى الوقت": "⏰ Time is up", "🎁 ماذا خلف الستارة؟": "🎁 What is behind the curtain?", "افتح الستارة": "Open the curtain", "خط مستقيم": "Line", "أسد 🦁": "Lion 🦁", "بطة 🦆": "Duck 🦆", "تفاحة 🍎": "Apple 🍎", "ثعلب 🦊": "Fox 🦊", "جمل 🐪": "Camel 🐪", "حصان 🐎": "Horse 🐎", "خروف 🐑": "Sheep 🐑", "دب 🐻": "Bear 🐻", "ذرة 🌽": "Corn 🌽", "رمان 🔴": "Pomegranate 🔴", "زرافة 🦒": "Giraffe 🦒", "سمكة 🐟": "Fish 🐟", "شمس ☀️": "Sun ☀️", "صاروخ 🚀": "Rocket 🚀", "ضفدع 🐸": "Frog 🐸", "طائرة ✈️": "Plane ✈️", "ظرف ✉️": "Envelope ✉️", "عنب 🍇": "Grapes 🍇", "غزال 🦌": "Deer 🦌", "فيل 🐘": "Elephant 🐘", "قمر 🌙": "Moon 🌙", "كتاب 📕": "Book 📕", "ليمون 🍋": "Lemon 🍋", "موز 🍌": "Banana 🍌", "نحلة 🐝": "Bee 🐝", "هلال 🌙": "Crescent 🌙", "وردة 🌹": "Rose 🌹", "يد ✋": "Hand ✋"});const run=()=>{const en=document.documentElement.lang.startsWith('en');const md=document.getElementById('mDate'),dt=new Date().toLocaleDateString(en?'en-GB':'ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});if(md&&md.textContent!==dt)md.textContent=dt;document.querySelectorAll('#board,#gm,[data-board],[data-game],.nav-desk,a[href="library.html"]').forEach(r=>{const w=document.createTreeWalker(r,4);let n;while(n=w.nextNode())one(n,en);
 r.querySelectorAll('[placeholder]').forEach(i=>{i.dataset.ar??=i.placeholder;i.placeholder=en?D[i.dataset.ar]||i.dataset.ar:i.dataset.ar});if(r.id==='board'||r.id==='gm')r.dir=en?'ltr':'rtl'})};
 let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;run()})}).observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['lang']});run()})();</script>
+<div id="tpRoot" class="hidden fixed inset-0 z-[9000] overflow-y-auto bg-cream" dir="rtl"></div>
 </body>
 </html>
