@@ -803,6 +803,7 @@
           <h2 id="lhTitle" class="font-calligraphy text-3xl sm:text-4xl font-bold text-forest mb-3">القصص والمصاحف والألعاب</h2>
           <p id="lhSub" class="text-sm sm:text-base text-charcoal/75"></p>
         </div>
+        <div id="lhOwnerBar" class="hidden"></div>
         <div id="lhTabs" class="flex flex-wrap justify-center gap-2 mb-8"></div>
         <div id="lhGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
       </div>
@@ -4907,6 +4908,22 @@ addEventListener('hashchange',route);route()})();</script>
     function renderHeaderUser() {
       const lb = document.getElementById('hdrLoginBtn'), ub = document.getElementById('hdrUserBtn'), menu = document.getElementById('hdrUserMenu');
       if (!lb || !ub || !menu) return;
+      // Owner (admin) session: clear badge + admin panel button instead of the student login button
+      const auth0 = document.getElementById('hdrAuth');
+      let ow = document.getElementById('hdrOwner');
+      if (isAdminUnlocked) {
+        lb.classList.add('hidden'); ub.classList.add('hidden'); menu.classList.add('hidden');
+        if (!ow && auth0) { ow = document.createElement('div'); ow.id = 'hdrOwner'; ow.className = 'flex items-center gap-1.5 sm:gap-2'; auth0.appendChild(ow); }
+        if (ow) {
+          const em = (auth && auth.currentUser && auth.currentUser.email) || '';
+          ow.innerHTML = `<span title="${escapeHtml(em)}" class="inline-flex items-center gap-1.5 h-10 px-3 rounded-full bg-gold/25 border border-gold text-forest text-xs font-bold whitespace-nowrap"><span class="text-base">👑</span><span class="hidden sm:inline">${sx('مسجّل كمالك الأكاديمية', 'Signed in as Academy owner')}</span></span>`
+            + `<button type="button" onclick="hdrOwnerPanel()" class="inline-flex items-center gap-1.5 h-10 px-3.5 rounded-full bg-forest hover:bg-forest-light text-white text-xs sm:text-sm font-bold shadow-sm whitespace-nowrap"><span>⚙️</span><span>${sx('لوحة الإدارة', 'Admin panel')}</span></button>`
+            + `<button type="button" onclick="adminLogout()" title="${sx('تسجيل الخروج', 'Sign out')}" aria-label="${sx('تسجيل الخروج', 'Sign out')}" class="inline-flex items-center justify-center h-10 w-10 rounded-full border border-gold/50 bg-white hover:bg-red-50 text-red-700 text-sm font-bold">↩</button>`;
+          ow.classList.remove('hidden');
+        }
+        return;
+      }
+      if (ow) ow.remove();
       const signed = !!studentUser && (portalRole === 'teacher' || portalRole === 'student');
       lb.classList.toggle('hidden', signed); ub.classList.toggle('hidden', !signed);
       if (!signed) { menu.classList.add('hidden'); return; }
@@ -4923,6 +4940,7 @@ addEventListener('hashchange',route);route()})();</script>
                     : `<div class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-charcoal/55"><span>🔒</span>${sx('المكتبة التفاعلية تُفتح بعد تفعيل الاشتراك', 'Library unlocks once your subscription is active')}</div>`}
         <button type="button" class="${it} !text-red-700 border-t border-gold/15" onclick="hdrLogout()"><span>↩</span>${sx('تسجيل الخروج', 'Sign out')}</button>`;
     }
+    window.hdrOwnerPanel = function (tab) { if (!isAdminUnlocked) return; openAdminDashboard(); if (tab) window.switchAdminTab(tab); };
     window.hdrToggleMenu = function () { const m = document.getElementById('hdrUserMenu'); if (m) m.classList.toggle('hidden'); };
     window.hdrGo = function () { const m = document.getElementById('hdrUserMenu'); if (m) m.classList.add('hidden'); openStudentPortal(); };
     window.hdrLogout = function () { const m = document.getElementById('hdrUserMenu'); if (m) m.classList.add('hidden'); studentLogout(); };
@@ -4953,6 +4971,8 @@ addEventListener('hashchange',route);route()})();</script>
     function setAdminState(ok) {
       const was = isAdminUnlocked;
       isAdminUnlocked = ok;
+      renderHeaderUser();
+      if (typeof renderLh === 'function') renderLh();
       libRefreshAccess();
       armIdleLogout();
       if (ok && !was) {
@@ -6290,6 +6310,15 @@ addEventListener('hashchange',route);route()})();</script>
       const grid = byId('lhGrid'); if (!grid) return;
       const set = (id, v) => { const e = byId(id); if (e) e.textContent = v; };
       set('lhBadge', lhT('badge')); set('lhTitle', lhT('title')); set('lhSub', lhT('sub'));
+      const ob = byId('lhOwnerBar');
+      if (ob) {
+        if (isAdminUnlocked) {
+          ob.className = 'max-w-3xl mx-auto mb-6 flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-gold bg-gold/15 px-4 py-3';
+          ob.innerHTML = `<span class="text-sm font-bold text-forest">👑 ${lhAr() ? 'أنت مسجّل كمالك الأكاديمية' : 'You are signed in as the Academy owner'}</span>`
+            + `<button type="button" onclick="hdrOwnerPanel('hub')" class="px-4 py-2 rounded-xl bg-forest hover:bg-forest-light text-white text-xs font-bold">➕ ${lhAr() ? 'إضافة / إدارة قصص المكتبة' : 'Add / manage library stories'}</button>`
+            + `<button type="button" onclick="hdrOwnerPanel()" class="px-4 py-2 rounded-xl bg-white border border-gold/50 text-forest text-xs font-bold">⚙️ ${lhAr() ? 'لوحة الإدارة' : 'Admin panel'}</button>`;
+        } else { ob.className = 'hidden'; ob.innerHTML = ''; }
+      }
       document.querySelectorAll('[data-lh-nav]').forEach(a => { a.textContent = lhT('nav'); });
       byId('lhTabs').innerHTML = ['all', 'stories', 'mushafs', 'games'].map(k =>
         `<button type="button" onclick="LH.tab('${k}')" class="px-5 py-2.5 rounded-full text-sm font-bold border transition-all ${k === lhTab ? 'bg-forest text-white border-forest shadow-soft' : 'bg-white text-forest border-gold/40 hover:bg-forest-50'}">${k === 'all' ? '✨' : LH_ICON[k]} ${lhT(k)}</button>`).join('');
