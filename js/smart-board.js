@@ -251,6 +251,7 @@
     st.textContent =
       '#qbRoot{position:fixed;inset:0;z-index:9992;display:flex;flex-direction:column;background:#F7F4EB;color:#1E2923;font-family:Cairo,sans-serif;overflow:hidden}' +
       '#qbRoot.hidden{display:none}' +
+      '#qbRoot .hidden{display:none!important}' +
       '#qbRoot button{touch-action:manipulation;cursor:pointer}' +
       '.qb-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px;background:linear-gradient(135deg,#143B2B,#0E2A1E);color:#F7F4EB;border-bottom:3px solid #C5A059}' +
       '.qb-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px;padding:5px 11px;border-radius:11px;border:1px solid rgba(197,160,89,.35);background:rgba(255,255,255,.12);color:#fff;font-size:12px;font-weight:700;white-space:nowrap;transition:all .15s}' +
