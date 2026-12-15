@@ -117,7 +117,7 @@
     built: false, open: false, tool: 'none', color: '#143B2B', size: 6, bg: 'white', stamp: '⭐',
     pages: [{ bg: 'white', data: null, guide: null }], pi: 0, undo: [], redo: [], drawing: false, pts: [], startPt: null,
     routineOpen: false, stars: {}, guideText: '',
-    sideMode: 'reading', level: 1, itemIdx: 0, customMode: false, customText: '',
+    sideMode: 'reading', boardShown: true, level: 1, itemIdx: 0, customMode: false, customText: '',
     globalPol: { start: true, middle: true, end: true }, wordOverrides: {}, selectedWord: -1,
     colorizeMarks: false, readingFontPx: 30, projectedReading: false,
     qSurahs: null, qCache: {}, qPage: 1, qFontPx: 26, qAyahs: [], qAudio: null, qReq: 0, projectedMushaf: false, mushafText: '',
@@ -268,6 +268,7 @@
       '#qbCp{touch-action:none;cursor:crosshair}' +
       '.qb-side-col{background:#fff;border-radius:18px;border:1px solid rgba(197,160,89,.4);padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 20px rgba(20,59,43,.06)}' +
       '.qb-side-col.hidden{display:none}' +
+      '#qbRoot.board-off .qb-stage-col,#qbRoot.board-off #qbToolsBar,#qbRoot.board-off #qbPaletteBar,#qbRoot.board-off .qb-foot{display:none!important}' +
       '.qb-read-box{background:#FCFBF7;border:2px solid rgba(197,160,89,.45);border-radius:16px;padding:16px;line-height:2.35;text-align:right;direction:rtl;color:#143B2B;font-family:"Amiri","Cairo",serif;user-select:none}' +
       '.qb-w{display:inline;padding:2px 4px;border-radius:8px;cursor:pointer;transition:background .15s}' +
       '.qb-w:hover{background:rgba(197,160,89,.22)}' +
@@ -314,6 +315,7 @@
           '<button type="button" class="qb-btn" id="qbShareBtn">📡 بثّ للطالب</button>' +
         '</div>' +
         '<button type="button" class="qb-btn" id="qbRoutineBtn">☀️ روتين اليوم</button>' +
+        '<button type="button" class="qb-btn on" id="qbBoardBtn" title="إظهار / إخفاء السبورة (B)" aria-pressed="true">🖥️ السبورة</button>' +
         '<button type="button" class="qb-btn on" data-side="reading">📖 القراءة والتشكيل</button>' +
         '<button type="button" class="qb-btn" data-side="mushaf">🕌 المصحف</button>' +
         '<button type="button" class="qb-btn" data-side="media">🎬 وسائط</button>' +
@@ -394,9 +396,8 @@
         '<button type="button" class="qb-btn" data-game="wheel">🎡 عجلة الأسماء</button>' +
         '<button type="button" class="qb-btn" data-game="curtain">🎭 الستارة</button>' +
         '<button type="button" class="qb-btn" data-game="timer">⏳ مؤقت</button>' +
-        '<button type="button" class="qb-btn" data-game="score">⭐ نقاط الفرق</button>' +
+        '<button type="button" class="qb-btn" id="qbScoreBtn" data-game="score" aria-pressed="false">⭐ نقاط الفرق</button>' +
         '<button type="button" class="qb-btn" data-game="split">🔠 فكّك كلمة</button>' +
-        '<button type="button" class="qb-btn" data-game="dice">🎲 نرد</button>' +
         '<button type="button" class="qb-btn" data-game="ok" style="background:#16a34a">✅ أحسنت</button>' +
         '<button type="button" class="qb-btn" data-game="try" style="background:#dc2626">❌ حاول</button>' +
         '<button type="button" class="qb-btn" data-game="party">🎉 احتفال</button>' +
@@ -869,12 +870,29 @@
     return global.QalamTashkeel ? global.QalamTashkeel.applyPolicies(raw, S.globalPol, S.wordOverrides) : raw;
   }
 
+  // تخطيط السبورة/اللوحة الجانبية: السبورة وحدها، اللوحة وحدها، أو الاثنان معاً
+  function applyBoardLayout() {
+    var root = $('qbRoot'), main = $('qbMain'), side = $('qbSide'); if (!root || !main || !side) return;
+    var boardOn = S.boardShown !== false, sideOn = S.sideMode !== 'none';
+    root.classList.toggle('board-off', !boardOn);
+    main.classList.toggle('split', boardOn && sideOn);
+    side.classList.toggle('hidden', !sideOn);
+    var bb = $('qbBoardBtn'); if (bb) { bb.classList.toggle('on', boardOn); bb.setAttribute('aria-pressed', boardOn ? 'true' : 'false'); }
+  }
+
+  function setBoardVisible(show) {
+    S.boardShown = !!show;
+    if (!S.boardShown && S.sideMode === 'none') { setSideMode('reading'); return; } // لا نترك الشاشة فارغة
+    applyBoardLayout();
+    if (S.sideMode !== 'none') renderSidePanel();
+  }
+
   function setSideMode(mode) {
     S.sideMode = (S.sideMode === mode && mode !== 'none') ? 'none' : mode;
     document.querySelectorAll('[data-side]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-side') === S.sideMode); });
-    var main = $('qbMain'), side = $('qbSide');
-    if (S.sideMode === 'none') { main.classList.remove('split'); side.classList.add('hidden'); }
-    else { main.classList.add('split'); side.classList.remove('hidden'); renderSidePanel(); }
+    if (S.sideMode === 'none' && S.boardShown === false) S.boardShown = true; // إغلاق اللوحة يُعيد السبورة
+    applyBoardLayout();
+    if (S.sideMode !== 'none') renderSidePanel();
   }
 
   function renderSidePanel() {
@@ -1320,12 +1338,13 @@
       $('qbModalBody').querySelectorAll('[data-sec]').forEach(function (b) {
         b.onclick = function () { S.timerEnd = Date.now() + Number(b.getAttribute('data-sec')) * 1000; closeModal(); startTimerLoop(); };
       });
-    } else if (kind === 'score') { S.showScore = !S.showScore; $('qbScore').classList.toggle('hidden', !S.showScore); touchBroadcast(); }
-    else if (kind === 'split') { openPromptModal('اكتب كلمة لتفكيكها بالألوان على السبورة', '', drawDecomposedWordOnBoard); }
-    else if (kind === 'dice') {
-      var faces = ['⚀','⚁','⚂','⚃','⚄','⚅'], n = 0;
-      var iv = setInterval(function () { var v = Math.floor(Math.random() * 6); showBanner('🎲 ' + faces[v] + ' (' + (v + 1) + ')'); tickSfx(); if (++n > 8) { clearInterval(iv); ding(); } }, 90);
+    } else if (kind === 'score') {
+      S.showScore = !S.showScore;
+      $('qbScore').classList.toggle('hidden', !S.showScore);
+      var sbn = $('qbScoreBtn'); if (sbn) { sbn.classList.toggle('on', S.showScore); sbn.setAttribute('aria-pressed', S.showScore ? 'true' : 'false'); }
+      touchBroadcast();
     }
+    else if (kind === 'split') { openPromptModal('اكتب كلمة لتفكيكها بالألوان على السبورة', '', drawDecomposedWordOnBoard); }
     else if (kind === 'ok') showPopFeedback(true);
     else if (kind === 'try') showPopFeedback(false);
     else if (kind === 'party') { ding(); confetti(45); }
@@ -1438,6 +1457,7 @@
   // ==================== EVENTS & SHORTCUTS ====================
   function wireEvents() {
     $('qbCloseBtn').onclick = closeBoard;
+    $('qbBoardBtn').onclick = function () { setBoardVisible(S.boardShown === false); };
     $('qbFullBtn').onclick = function () {
       if (document.fullscreenElement) document.exitFullscreen && document.exitFullscreen();
       else $('qbRoot').requestFullscreen && $('qbRoot').requestFullscreen();
@@ -1498,7 +1518,7 @@
   function showShortcutsModal() {
     var rows = [
       ['P','أداة القلم'],['H','أداة التظليل'],['E','الممحاة'],['L','مؤشر الليزر'],
-      ['R','قلم قوس قزح'],['T','إضافة نص'],['V','إلغاء اختيار الأداة (لمس آمن)'],['Ctrl + Z','تراجع'],['Ctrl + Y','إعادة'],
+      ['R','قلم قوس قزح'],['T','إضافة نص'],['B','إظهار / إخفاء السبورة'],['V','إلغاء اختيار الأداة (لمس آمن)'],['Ctrl + Z','تراجع'],['Ctrl + Y','إعادة'],
       ['1 / 2 / 3 / 4','التبديل بين مستويات القراءة الأربعة'],
       ['K','إظهار / إخفاء التشكيل كلياً'],['← / →','التنقل بين صفحات السبورة'],['F','ملء الشاشة'],['Esc','إغلاق']
     ];
@@ -1518,7 +1538,7 @@
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
     var k = e.key.toLowerCase();
-    if (k === 'v') setTool('none'); else if (k === 'p') setTool('pen'); else if (k === 'h') setTool('hl'); else if (k === 'e') setTool('er');
+    if (k === 'b') setBoardVisible(S.boardShown === false); else if (k === 'v') setTool('none'); else if (k === 'p') setTool('pen'); else if (k === 'h') setTool('hl'); else if (k === 'e') setTool('er');
     else if (k === 'l') setTool('laser'); else if (k === 'r') setTool('rb'); else if (k === 't') setTool('text');
     else if (k === 'f') $('qbFullBtn').click(); else if (k === '?') showShortcutsModal();
     else if (k === 'k' && S.sideMode === 'reading') {
@@ -1544,6 +1564,7 @@
       if (oldBoard) oldBoard.classList.remove('open');
       buildDom();
       setTool('none');
+      S.boardShown = true; applyBoardLayout();
       S.open = true;
       $('qbRoot').classList.remove('hidden');
       document.body.style.overflow = 'hidden';
