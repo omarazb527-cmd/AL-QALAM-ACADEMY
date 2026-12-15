@@ -461,6 +461,19 @@
     @keyframes lhBob { from { transform: translateY(-4px) rotate(-1.5deg); } to { transform: translateY(5px) rotate(1.5deg); } }
     @media (prefers-reduced-motion: reduce) { .lh-svg *, .lh-who-c.on, .lh-bub, .lh-stage { animation: none !important; } }
   </style>
+<style id="lhLoadCss">
+#lhGrid[data-lh-state="ready"]{animation:lhFade .45s ease both}
+@keyframes lhFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.lh-sk{border-radius:1.5rem;overflow:hidden;background:#fffdf6;border:1px solid rgba(197,160,89,.35);box-shadow:0 6px 18px -10px rgba(20,59,43,.25)}
+.lh-sk-img{aspect-ratio:4/3;background:#e6efe9}
+.lh-sk-body{padding:1rem;display:flex;flex-direction:column;gap:.6rem}
+.lh-sk-body i{display:block;height:.8rem;border-radius:999px;background:#e6efe9}
+.lh-sk-body i:last-child{width:60%}
+.lh-sk-img,.lh-sk-body i{position:relative;overflow:hidden}
+.lh-sk-img::after,.lh-sk-body i::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(247,244,235,.85),transparent);animation:lhShim 1.4s infinite}
+@keyframes lhShim{100%{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.lh-sk-img::after,.lh-sk-body i::after{animation:none}#lhGrid[data-lh-state="ready"]{animation:none}}
+</style>
 </head>
 <body class="bg-cream text-charcoal antialiased selection:bg-gold/30 selection:text-forest">
 
@@ -2505,7 +2518,7 @@ addEventListener('hashchange',route);route()})();</script>
           if (isAdminUnlocked) renderAdminAnimations();
         }, (err) => { console.warn('animations listener:', err); });
 
-        if (window.lhListen) window.lhListen();
+        // lhListen() يُستدعى بعد حسم حالة الاشتراك (lhRefreshAccess) لتفادي جلب مرتين
 
         onSnapshot(collection(db, 'programCategories'), (snap) => {
           state.programCategories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -2544,6 +2557,8 @@ addEventListener('hashchange',route);route()})();</script>
         setupAuthWatcher();
       } catch (e) {
         console.warn('Auth module unavailable:', e);
+        if (window.lhAuthResolved) window.lhAuthResolved();
+        if (window.lhListen) window.lhListen();
         if (adminRoute) {
           setAdminState(false);
           showAdminLoginMsg('err', 'تعذر تحميل خدمة تسجيل الدخول. تأكد من الاتصال بالإنترنت وأعد تحميل الصفحة.');
@@ -3385,13 +3400,16 @@ addEventListener('hashchange',route);route()})();</script>
     // and removes the old public PIN field from settings.
     async function adminHousekeeping() {
       try {
-        await seedIfEmpty('specialties', SEED_SPECIALTIES);
-        await seedIfEmpty('courses', SEED_COURSES);
-        await seedIfEmpty('packages', SEED_PACKAGES);
-        await seedIfEmpty('teachers', SEED_TEACHERS);
-        await seedIfEmpty('reviews', SEED_REVIEWS);
-        try { await seedIfEmpty('curricula', SEED_CURRICULA); } catch (e) { console.warn('curricula seed skipped:', e); }
-        try { await seedIfEmpty('programCategories', SEED_PROG_CATS); await seedIfEmpty('programs', SEED_PROGRAMS); } catch (e) { console.warn('programs seed skipped:', e); }
+        // الاستعلامات مستقلة عن بعضها فتعمل بالتوازي بدل التتابع
+        await Promise.all([
+          seedIfEmpty('specialties', SEED_SPECIALTIES),
+          seedIfEmpty('courses', SEED_COURSES),
+          seedIfEmpty('packages', SEED_PACKAGES),
+          seedIfEmpty('teachers', SEED_TEACHERS),
+          seedIfEmpty('reviews', SEED_REVIEWS),
+          seedIfEmpty('curricula', SEED_CURRICULA).catch(e => console.warn('curricula seed skipped:', e)),
+          (async () => { try { await seedIfEmpty('programCategories', SEED_PROG_CATS); await seedIfEmpty('programs', SEED_PROGRAMS); } catch (e) { console.warn('programs seed skipped:', e); } })()
+        ]);
         const ref = doc(db, 'settings', 'academy');
         const snap = await getDoc(ref);
         if (!snap.exists()) await setDoc(ref, state.settings);
@@ -6177,21 +6195,10 @@ addEventListener('hashchange',route);route()})();</script>
     const lhPairs = (s) => String(s || '').split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0] && a[1]);
     const lhWords = (s) => String(s || '').split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a[0]).map(a => ({ w: a[0], h: a[1] || '' }));
 
-    // ---- demo content shown until the first real item is added ----
-    const LH_SEED = {
-      stories: [{ id: 'seed_s1', titleAr: 'الأرنب الصادق', titleEn: 'The Honest Rabbit', descAr: 'قصة قصيرة عن الصدق', age: '4-8', cover: '', audioUrl: '',
-        pagesText: 'في غابة جميلة عاش أرنب صغير اسمه «نور».\n---\nكسر نور إناء أمه بالخطأ، وخاف أن تغضب.\n---\nتذكّر نور أن الصدق يُنجي، فذهب إلى أمه وقال لها الحقيقة.\n---\nابتسمت الأم وقالت: «أحبك لأنك صادق». وفرح نور كثيرًا.',
-        quizText: 'ما اسم الأرنب؟\n*نور\nسعد\nزيد\n\nماذا فعل نور بعد أن كسر الإناء؟\nأخفى الأمر\n*قال الحقيقة\nهرب' }],
-      mushafs: [{ id: 'seed_m1', titleAr: 'مصحف المدينة — صفحة بصفحة', titleEn: 'Madinah Mushaf (page by page)', descAr: 'اقرأ واستمع صفحة بصفحة كالمصحف المطبوع', kind: 'api', reciter: 'ar.alafasy', translation: '' },
-        { id: 'seed_m2', titleAr: 'مصحف المدينة مع الترجمة الإنجليزية', titleEn: 'Madinah Mushaf with English translation', descAr: 'صفحات المصحف مع المعنى بالإنجليزية', kind: 'api', reciter: 'ar.husary', translation: 'en.sahih' }],
-      games: [
-        { id: 'seed_g1', titleAr: 'اختبار أركان الإسلام', kind: 'quiz', descAr: 'اختر الإجابة الصحيحة', quizText: 'كم عدد أركان الإسلام؟\n3\n4\n*5\n\nأول ركن من أركان الإسلام هو:\n*الشهادتان\nالصلاة\nالصيام' },
-        { id: 'seed_g2', titleAr: 'وصّل الحرف بالكلمة', kind: 'match', descAr: 'طابق كل حرف بكلمة تبدأ به', pairsText: 'أ | أسد\nب | بطة\nت | تفاحة\nج | جمل' },
-        { id: 'seed_g3', titleAr: 'بطاقات الذاكرة', kind: 'memory', descAr: 'اعثر على الأزواج المتشابهة', pairsText: 'الفاتحة | ١\nالإخلاص | ١١٢\nالناس | ١١٤\nالفلق | ١١٣' },
-        { id: 'seed_g4', titleAr: 'رتّب الحروف', kind: 'scramble', descAr: 'كوّن الكلمة من الحروف', wordsText: 'قرآن | كتاب الله\nصلاة | عمود الدين\nصيام | شهر رمضان' }]
-    };
+    // (البيانات التجريبية الثابتة أُزيلت: المحتوى يأتي من Firestore فقط)
+    const LH_SEED = { stories: [], mushafs: [], games: [] };
     function lhItems(type, includeHidden) {
-      let l = (state[type] && state[type].length) ? state[type] : LH_SEED[type];
+      let l = state[type] || [];
       if (!includeHidden) l = l.filter(x => !x.hidden);
       if (type === 'games') l = [...l, { id: 'builtin_letters', builtin: 'kids', kind: 'builtin', titleAr: 'تعلّم الحروف والكلمات', titleEn: 'Learn letters & words', descAr: 'اسمع الحروف وتعلّم نطقها والعب لعبة الحروف', order: -20 },
         { id: 'builtin_level', builtin: 'home', kind: 'builtin', titleAr: 'اختبر مستواك', titleEn: 'Test your level', descAr: 'اختبارات المستوى في القراءة والقرآن', order: -10 }];
@@ -6200,6 +6207,21 @@ addEventListener('hashchange',route);route()})();</script>
     const lhFind = (type, id) => lhItems(type, true).find(x => x.id === id);
 
     // =========================== PUBLIC: grid ===========================
+    // ---- حالة التحميل: لا نعرض شيئاً إلا بعد حسم الاشتراك (auth) ووصول أول بيانات الأقسام الثلاثة ----
+    const LH_COLS = ['stories', 'mushafs', 'games'];
+    let lhAuthDone = false; const lhGot = {};
+    const lhIsReady = () => lhAuthDone && LH_COLS.every(c => lhGot[c]);
+    window.lhAuthResolved = function () { lhAuthDone = true; };
+    function lhSkeleton(grid) {
+      if (grid.getAttribute('data-lh-state') === 'loading') return;
+      grid.setAttribute('data-lh-state', 'loading');
+      grid.setAttribute('aria-busy', 'true');
+      grid.innerHTML = Array.from({ length: 8 }, () => '<div class="lh-sk" aria-hidden="true"><div class="lh-sk-img"></div><div class="lh-sk-body"><i></i><i></i></div></div>').join('');
+    }
+    // شبكة أمان: لو تأخر Auth أو Firestore لا تبقى الشاشة هيكلاً للأبد
+    setTimeout(() => { if (!lhAuthDone) { lhAuthDone = true; if (window.lhListen) window.lhListen(); renderLh(); } }, 7000);
+    setTimeout(() => { if (!lhIsReady()) { lhAuthDone = true; LH_COLS.forEach(c => { lhGot[c] = true; }); renderLh(); } }, 12000);
+
     let lhTab = 'all';
     function renderLh() {
       const grid = byId('lhGrid'); if (!grid) return;
@@ -6208,6 +6230,9 @@ addEventListener('hashchange',route);route()})();</script>
       document.querySelectorAll('[data-lh-nav]').forEach(a => { a.textContent = lhT('nav'); });
       byId('lhTabs').innerHTML = ['all', 'stories', 'mushafs', 'games'].map(k =>
         `<button type="button" onclick="LH.tab('${k}')" class="px-5 py-2.5 rounded-full text-sm font-bold border transition-all ${k === lhTab ? 'bg-forest text-white border-forest shadow-soft' : 'bg-white text-forest border-gold/40 hover:bg-forest-50'}">${k === 'all' ? '✨' : LH_ICON[k]} ${lhT(k)}</button>`).join('');
+      const rdy = lhIsReady(); byId('lhTabs').style.visibility = rdy ? '' : 'hidden';
+      if (!rdy) { lhSkeleton(grid); return; }
+      if (grid.getAttribute('data-lh-state') !== 'ready') { grid.setAttribute('data-lh-state', 'ready'); grid.removeAttribute('aria-busy'); }
       const types = lhTab === 'all' ? ['stories', 'mushafs', 'games'] : [lhTab], inColl = !!lhColl && lhTab !== 'all';
       let list = [], back = '';
       types.forEach(T => {
@@ -6225,7 +6250,7 @@ addEventListener('hashchange',route);route()})();</script>
         const T = x.__t, cta = { stories: 'read', mushafs: 'open', games: 'play' }[T];
         const emoji = T === 'games' ? (LH_GAME_ICON[x.kind] || '🎮') : LH_ICON[T];
         const tag = T === 'stories' ? (x.age ? x.age : lhT('story')) : lhT('k_' + (x.kind || 'api'));
-        const img = x.cover && isHttpUrl(x.cover) ? `<img src="${lhE(x.cover)}" alt="" loading="lazy" class="kb-img absolute inset-0 w-full h-full object-cover" />` : (T === 'mushafs' ? lhMushafCover() : lhCover(x, T)) || `<div class="kb-grad absolute inset-0 flex items-center justify-center" style="background-image:${lhGrad(x)}"><span class="kb-emoji text-7xl drop-shadow-lg">${lhE(x.icon || emoji)}</span></div>`;
+        const img = x.cover && isHttpUrl(x.cover) ? `<img src="${lhE(x.cover)}" alt="" loading="lazy" decoding="async" class="kb-img absolute inset-0 w-full h-full object-cover" />` : (T === 'mushafs' ? lhMushafCover() : lhCover(x, T)) || `<div class="kb-grad absolute inset-0 flex items-center justify-center" style="background-image:${lhGrad(x)}"><span class="kb-emoji text-7xl drop-shadow-lg">${lhE(x.icon || emoji)}</span></div>`;
         return `<button type="button" onclick="LH.open('${T}','${lhE(x.id)}')" class="group text-start bg-cream-light rounded-3xl overflow-hidden border border-gold/30 shadow-card hover:shadow-soft hover:-translate-y-1 transition-all flex flex-col">
           <div class="kb-wrap relative aspect-[4/3] bg-gradient-to-br from-forest to-forest-light flex items-center justify-center overflow-hidden">${img}
             <span class="absolute top-3 start-3 px-2.5 py-1 rounded-full bg-gold/95 text-forest-dark text-[11px] font-bold">${lhE(tag)}</span></div>
@@ -6254,9 +6279,10 @@ addEventListener('hashchange',route);route()})();</script>
         const ref = full ? collection(db, col) : query(collection(db, col), where('free', '==', true));
         lhUnsubs.push(onSnapshot(ref, (snap) => {
           state[col] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          lhGot[col] = true;
           renderLh();
           if (isAdminUnlocked) lhAdminList();
-        }, (err) => { console.warn(col + ' listener:', err); renderLh(); }));
+        }, (err) => { console.warn(col + ' listener:', err); lhGot[col] = true; renderLh(); }));
       });
     };
     window.lhUserLabel = function () {
@@ -6299,6 +6325,7 @@ addEventListener('hashchange',route);route()})();</script>
       const r = byId('tpRoot'); if (r && !isT && !r.classList.contains('hidden')) TP.close();
       window.lhHeaderUser();
       if (isT && location.hash === '#teacher' && !window.__tpHash) { window.__tpHash = 1; setTimeout(() => TP.open(), 300); }
+      lhAuthDone = true;
       if (window.lhListen) window.lhListen();
       renderLh();
     };
@@ -6703,7 +6730,7 @@ addEventListener('hashchange',route);route()})();</script>
     function lhStoryPic(p, i) {
       if (p.bg && !(p.img && isHttpUrl(p.img))) return `<div class="kb-enter rounded-2xl overflow-hidden border border-gold/30 mb-4" style="height:15rem">${lhScene(p.bg)}</div>`;
       if (p.img && isHttpUrl(p.img)) {
-        return `<div class="kb-wrap kb-enter rounded-2xl bg-white border border-gold/20 mb-4"><img src="${lhE(p.img)}" alt="" class="kb-img object-contain" style="max-height:18rem;animation-direction:${i % 2 ? 'reverse' : 'normal'},normal" onerror="this.parentNode.style.display='none'" /></div>`;
+        return `<div class="kb-wrap kb-enter rounded-2xl bg-white border border-gold/20 mb-4"><img src="${lhE(p.img)}" alt="" loading="lazy" decoding="async" class="kb-img object-contain" style="max-height:18rem;animation-direction:${i % 2 ? 'reverse' : 'normal'},normal" onerror="this.parentNode.style.display='none'" /></div>`;
       }
       const x = (ST && ST.x) || {}, ic = x.icon || (typeof LH_PICON !== 'undefined' && LH_PICON[x.id]) || '📖';
       const sp = [['8%', '18%', '0s', '✨'], ['82%', '14%', '.8s', '⭐'], ['20%', '70%', '1.6s', '✨'], ['74%', '66%', '2.2s', '🌟'], ['50%', '10%', '1.1s', '✨'], ['90%', '48%', '.3s', '⭐']];
@@ -6851,7 +6878,7 @@ addEventListener('hashchange',route);route()})();</script>
         const pages = tpl ? Array.from({ length: Number(x.pagesCount) || 604 }, (_, k) => tpl.replace(/\{(n+)\}/, (m, g) => String(k + 1).padStart(g.length, '0'))) : lines;
         if (!pages.length) { body.innerHTML = `<p class="text-center py-10 text-charcoal/60">${lhT('noPages')}</p>`; return; }
         const paint = () => {
-          body.innerHTML = `<img src="${lhE(pages[i])}" alt="" class="kb-page w-full rounded-2xl bg-white border border-gold/20 mb-4" />
+          body.innerHTML = `<img src="${lhE(pages[i])}" alt="" loading="lazy" decoding="async" class="kb-page w-full rounded-2xl bg-white border border-gold/20 mb-4" />
             <div class="flex items-center justify-between gap-2"><button type="button" id="mPrev" class="${lhBtn} bg-white border border-gold/40 text-forest disabled:opacity-30" ${i === 0 ? 'disabled' : ''}>${lhT('prev')}</button>
             <label class="text-xs font-bold text-charcoal/70 flex items-center gap-2">${lhT('page')} <input id="mGo" type="number" min="1" max="${pages.length}" value="${i + 1}" class="w-16 px-2 py-1.5 rounded-lg border border-gold/40 text-center" /> / ${pages.length}</label>
             <button type="button" id="mNext" class="${lhBtn} bg-forest text-white disabled:opacity-30" ${i === pages.length - 1 ? 'disabled' : ''}>${lhT('next')}</button></div>`;
@@ -7646,7 +7673,7 @@ addEventListener('hashchange',route);route()})();</script>
         </div>
         <div class="flex items-center gap-1.5 px-2 py-1.5 bg-slate-800 overflow-x-auto">
           <b class="text-xs whitespace-nowrap">🎮 العب مع الأطفال:</b>
-          <button class="wbb" onclick="WB.pick()">🎯 اختر طالبًا</button><button class="wbb" onclick="WB.timerDlg()">⏱ مؤقّت</button><button class="wbb" onclick="WB.dice()">🧩 نرد</button>
+          <button class="wbb" onclick="WB.pick()">🎯 اختر طالبًا</button><button class="wbb" onclick="WB.timerDlg()">⏱ مؤقّت</button>
           <button class="wbb" onclick="WB.toggleScore()">⭐ نقاط الفرق</button><button class="wbb" onclick="WB.toggleCover()">🙈 ستارة</button><button class="wbb" onclick="WB.wordDlg()">🔠 فكّك الكلمة</button>
           <button class="wbb" style="background:#16a34a" onclick="WB.fb(true)">✅ أحسنت</button><button class="wbb" style="background:#dc2626" onclick="WB.fb(false)">❌ حاول</button><button class="wbb" onclick="WB.confetti()">🎉</button>
         </div>`;
@@ -8139,7 +8166,7 @@ addEventListener('hashchange',route);route()})();</script>
       grid.innerHTML = list.map(p => {
         const alt = currentLang === 'ar' ? p.titleEn : p.titleAr;
         const visual = isHttpUrl(p.image)
-          ? `<div class="kb-wrap"><img src="${escapeHtml(p.image)}" alt="" loading="lazy" class="kb-img w-full h-40 object-cover" onerror="this.parentNode.style.display='none'" /></div>`
+          ? `<div class="kb-wrap"><img src="${escapeHtml(p.image)}" alt="" loading="lazy" decoding="async" loading="lazy" class="kb-img w-full h-40 object-cover" onerror="this.parentNode.style.display='none'" /></div>`
           : `<div class="kb-grad h-28 flex items-center justify-center bg-gradient-to-br from-forest to-forest-light text-5xl font-calligraphy text-gold-light"><span class="kb-emoji">${escapeHtml(iconRaw(p))}</span></div>`;
         const age = ageText(p, currentLang), dur = gv(p, 'duration');
         const id = escapeHtml(p.id);
@@ -8186,7 +8213,7 @@ addEventListener('hashchange',route);route()})();</script>
       const waNum = String((state.settings.whatsapp && state.settings.whatsapp !== '201000000000') ? state.settings.whatsapp : '201018301386').replace(/\D/g, '');
       const waMsg = encodeURIComponent(`${pl('note', L)}: ${gv(p, 'title', L)}`);
       const visual = isHttpUrl(p.image)
-        ? `<div class="kb-wrap"><img src="${escapeHtml(p.image)}" alt="" class="kb-img w-full h-48 object-cover" onerror="this.parentNode.style.display='none'" /></div>`
+        ? `<div class="kb-wrap"><img src="${escapeHtml(p.image)}" alt="" loading="lazy" decoding="async" class="kb-img w-full h-48 object-cover" onerror="this.parentNode.style.display='none'" /></div>`
         : `<div class="kb-grad h-24 flex items-center justify-center bg-gradient-to-br from-forest to-forest-light text-5xl font-calligraphy text-gold-light"><span class="kb-emoji">${escapeHtml(iconRaw(p))}</span></div>`;
       const age = ageText(p, L === 'ar' ? 'ar' : 'en'), dur = gv(p, 'duration', L);
       const info = (label, val) => val ? `<div class="rounded-2xl bg-cream/70 border border-gold/20 px-3 py-2"><div class="text-[11px] text-charcoal/60">${label}</div><div class="text-sm font-bold text-forest">${escapeHtml(val)}</div></div>` : '';
@@ -8561,7 +8588,7 @@ addEventListener('hashchange',route);route()})();</script>
       list.innerHTML = [...(state.animations || [])].sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0)).map(a => `
         <div class="bg-white rounded-2xl p-4 border border-gold/30 shadow-sm flex flex-col gap-3 ${a.active === false ? 'opacity-60' : ''}">
           <div class="flex items-center gap-3">
-            <img src="${escapeHtml(isHttpUrl(a.url) ? a.url : '')}" alt="" class="w-16 h-16 object-contain rounded-xl bg-cream" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'" />
+            <img src="${escapeHtml(isHttpUrl(a.url) ? a.url : '')}" alt="" loading="lazy" decoding="async" class="w-16 h-16 object-contain rounded-xl bg-cream" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'" />
             <div class="min-w-0">
               <div class="font-bold text-forest text-sm truncate">${escapeHtml(a.titleAr)}</div>
               <div class="text-xs text-gold-dark font-bold">${aud[a.audience] || ''} · ${pl[a.placement] || ''}${a.active === false ? ' · مخفية' : ''}</div>
