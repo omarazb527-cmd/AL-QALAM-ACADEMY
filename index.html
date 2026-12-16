@@ -707,7 +707,7 @@
           <article class="bg-forest text-cream rounded-3xl p-7 sm:p-9 border border-gold/40 shadow-soft relative overflow-hidden">
             <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#C5A059 1.5px, transparent 1.5px); background-size: 20px 20px;"></div>
             <div class="relative z-10">
-              <div class="w-12 h-12 rounded-2xl bg-white/10 border border-gold/40 text-gold-light flex items-center justify-center mb-5 font-calligraphy text-3xl leading-none">ن</div>
+              <div class="w-12 h-12 rounded-2xl bg-white/10 border border-gold/40 text-gold-light flex items-center justify-center mb-5"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
               <h3 class="font-calligraphy text-2xl font-bold text-white mb-3" data-i18n="about_h_name">لماذا سُمّيت «القلم»؟</h3>
               <p id="nameReasonText" class="font-calligraphy text-lg sm:text-xl text-cream/95 leading-loose whitespace-pre-line"></p>
             </div>
@@ -6210,7 +6210,7 @@
     };
     LH.open = function (type, id) {
       const x = lhFind(type, id); if (!x) return;
-      if (x.builtin) { window.openFunHubLegacy(x.builtin === 'kids' ? 'kids' : undefined); return; }
+      if (x.builtin) { window.openFunHubLegacy(x.builtin === 'kids' ? 'kids' : 'tests'); return; }
       lhCur = { type, id }; LH.stop();
       byId('lhModalTitle').textContent = lhTitle(x);
       byId('lhModal').classList.remove('hidden'); document.body.style.overflow = 'hidden';
@@ -6992,7 +6992,7 @@
 
     // ---- single entrance: the old 🎮 button / menu link now lead to the one library; the old kids corner is kept as built-in games ----
     const legacyFun = window.openFunHub;
-    window.openFunHubLegacy = function (v) { if (legacyFun) legacyFun(v); };
+    window.openFunHubLegacy = function (v) { window.__hubForce = 1; if (window.openFunHub) window.openFunHub(v); };
     window.openFunHub = function () { lhTab = 'games'; renderLh(); const h = byId('hub'); if (h) h.scrollIntoView({ behavior: 'smooth' }); };
 
     // ---- Starter pack: stories of the prophets as a dialogue between Huda (the aunt) and her nephew Omar. Editable after import. ----
@@ -9582,7 +9582,23 @@
 
   /* ---------- Hub: one attractive button opens a game / level-test menu ---------- */
   var view = 'home', hub = null, fb = null, fab = null;
+  function hubFull() { return !!(window.lhHasAccess && window.lhHasAccess()); }
+  function testCards() {
+    var card = function (act, grad, icon, title, sub) { return '<button type="button" data-hub="' + act + '" class="hub-card" style="background:' + grad + '"><span class="hub-ico">' + icon + '</span><span class="hub-t">' + title + '</span><span class="hub-s">' + sub + '</span></button>'; };
+    return card('tajweed', 'linear-gradient(135deg,#143B2B,#2F7D6B)', TR.tajweed.icon, T('مستواك في التجويد', 'Your Tajweed level'), T(TR.tajweed.da, TR.tajweed.de)) +
+      card('sharia', 'linear-gradient(135deg,#8A5A9E,#B07CC6)', TR.sharia.icon, T('العلوم الشرعية', 'Islamic Studies'), T(TR.sharia.da, TR.sharia.de)) +
+      card('arabic', 'linear-gradient(135deg,#3D84A8,#5FA8CC)', TR.arabic.icon, T('اللغة العربية', 'Arabic Language'), T(TR.arabic.da, TR.arabic.de));
+  }
+  function testsView() {
+    return '<button type="button" data-hub="home" class="mb-4 px-4 py-2 rounded-full bg-white border border-gold/40 text-forest text-sm font-bold">' + T('→ رجوع', '← Back') + '</button><div class="text-center mb-6"><div class="text-4xl mb-1">🎯</div><h2 class="font-calligraphy text-3xl sm:text-4xl font-bold text-forest mb-1">' + T('اختبر مستواك', 'Test your level') + '</h2><p class="text-charcoal/70 text-sm">' + T('اختر الاختبار المناسب لك', 'Pick the test that suits you') + '</p></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' + testCards() + '</div>';
+  }
   function hubHome() {
+    if (!hubFull()) {
+      var g = function (act, grad, icon, title, sub) { return '<button type="button" data-hub="' + act + '" class="hub-card" style="background:' + grad + '"><span class="hub-ico">' + icon + '</span><span class="hub-t">' + title + '</span><span class="hub-s">' + sub + '</span></button>'; };
+      return '<div class="text-center mb-6"><div class="text-4xl mb-1">🎮</div><h2 class="font-calligraphy text-3xl sm:text-4xl font-bold text-forest mb-1">' + T('ساحة القلم', 'Al Qalam Arena') + '</h2><p class="text-charcoal/70 text-sm">' + T('جرّب معنا مجانًا، وللمزيد اشترك في الأكاديمية', 'Try it free, subscribe for the rest') + '</p></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
+        g('kids', 'linear-gradient(135deg,#D9644A,#E9965F)', '🌟', T('تعلّم الحروف', 'Learn the letters'), T('العب بالحروف واجمع النجوم', 'Play with letters, collect stars')) +
+        g('tests', 'linear-gradient(135deg,#143B2B,#2F7D6B)', '🎯', T('اختبر مستواك', 'Test your level'), T('تجويد وعلوم شرعية ولغة عربية', 'Tajweed, Islamic studies, Arabic')) + '</div>';
+    }
     var card = function (act, grad, icon, title, sub) { return '<button type="button" data-hub="' + act + '" class="hub-card" style="background:' + grad + '"><span class="hub-ico">' + icon + '</span><span class="hub-t">' + title + '</span><span class="hub-s">' + sub + '</span></button>'; };
     return '<div class="text-center mb-6"><div class="text-4xl mb-1">🎮</div><h2 class="font-calligraphy text-3xl sm:text-4xl font-bold text-forest mb-1">' + T('ساحة القلم', 'Al Qalam Arena') + '</h2><p class="text-charcoal/70 text-sm">' + T('اختر لعبة أو اختباراً قصيراً، ٣ دقائق وتعرف مستواك!', 'Pick a game or a short test. Three minutes and you know your level!') + '</p></div>' +
       '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
@@ -9593,13 +9609,15 @@
   }
   function renderHub() {
     if (!fb) return;
-    fb.innerHTML = view === 'kids' ? kidsView() : (view === 'quiz' ? quizView() : hubHome());
+    fb.innerHTML = view === 'kids' ? kidsView() : (view === 'quiz' ? quizView() : (view === 'tests' ? testsView() : hubHome()));
     var p = fb.parentNode; if (p) p.scrollTop = 0;
   }
   function setFab() { if (fab) { fab.querySelector('.fab-t').textContent = T('العب واختبر مستواك', 'Play & test your level'); fab.setAttribute('aria-label', T('افتح ألعاب واختبارات المستوى', 'Open games and level tests')); } }
   window.openFunHub = function (v) {
     if (!hub) return;
-    view = 'home'; if (v === 'kids') { view = 'kids'; K.tab = 'learn'; ensureAudio(); } renderHub();
+    if (!v && !window.__hubForce && window.lhGoGames && hubFull()) return window.lhGoGames();
+    window.__hubForce = 0;
+    view = 'home'; if (v === 'tests') view = 'tests'; if (v === 'kids') { view = 'kids'; K.tab = 'learn'; ensureAudio(); } renderHub();
     hub.classList.remove('hidden'); document.documentElement.classList.add('hub-open'); fab && fab.classList.add('hidden');
   };
   window.closeFunHub = function () { if (!hub) return; hub.classList.add('hidden'); document.documentElement.classList.remove('hub-open'); fab && fab.classList.remove('hidden'); };
@@ -9616,6 +9634,7 @@
         var a = t.getAttribute('data-hub');
         if (a === 'close') closeFunHub();
         else if (a === 'home') { view = 'home'; renderHub(); }
+        else if (a === 'tests') { view = 'tests'; renderHub(); }
         else if (a === 'kids') { view = 'kids'; K.tab = 'learn'; renderHub(); ensureAudio(); }
         else if (TR[a]) { quizStart(a); view = 'quiz'; renderHub(); }
       } else if (t.hasAttribute('data-kt')) { K.tab = t.getAttribute('data-kt'); if (K.tab === 'play' && (K.done || !K.order.length)) kidsNewGame(); renderHub(); }

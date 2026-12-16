@@ -722,7 +722,7 @@
           <article class="bg-forest text-cream rounded-3xl p-7 sm:p-9 border border-gold/40 shadow-soft relative overflow-hidden">
             <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#C5A059 1.5px, transparent 1.5px); background-size: 20px 20px;"></div>
             <div class="relative z-10">
-              <div class="w-12 h-12 rounded-2xl bg-white/10 border border-gold/40 text-gold-light flex items-center justify-center mb-5 font-calligraphy text-3xl leading-none">ن</div>
+              <div class="w-12 h-12 rounded-2xl bg-white/10 border border-gold/40 text-gold-light flex items-center justify-center mb-5"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
               <h3 class="font-calligraphy text-2xl font-bold text-white mb-3" data-i18n="about_h_name">لماذا سُمّيت «القلم»؟</h3>
               <p id="nameReasonText" class="font-calligraphy text-lg sm:text-xl text-cream/95 leading-loose whitespace-pre-line"></p>
             </div>
@@ -6147,13 +6147,13 @@ addEventListener('hashchange',route);route()})();</script>
     const LH = window.LH = {};
     const LH_L = {
       ar: { badge: 'المنصة التفاعلية', title: 'تعلّم بالمتعة مع أكاديمية القلم', sub: 'تعلّم بالمتعة: اقرأ قصة، استمع للمصحف، والعب وتعلّم', nav: 'المنصة التفاعلية',
-        all: 'الكل', stories: 'القصص', mushafs: 'المصاحف', games: 'الألعاب', stats: 'الإحصائيات', empty: 'لا يوجد محتوى بعد.', read: 'اقرأ القصة', open: 'افتح المصحف', play: 'العب الآن',
+        all: 'الكل', board: 'السبورة الذكية', stories: 'القصص', mushafs: 'المصاحف', games: 'الألعاب', stats: 'الإحصائيات', empty: 'لا يوجد محتوى بعد.', read: 'اقرأ القصة', open: 'افتح المصحف', play: 'العب الآن',
         next: 'التالي', prev: 'السابق', listen: '🔊 اقرأ لي', quiz: 'اختبر نفسك', score: 'نتيجتك', again: 'إعادة', done: 'أحسنت! 🌟', skip: 'تخطي',
         surah: 'السورة', playAll: '▶ تشغيل الكل', stop: '⏹ إيقاف', page: 'صفحة', loadErr: 'تعذر تحميل المصحف. تأكد من الاتصال بالإنترنت.', retry: '🔄 إعادة المحاولة', noPages: 'لا توجد صفحات.',
         pdfOpen: 'افتح الملف في نافذة جديدة', hintLbl: 'تلميح', matchHelp: 'اضغط على كلمة من اليمين ثم ما يناسبها من اليسار', arrange: 'رتّب الحروف لتكوين الكلمة',
         k_api: 'قرآن (نص + صوت)', k_images: 'صفحات مصوّرة', k_pdf: 'ملف PDF', k_quiz: 'اختبار', k_match: 'توصيل', k_memory: 'ذاكرة', k_scramble: 'ترتيب حروف', k_embed: 'لعبة خارجية', k_builtin: 'تفاعلي', story: 'قصة' },
       en: { badge: 'Interactive Platform', title: 'Learn with fun at AL QALAM', sub: 'Learn with fun: read a story, listen to the Quran, play and learn', nav: 'Interactive Platform',
-        all: 'All', stories: 'Stories', mushafs: 'Mushafs', games: 'Games', empty: 'No content yet.', read: 'Read story', open: 'Open mushaf', play: 'Play now',
+        all: 'All', board: 'Smart Board', stories: 'Stories', mushafs: 'Mushafs', games: 'Games', empty: 'No content yet.', read: 'Read story', open: 'Open mushaf', play: 'Play now',
         next: 'Next', prev: 'Previous', listen: '🔊 Read to me', quiz: 'Test yourself', score: 'Your score', again: 'Again', done: 'Well done! 🌟', skip: 'Skip',
         surah: 'Surah', playAll: '▶ Play all', stop: '⏹ Stop', page: 'Page', loadErr: 'Could not load the Mushaf. Check your connection.', retry: '🔄 Try again', noPages: 'No pages.',
         pdfOpen: 'Open file in a new tab', hintLbl: 'Hint', matchHelp: 'Tap a word on the right, then its match on the left', arrange: 'Arrange the letters to make the word',
@@ -6167,7 +6167,7 @@ addEventListener('hashchange',route);route()})();</script>
     const lhTitle = (x) => lhAr() ? x.titleAr : (x.titleEn || x.titleAr);
     const lhDesc = (x) => lhAr() ? (x.descAr || '') : (lhLoc(x).descEn || 'Dialogue story');
     const lhShuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-    const LH_ICON = { stories: '📖', mushafs: '🕌', games: '🎮', stats: '📊' };
+    const LH_ICON = { stories: '📖', mushafs: '🕌', games: '🎮', board: '🖍️', stats: '📊' };
     const LH_GAME_ICON = { builtin: '🎮', quiz: '❓', match: '🧩', memory: '🃏', scramble: '🔤', embed: '🎯' };
     const LH_RECITERS = [['ar.alafasy', 'مشاري العفاسي'], ['ar.husary', 'محمود الحصري'], ['ar.minshawi', 'محمد المنشاوي'], ['ar.abdulbasitmurattal', 'عبد الباسط (مرتل)'],
       ['ar.mahermuaiqly', 'ماهر المعيقلي'], ['ar.abdurrahmaansudais', 'عبد الرحمن السديس'], ['ar.saoodshuraym', 'سعود الشريم']];
@@ -6222,18 +6222,18 @@ addEventListener('hashchange',route);route()})();</script>
     setTimeout(() => { if (!lhAuthDone) { lhAuthDone = true; if (window.lhListen) window.lhListen(); renderLh(); } }, 7000);
     setTimeout(() => { if (!lhIsReady()) { lhAuthDone = true; LH_COLS.forEach(c => { lhGot[c] = true; }); renderLh(); } }, 12000);
 
-    let lhTab = 'all';
+    let lhTab = 'stories';
     function renderLh() {
       const grid = byId('lhGrid'); if (!grid) return;
       const set = (id, v) => { const e = byId(id); if (e) e.textContent = v; };
       set('lhBadge', lhT('badge')); set('lhTitle', lhT('title')); set('lhSub', lhT('sub'));
       document.querySelectorAll('[data-lh-nav]').forEach(a => { a.textContent = lhT('nav'); });
-      byId('lhTabs').innerHTML = ['all', 'stories', 'mushafs', 'games'].map(k =>
+      byId('lhTabs').innerHTML = ['stories', 'mushafs', 'games', 'board'].map(k =>
         `<button type="button" onclick="LH.tab('${k}')" class="px-5 py-2.5 rounded-full text-sm font-bold border transition-all ${k === lhTab ? 'bg-forest text-white border-forest shadow-soft' : 'bg-white text-forest border-gold/40 hover:bg-forest-50'}">${k === 'all' ? '✨' : LH_ICON[k]} ${lhT(k)}</button>`).join('');
       const rdy = lhIsReady(); byId('lhTabs').style.visibility = rdy ? '' : 'hidden';
       if (!rdy) { lhSkeleton(grid); return; }
       if (grid.getAttribute('data-lh-state') !== 'ready') { grid.setAttribute('data-lh-state', 'ready'); grid.removeAttribute('aria-busy'); }
-      const types = lhTab === 'all' ? ['stories', 'mushafs', 'games'] : [lhTab], inColl = !!lhColl && lhTab !== 'all';
+      const types = lhTab === 'board' ? [] : [lhTab], inColl = !!lhColl && lhTab !== 'board';
       let list = [], back = '';
       types.forEach(T => {
         let l = lhItems(T).map(x => Object.assign({ __t: T }, x));
@@ -6243,9 +6243,11 @@ addEventListener('hashchange',route);route()})();</script>
       });
       if (inColl && !list.length) { lhColl = ''; return renderLh(); }
       if (!window.LH_PLATFORM) { lhColl = ''; list = types.flatMap(T => lhSample(T).map(x => Object.assign({ __t: T }, x))); }
-      if (inColl) back = `<div class="col-span-full flex items-center gap-3 mb-1"><button type="button" onclick="LH.coll('', 'all')" class="px-4 py-2 rounded-full bg-white border border-gold/40 text-forest text-sm font-bold hover:bg-forest-50">${lhAr() ? '→ رجوع' : '← Back'}</button><h3 class="font-bold text-forest text-lg">📂 ${lhE(lhColl)}</h3></div>`;
+      if (inColl) back = `<div class="col-span-full flex items-center gap-3 mb-1"><button type="button" onclick="LH.coll('', '${lhTab}')" class="px-4 py-2 rounded-full bg-white border border-gold/40 text-forest text-sm font-bold hover:bg-forest-50">${lhAr() ? '→ رجوع' : '← Back'}</button><h3 class="font-bold text-forest text-lg">📂 ${lhE(lhColl)}</h3></div>`;
       if (!list.length) { grid.innerHTML = `<div class="col-span-full text-center py-12 text-charcoal/60">${lhT('empty')}</div>`; return; }
-      grid.innerHTML = back + (inColl || lhTab !== 'all' ? '' : `<button type="button" data-game onclick="${window.LH_PLATFORM ? 'openGames()' : 'LH.locked()'}" class="rounded-3xl border-4 border-gold bg-cream-light shadow-card p-4"><div style="display:flex;justify-content:center;gap:4px;height:170px;direction:ltr"><div class="lh-ch lh-c-boy" style="height:100%;width:30%;max-width:90px"></div><div class="lh-ch lh-c-teacher" style="height:100%;width:30%;max-width:90px"></div><div class="lh-ch lh-c-girl" style="height:100%;width:30%;max-width:90px"></div></div><h3 class="font-bold text-forest">مصنع الألعاب</h3><p class="text-xs">حروف وقرآن وقصص الأنبياء</p></button><button type="button" data-board onclick="${window.LH_PLATFORM ? 'openBoard()' : 'LH.locked()'}" class="text-start rounded-3xl overflow-hidden border-4 border-gold shadow-card hover:-translate-y-1 transition-all flex flex-col bg-cream-light"><div class="aspect-[4/3] relative flex flex-col items-center justify-end overflow-hidden" style="background:linear-gradient(160deg,#14513a,#0b3326);box-shadow:inset 0 0 0 6px #b98a45"><div class="absolute top-3 inset-x-0 text-center font-calligraphy text-2xl font-bold" style="color:#fff3d0;text-shadow:0 2px 0 rgba(0,0,0,.35)">سبورة ذكية</div><div style="display:flex;justify-content:center;gap:4px;height:62%;width:100%;direction:ltr;padding-bottom:10px"><div class="lh-ch lh-c-boy" style="height:100%;width:30%;max-width:90px"></div><div class="lh-ch lh-c-teacher" style="height:100%;width:30%;max-width:90px"></div><div class="lh-ch lh-c-girl" style="height:100%;width:30%;max-width:90px"></div></div></div><div class="p-4"><h3 class="font-bold text-forest text-base mb-1">سبورة القلم الذكية</h3><p class="text-xs text-charcoal/75">يومي، طقسي، حرفي، عددي، ورسمي. اجمع النجوم!</p></div></button>`) + list.map(x => {
+      const lhFactory = `<button type="button" data-game onclick="${window.LH_PLATFORM ? 'openGames()' : 'LH.locked()'}" class="rounded-3xl border-4 border-gold bg-cream-light shadow-card p-4"><div style="display:flex;justify-content:center;gap:4px;height:170px;direction:ltr"><div class="lh-ch lh-c-boy" style="height:100%;width:30%;max-width:90px"></div><div class="lh-ch lh-c-teacher" style="height:100%;width:30%;max-width:90px"></div><div class="lh-ch lh-c-girl" style="height:100%;width:30%;max-width:90px"></div></div><h3 class="font-bold text-forest">مصنع الألعاب</h3><p class="text-xs">حروف وقرآن وقصص الأنبياء</p></button>`, lhBoard = `<button type="button" data-board onclick="${window.LH_PLATFORM ? 'openBoard()' : 'LH.locked()'}" class="text-start rounded-3xl overflow-hidden border-4 border-gold shadow-card hover:-translate-y-1 transition-all flex flex-col bg-cream-light"><div class="aspect-[4/3] relative flex flex-col items-center justify-end overflow-hidden" style="background:linear-gradient(160deg,#14513a,#0b3326);box-shadow:inset 0 0 0 6px #b98a45"><div class="absolute top-3 inset-x-0 text-center font-calligraphy text-2xl font-bold" style="color:#fff3d0;text-shadow:0 2px 0 rgba(0,0,0,.35)">سبورة ذكية</div><div style="display:flex;justify-content:center;gap:4px;height:62%;width:100%;direction:ltr;padding-bottom:10px"><div class="lh-ch lh-c-boy" style="height:100%;width:30%;max-width:90px"></div><div class="lh-ch lh-c-teacher" style="height:100%;width:30%;max-width:90px"></div><div class="lh-ch lh-c-girl" style="height:100%;width:30%;max-width:90px"></div></div></div><div class="p-4"><h3 class="font-bold text-forest text-base mb-1">سبورة القلم الذكية</h3><p class="text-xs text-charcoal/75">يومي، طقسي، حرفي، عددي، ورسمي. اجمع النجوم!</p></div></button>`;
+      if (lhTab === 'board') { grid.innerHTML = lhBoard; return; }
+      grid.innerHTML = back + (inColl || lhTab !== 'games' || !window.LH_PLATFORM ? '' : lhFactory) + list.map(x => {
         if (x.__f) return lhFolderCard(x);
         const T = x.__t, cta = { stories: 'read', mushafs: 'open', games: 'play' }[T];
         const emoji = T === 'games' ? (LH_GAME_ICON[x.kind] || '🎮') : LH_ICON[T];
@@ -6583,7 +6585,7 @@ addEventListener('hashchange',route);route()})();</script>
     LH.open = function (type, id) {
       const x = lhFind(type, id); if (!x) return;
       if (!window.LH_PLATFORM && !lhIsSample(type, id)) return LH.locked();
-      if (x.builtin) { window.openFunHubLegacy(x.builtin === 'kids' ? 'kids' : undefined); return; }
+      if (x.builtin) { window.openFunHubLegacy(x.builtin === 'kids' ? 'kids' : 'tests'); return; }
       lhCur = { type, id }; LH.stop();
       byId('lhModalTitle').textContent = lhTitle(x);
       byId('lhModal').classList.remove('hidden'); document.body.style.overflow = 'hidden';
@@ -7357,8 +7359,9 @@ addEventListener('hashchange',route);route()})();</script>
 
     // ---- single entrance: the old 🎮 button / menu link now lead to the one library; the old kids corner is kept as built-in games ----
     const legacyFun = window.openFunHub;
-    window.openFunHubLegacy = function (v) { if (legacyFun) legacyFun(v); };
-    window.openFunHub = function () { lhTab = 'games'; renderLh(); const h = byId('hub'); if (h) h.scrollIntoView({ behavior: 'smooth' }); };
+    window.openFunHubLegacy = function (v) { window.__hubForce = 1; if (window.openFunHub) window.openFunHub(v); };
+    window.lhGoGames = function () { lhTab = 'games'; lhColl = ''; renderLh(); const h = byId('hub'); if (h) h.scrollIntoView({ behavior: 'smooth' }); };
+    window.openFunHub = window.lhGoGames;
 
     // ---- Starter pack: stories of the prophets as a dialogue between Huda (the aunt) and her nephew Omar. Editable after import. ----
     const LH_P = (id, order, tAr, tEn, dAr, pages, quiz) => ({ id, order, titleAr: tAr, titleEn: tEn, descAr: dAr, style: 'dialog', speakers: 'ليان|عمر',
@@ -10040,7 +10043,23 @@ addEventListener('hashchange',route);route()})();</script>
 
   /* ---------- Hub: one attractive button opens a game / level-test menu ---------- */
   var view = 'home', hub = null, fb = null, fab = null;
+  function hubFull() { return !!(window.lhHasAccess && window.lhHasAccess()); }
+  function testCards() {
+    var card = function (act, grad, icon, title, sub) { return '<button type="button" data-hub="' + act + '" class="hub-card" style="background:' + grad + '"><span class="hub-ico">' + icon + '</span><span class="hub-t">' + title + '</span><span class="hub-s">' + sub + '</span></button>'; };
+    return card('tajweed', 'linear-gradient(135deg,#143B2B,#2F7D6B)', TR.tajweed.icon, T('مستواك في التجويد', 'Your Tajweed level'), T(TR.tajweed.da, TR.tajweed.de)) +
+      card('sharia', 'linear-gradient(135deg,#8A5A9E,#B07CC6)', TR.sharia.icon, T('العلوم الشرعية', 'Islamic Studies'), T(TR.sharia.da, TR.sharia.de)) +
+      card('arabic', 'linear-gradient(135deg,#3D84A8,#5FA8CC)', TR.arabic.icon, T('اللغة العربية', 'Arabic Language'), T(TR.arabic.da, TR.arabic.de));
+  }
+  function testsView() {
+    return '<button type="button" data-hub="home" class="mb-4 px-4 py-2 rounded-full bg-white border border-gold/40 text-forest text-sm font-bold">' + T('→ رجوع', '← Back') + '</button><div class="text-center mb-6"><div class="text-4xl mb-1">🎯</div><h2 class="font-calligraphy text-3xl sm:text-4xl font-bold text-forest mb-1">' + T('اختبر مستواك', 'Test your level') + '</h2><p class="text-charcoal/70 text-sm">' + T('اختر الاختبار المناسب لك', 'Pick the test that suits you') + '</p></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' + testCards() + '</div>';
+  }
   function hubHome() {
+    if (!hubFull()) {
+      var g = function (act, grad, icon, title, sub) { return '<button type="button" data-hub="' + act + '" class="hub-card" style="background:' + grad + '"><span class="hub-ico">' + icon + '</span><span class="hub-t">' + title + '</span><span class="hub-s">' + sub + '</span></button>'; };
+      return '<div class="text-center mb-6"><div class="text-4xl mb-1">🎮</div><h2 class="font-calligraphy text-3xl sm:text-4xl font-bold text-forest mb-1">' + T('ساحة القلم', 'Al Qalam Arena') + '</h2><p class="text-charcoal/70 text-sm">' + T('جرّب معنا مجانًا، وللمزيد اشترك في الأكاديمية', 'Try it free, subscribe for the rest') + '</p></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
+        g('kids', 'linear-gradient(135deg,#D9644A,#E9965F)', '🌟', T('تعلّم الحروف', 'Learn the letters'), T('العب بالحروف واجمع النجوم', 'Play with letters, collect stars')) +
+        g('tests', 'linear-gradient(135deg,#143B2B,#2F7D6B)', '🎯', T('اختبر مستواك', 'Test your level'), T('تجويد وعلوم شرعية ولغة عربية', 'Tajweed, Islamic studies, Arabic')) + '</div>';
+    }
     var card = function (act, grad, icon, title, sub) { return '<button type="button" data-hub="' + act + '" class="hub-card" style="background:' + grad + '"><span class="hub-ico">' + icon + '</span><span class="hub-t">' + title + '</span><span class="hub-s">' + sub + '</span></button>'; };
     return '<div class="text-center mb-6"><div class="text-4xl mb-1">🎮</div><h2 class="font-calligraphy text-3xl sm:text-4xl font-bold text-forest mb-1">' + T('ساحة القلم', 'Al Qalam Arena') + '</h2><p class="text-charcoal/70 text-sm">' + T('اختر لعبة أو اختباراً قصيراً، ٣ دقائق وتعرف مستواك!', 'Pick a game or a short test. Three minutes and you know your level!') + '</p></div>' +
       '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
@@ -10051,13 +10070,15 @@ addEventListener('hashchange',route);route()})();</script>
   }
   function renderHub() {
     if (!fb) return;
-    fb.innerHTML = view === 'kids' ? kidsView() : (view === 'quiz' ? quizView() : hubHome());
+    fb.innerHTML = view === 'kids' ? kidsView() : (view === 'quiz' ? quizView() : (view === 'tests' ? testsView() : hubHome()));
     var p = fb.parentNode; if (p) p.scrollTop = 0;
   }
   function setFab() { if (fab) { fab.querySelector('.fab-t').textContent = T('العب واختبر مستواك', 'Play & test your level'); fab.setAttribute('aria-label', T('افتح ألعاب واختبارات المستوى', 'Open games and level tests')); } }
   window.openFunHub = function (v) {
     if (!hub) return;
-    view = 'home'; if (v === 'kids') { view = 'kids'; K.tab = 'learn'; ensureAudio(); } renderHub();
+    if (!v && !window.__hubForce && window.lhGoGames && hubFull()) return window.lhGoGames();
+    window.__hubForce = 0;
+    view = 'home'; if (v === 'tests') view = 'tests'; if (v === 'kids') { view = 'kids'; K.tab = 'learn'; ensureAudio(); } renderHub();
     hub.classList.remove('hidden'); document.documentElement.classList.add('hub-open'); fab && fab.classList.add('hidden');
   };
   window.closeFunHub = function () { if (!hub) return; hub.classList.add('hidden'); document.documentElement.classList.remove('hub-open'); fab && fab.classList.remove('hidden'); };
@@ -10074,6 +10095,7 @@ addEventListener('hashchange',route);route()})();</script>
         var a = t.getAttribute('data-hub');
         if (a === 'close') closeFunHub();
         else if (a === 'home') { view = 'home'; renderHub(); }
+        else if (a === 'tests') { view = 'tests'; renderHub(); }
         else if (a === 'kids') { view = 'kids'; K.tab = 'learn'; renderHub(); ensureAudio(); }
         else if (TR[a]) { quizStart(a); view = 'quiz'; renderHub(); }
       } else if (t.hasAttribute('data-kt')) { K.tab = t.getAttribute('data-kt'); if (K.tab === 'play' && (K.done || !K.order.length)) kidsNewGame(); renderHub(); }
