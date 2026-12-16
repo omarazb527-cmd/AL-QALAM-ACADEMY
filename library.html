@@ -474,6 +474,161 @@
 @keyframes lhShim{100%{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.lh-sk-img::after,.lh-sk-body i::after{animation:none}#lhGrid[data-lh-state="ready"]{animation:none}}
 </style>
+<script>
+/* QalamBook: مصحف المدينة كمصحف حقيقي مفتوح (صفحتان متقابلتان). يُستخدم في المنصة التفاعلية وفي السبورة الذكية. */
+window.QalamBook = (function () {
+  var A = 'https://api.alquran.cloud/v1/', Q = 'https://api.quran.com/api/v4/';
+  var cache = {}, chap = null, cssDone = false;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function num(n) { try { return Number(n).toLocaleString('ar-EG'); } catch (e) { return String(n); } }
+  async function jf(u, ms) {
+    var c = new AbortController(), t = setTimeout(function () { c.abort(); }, ms || 10000);
+    try { var r = await fetch(u, { signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+    finally { clearTimeout(t); }
+  }
+  async function chapters() {
+    if (chap) return chap;
+    try {
+      var d = (await jf(Q + 'chapters?language=ar', 9000)).chapters;
+      if (!Array.isArray(d) || d.length < 114) throw new Error('bad chapters');
+      chap = d.map(function (c) { return { n: c.id, name: 'سورة ' + c.name_arabic, cnt: c.verses_count }; });
+    } catch (e) {
+      var s = (await jf(A + 'surah', 9000)).data;
+      if (!Array.isArray(s) || s.length < 114) throw new Error('bad surah list');
+      chap = s.map(function (z) { return { n: z.number, name: z.name, cnt: z.numberOfAyahs }; });
+    }
+    return chap;
+  }
+  /* يرجع { p, lines, V:[{number,numberInSurah,text,juz,surah:{number,name,numberOfAyahs},words:[{t,l}]|null}] } */
+  async function load(p) {
+    p = Math.min(604, Math.max(1, Math.round(Number(p) || 1)));
+    if (cache[p]) return cache[p];
+    var ch = []; try { ch = await chapters(); } catch (e) { /* names are optional */ }
+    var nm = function (n) { var c = ch.find(function (x) { return x.n === n; }); return c ? c.name : ''; };
+    var cn = function (n) { var c = ch.find(function (x) { return x.n === n; }); return c ? c.cnt : 0; };
+    var out;
+    try {
+      var j = await jf(Q + 'verses/by_page/' + p + '?words=true&word_fields=text_uthmani,line_number&fields=text_uthmani&per_page=50', 10000);
+      var vs = j.verses; if (!Array.isArray(vs) || !vs.length) throw new Error('bad verses');
+      var lines = true;
+      var V = vs.map(function (v) {
+        var kn = String(v.verse_key).split(':').map(Number), sn = kn[0], an = kn[1];
+        var ws = (v.words || []).filter(function (w) { return w.char_type_name !== 'end'; }).map(function (w) { return { t: w.text_uthmani || w.text || '', l: Number(w.line_number) || 0 }; });
+        if (!ws.length || ws.some(function (w) { return !w.l || !w.t; })) lines = false;
+        return { number: v.id, numberInSurah: an, text: v.text_uthmani || ws.map(function (w) { return w.t; }).join(' '), juz: v.juz_number, surah: { number: sn, name: nm(sn), numberOfAyahs: cn(sn) }, words: ws };
+      });
+      out = { p: p, lines: lines, V: V };
+    } catch (e) {
+      var d = (await jf(A + 'page/' + p + '/quran-uthmani', 10000)).data;
+      if (!d || !Array.isArray(d.ayahs) || !d.ayahs.length) throw new Error('bad page data');
+      out = {
+        p: p, lines: false, V: d.ayahs.map(function (a) {
+          var t = a.text, sn = a.surah.number;
+          if (a.numberInSurah === 1 && sn !== 1 && sn !== 9 && t.indexOf('بِسْمِ') === 0) t = t.split(' ').slice(4).join(' ');
+          return { number: a.number, numberInSurah: a.numberInSurah, text: t, juz: a.juz, surah: { number: sn, name: a.surah.name, numberOfAyahs: a.surah.numberOfAyahs }, words: null };
+        })
+      };
+    }
+    cache[p] = out; return out;
+  }
+  var BASMALA = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
+  function banner(s) { return '<div class="qb-sura"><span>' + esc(s.name || ('سورة ' + s.number)) + '</span></div>'; }
+  function head(v) { var h = banner(v.surah); if (v.surah.number !== 1 && v.surah.number !== 9) h += '<div class="qb-bsm">' + BASMALA + '</div>'; return h; }
+  /* صفحة واحدة. base = رقم أول آية فيها ضمن قائمة الآيات المتصلة للصوت */
+  function pageHTML(d, base, side) {
+    var f = d.V[0], rows = 0, body = '';
+    var endm = function (v) { return '<span class="qb-end">﴿' + num(v.numberInSurah) + '﴾</span>'; };
+    if (d.lines) {
+      var by = {};
+      d.V.forEach(function (v, i) { v.words.forEach(function (w, wi) { (by[w.l] = by[w.l] || []).push({ v: v, i: i, wi: wi, w: w, last: wi === v.words.length - 1 }); }); });
+      Object.keys(by).map(Number).sort(function (a, b) { return a - b; }).forEach(function (l) {
+        var it = by[l], first = it[0];
+        if (first.wi === 0 && first.v.numberInSurah === 1) { body += head(first.v); rows += (first.v.surah.number !== 1 && first.v.surah.number !== 9) ? 2 : 1; }
+        body += '<div class="qb-line">' + it.map(function (x) { return '<span class="qb-w lh-ayah" data-ay="' + (base + x.i) + '">' + esc(x.w.t) + (x.last ? ' ' + endm(x.v) : '') + '</span>'; }).join('') + '</div>';
+        rows++;
+      });
+    } else {
+      body = '<div class="qb-flow">' + d.V.map(function (v, i) {
+        return (v.numberInSurah === 1 ? head(v) : '') + '<span class="qb-w lh-ayah" data-ay="' + (base + i) + '">' + esc(v.text) + ' ' + endm(v) + '</span> ';
+      }).join('') + '</div>';
+    }
+    return '<section class="qb-page ' + side + '" aria-label="صفحة ' + d.p + '"><div class="qb-hd"><span>' + esc(f.surah.name) + '</span><span>الجزء ' + num(f.juz) + '</span></div>' +
+      '<div class="qb-body" data-rows="' + rows + '" data-lines="' + (d.lines ? 1 : 0) + '">' + body + '</div>' +
+      '<div class="qb-ft"><span class="qb-no">' + num(d.p) + '</span></div></section>';
+  }
+  /* pagesData: [يمين, يسار] أو [واحدة] */
+  function bookHTML(pagesData, title) {
+    var base = 0, h = '';
+    pagesData.forEach(function (d, i) { h += pageHTML(d, base, pagesData.length === 1 ? 's' : (i === 0 ? 'r' : 'l')); base += d.V.length; });
+    return '<div class="qb-book' + (pagesData.length === 1 ? ' single' : '') + '" dir="rtl" role="group" aria-label="' + esc(title || 'مصحف المدينة النبوية') + '">' + h + '</div>';
+  }
+  function fit(root, maxH) {
+    if (!root) return; css();
+    var book = root.querySelector('.qb-book'); if (!book) return;
+    var n = book.querySelectorAll('.qb-page').length, avail = root.clientWidth || 700;
+    var padX = 2 * 14 + (n > 1 ? 6 : 0);
+    var w = Math.max(240, (avail - padX) / n);
+    if (maxH) w = Math.min(w, Math.max(300, maxH) * 0.66);
+    book.style.width = Math.round(w * n + padX) + 'px';
+    book.querySelectorAll('.qb-page').forEach(function (pg) {
+      pg.style.width = Math.round(w) + 'px'; pg.style.height = Math.round(w / 0.66) + 'px';
+      var b = pg.querySelector('.qb-body'), bw = b.clientWidth, bh = b.clientHeight;
+      if (b.getAttribute('data-lines') === '1') {
+        var rows = Math.max(15, +b.getAttribute('data-rows') || 15), rh = bh / rows, base = Math.min(bw * 0.062, rh * 0.72);
+        var lns = b.querySelectorAll('.qb-line'), fs = base;
+        lns.forEach(function (ln) { ln.style.height = rh + 'px'; ln.style.fontSize = base + 'px'; ln.classList.remove('c'); });
+        lns.forEach(function (ln) {   // حجم خط واحد للصفحة كلها (الأضيق سطرًا يحدده) كما في المصحف المطبوع
+          var f = base, guard = 0; while (ln.scrollWidth > ln.clientWidth + 1 && f > 8 && guard++ < 60) { f *= 0.97; ln.style.fontSize = f + 'px'; }
+          ln.style.fontSize = base + 'px'; if (f < fs) fs = f;
+        });
+        lns.forEach(function (ln) {
+          ln.style.fontSize = fs + 'px';
+          var sum = 0; ln.childNodes.forEach(function (c) { sum += c.offsetWidth || 0; });
+          if (sum < ln.clientWidth * 0.55) ln.classList.add('c');
+        });
+        base = fs;
+        b.querySelectorAll('.qb-sura').forEach(function (e) { e.style.height = rh + 'px'; e.style.fontSize = Math.min(base * 0.9, rh * 0.62) + 'px'; });
+        b.querySelectorAll('.qb-bsm').forEach(function (e) { e.style.height = rh + 'px'; e.style.fontSize = Math.min(base * 0.95, rh * 0.62) + 'px'; });
+      } else {
+        b.style.fontSize = Math.max(14, bw * 0.05) + 'px';
+      }
+    });
+  }
+  function css() {
+    if (cssDone) return; cssDone = true;
+    var s = document.createElement('style'); s.id = 'qbCss';
+    s.textContent = [
+      '.qb-wrap{display:flex;justify-content:center;width:100%}',
+      '.qb-book{position:relative;display:flex;flex-direction:row;direction:rtl;margin:0 auto;padding:14px;border-radius:18px;background:linear-gradient(145deg,#1b4d38,#0f3325 60%,#143B2B);box-shadow:0 18px 40px -14px rgba(10,30,20,.6),inset 0 0 0 2px #C5A059,inset 0 0 0 5px #0f3325,inset 0 0 0 6px rgba(197,160,89,.55);box-sizing:content-box;animation:qbIn .4s ease both}',
+      '.qb-book.single{padding:12px}',
+      '.qb-book:not(.single)::after{content:"";position:absolute;top:14px;bottom:14px;left:50%;width:3px;transform:translateX(-50%);background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,.05),rgba(0,0,0,.35));pointer-events:none;z-index:3}',
+      '.qb-page{position:relative;display:flex;flex-direction:column;box-sizing:border-box;padding:2.2% 5% 1.6%;background:linear-gradient(180deg,#fffdf4,#f8efd6);color:#14241c;font-family:"Amiri Quran","Amiri",serif;overflow:hidden}',
+      '.qb-page.r{border-radius:4px 10px 10px 4px;box-shadow:inset 22px 0 26px -18px rgba(90,60,10,.45),inset -2px 0 0 #e8d9aa,2px 3px 0 #efe3bd,4px 6px 0 #e6d6a4}',
+      '.qb-page.l{border-radius:10px 4px 4px 10px;box-shadow:inset -22px 0 26px -18px rgba(90,60,10,.45),inset 2px 0 0 #e8d9aa,-2px 3px 0 #efe3bd,-4px 6px 0 #e6d6a4}',
+      '.qb-page.s{border-radius:8px}',
+      '.qb-page::before{content:"";position:absolute;inset:1.6% 3.2%;border:2px solid #1f6b4a;outline:1px solid #C5A059;outline-offset:-5px;border-radius:3px;pointer-events:none}',
+      '.qb-hd{display:flex;justify-content:space-between;font-size:clamp(10px,1.7vw,15px);font-weight:700;color:#7d6021;padding:1.4% 2.5% 0;min-height:4%}',
+      '.qb-body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:0 2.5%;overflow:hidden}',
+      '.qb-line{display:flex;justify-content:space-between;align-items:center;white-space:nowrap;line-height:1;direction:rtl}',
+      '.qb-line.c{justify-content:center;gap:.5em}',
+      '.qb-w{cursor:pointer;border-radius:6px;transition:background-color .15s}',
+      '.qb-w:hover{background:rgba(197,160,89,.18)}',
+      '.qb-w.qb-on{background:rgba(197,160,89,.38)}',
+      '.qb-end{color:#9E7C3B;font-size:.78em}',
+      '.qb-sura{display:flex;align-items:center;justify-content:center;margin:0 1%;border:2px solid #C5A059;border-radius:8px;background:linear-gradient(180deg,#f6ecc9,#efdfae);color:#143B2B;font-weight:700;box-shadow:inset 0 0 0 2px #fffdf4,inset 0 0 0 3px #1f6b4a}',
+      '.qb-bsm{display:flex;align-items:center;justify-content:center;color:#143B2B;white-space:nowrap}',
+      '.qb-flow{overflow:auto;text-align:justify;text-align-last:center;line-height:2.2;padding:2%}',
+      '.qb-flow .qb-sura{margin:.4em 0;padding:.2em 0}.qb-flow .qb-bsm{margin-bottom:.3em}',
+      '.qb-ft{display:flex;justify-content:center;padding:1% 0 .6%}',
+      '.qb-no{min-width:2.4em;padding:.05em .5em;text-align:center;font-weight:700;font-size:clamp(11px,1.8vw,16px);color:#143B2B;background:#f1e4c1;border:1.5px solid #C5A059;border-radius:999px}',
+      '@keyframes qbIn{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}',
+      '@media (prefers-reduced-motion:reduce){.qb-book{animation:none}}'
+    ].join('\n');
+    document.head.appendChild(s);
+  }
+  return { load: load, bookHTML: bookHTML, fit: fit, css: css, esc: esc, num: num };
+})();
+</script>
 </head>
 <body class="bg-cream text-charcoal antialiased selection:bg-gold/30 selection:text-forest">
 
@@ -1015,7 +1170,7 @@
       </div>
     </footer>
   
-<div id="board" role="dialog" aria-label="سبورة القلم الذكية"><header id="mTop"><b>🪶 سبورة القلم الذكية</b><span id="mDate"></span><span id="mStars">☆☆☆☆</span><button id="mClose" aria-label="إغلاق">✕</button></header><div id="mCards"><section><h3>الطقس</h3><div id="mW" class="pick"></div></section><section><h3>شعوري</h3><div id="mF" class="pick"></div></section><section><h3>حرف اليوم</h3><button id="mL"></button><span id="mWord"></span> <button id="mGo">تتبّعه</button></section><section><h3>عدد اليوم <span id="mN"></span></h3><div id="mC" class="pick"></div></section></div><nav id="bBar"><button data-t="pen" class="on"><i>✏️</i>قلم</button><button data-t="rb"><i>🌈</i>قوس قزح</button><button data-t="hl"><i>🖍️</i>تظليل</button><button data-t="smart"><i>🔷</i>أشكال</button><button data-t="er"><i>🧽</i>ممحاة</button><button data-t="sc"><i>👆</i>تمرير</button><button data-t="gl"><i>✨</i>قلم مضيء</button><button id="bV"><i>🎬</i>فيديو</button><button id="bQ"><i>📖</i>المصحف</button><button id="bU"><i>↩️</i>تراجع</button><button id="bR"><i>↪️</i>إعادة</button><button id="bX"><i>🗑️</i>مسح</button><button id="bS"><i>💾</i>حفظ</button><button id="bF"><i>⛶</i>تكبير</button></nav><div id="bBar2"><span id="mSw"></span><input type="color" id="bC" value="#1d3557" aria-label="لون آخر"><input type="range" id="bW" min="3" max="30" value="8" aria-label="السمك"><select id="bBg" aria-label="الخلفية"><option value="">بيضاء</option><option value="l">مسطرة</option><option value="g">مربعات</option><option value="#cdeeff">سماء</option><option value="#fff0c2">رمل</option><option value="#1f4d3a">سبورة خضراء</option></select></div><div id="mFun"><button id="gPop">🎈 بالونات الحروف</button><button id="gWheel">🎡 عجلة الأسماء</button><button id="gCur">🎭 الستارة</button><button id="gTime">⏳ مؤقت</button><button id="gYay">🎉 احتفال</button></div><div id="fun" hidden></div><div id="mStk"></div><div id="mTr"><input id="bTxt" placeholder="حرف أو كلمة للتتبع" maxlength="20"><button id="bTr">ابدأ التتبع</button><button id="bCk">قيّم كتابتي</button><output id="bMsg" aria-live="polite"></output></div><div id="vBox" hidden><div><input id="vUrl" type="url" placeholder="الصق رابط يوتيوب هنا" dir="ltr"><button id="vGo">شغّل</button><a href="https://www.youtube.com" target="_blank" rel="noopener">افتح يوتيوب</a><label>فيديو من الجهاز <input id="vFile" type="file" accept="video/*"></label></div><p id="vMsg" aria-live="polite"></p><div id="vView"></div></div><div id="qNav" hidden><select id="qS" aria-label="السورة"><option value="">اختر السورة</option></select><button id="qPrev">السابقة</button><input id="qP" type="number" min="1" max="604" value="1" aria-label="رقم الصفحة"><button id="qNext">التالية</button></div><div id="qWrap"><div id="qPage" hidden></div><canvas id="bCv"></canvas></div></div>
+<div id="board" role="dialog" aria-label="سبورة القلم الذكية"><header id="mTop"><b>🪶 سبورة القلم الذكية</b><span id="mDate"></span><span id="mStars">☆☆☆☆</span><button id="mClose" aria-label="إغلاق">✕</button></header><div id="mCards"><section><h3>الطقس</h3><div id="mW" class="pick"></div></section><section><h3>شعوري</h3><div id="mF" class="pick"></div></section><section><h3>حرف اليوم</h3><button id="mL"></button><span id="mWord"></span> <button id="mGo">تتبّعه</button></section><section><h3>عدد اليوم <span id="mN"></span></h3><div id="mC" class="pick"></div></section></div><nav id="bBar"><button data-t="pen" class="on"><i>✏️</i>قلم</button><button data-t="rb"><i>🌈</i>قوس قزح</button><button data-t="hl"><i>🖍️</i>تظليل</button><button data-t="smart"><i>🔷</i>أشكال</button><button data-t="er"><i>🧽</i>ممحاة</button><button data-t="sc"><i>👆</i>تمرير</button><button data-t="gl"><i>✨</i>قلم مضيء</button><button id="bV"><i>🎬</i>فيديو</button><button id="bQ"><i>📖</i>المصحف</button><button id="bU"><i>↩️</i>تراجع</button><button id="bR"><i>↪️</i>إعادة</button><button id="bX"><i>🗑️</i>مسح</button><button id="bS"><i>💾</i>حفظ</button><button id="bF"><i>⛶</i>تكبير</button></nav><div id="bBar2"><span id="mSw"></span><input type="color" id="bC" value="#1d3557" aria-label="لون آخر"><input type="range" id="bW" min="3" max="30" value="8" aria-label="السمك"><select id="bBg" aria-label="الخلفية"><option value="">بيضاء</option><option value="l">مسطرة</option><option value="g">مربعات</option><option value="#cdeeff">سماء</option><option value="#fff0c2">رمل</option><option value="#1f4d3a">سبورة خضراء</option></select></div><div id="mFun"><button id="gPop">🎈 بالونات الحروف</button><button id="gWheel">🎡 عجلة الأسماء</button><button id="gCur">🎭 الستارة</button><button id="gTime">⏳ مؤقت</button><button id="gYay">🎉 احتفال</button></div><div id="fun" hidden></div><div id="mStk"></div><div id="mTr"><input id="bTxt" placeholder="حرف أو كلمة للتتبع" maxlength="20"><button id="bTr">ابدأ التتبع</button><button id="bCk">قيّم كتابتي</button><output id="bMsg" aria-live="polite"></output></div><div id="vBox" hidden><div><input id="vUrl" type="url" placeholder="الصق رابط يوتيوب هنا" dir="ltr"><button id="vGo">شغّل</button><a href="https://www.youtube.com" target="_blank" rel="noopener">افتح يوتيوب</a><label>فيديو من الجهاز <input id="vFile" type="file" accept="video/*"></label></div><p id="vMsg" aria-live="polite"></p><div id="vView"></div></div><div id="qNav" hidden><select id="qS" aria-label="السورة"><option value="">اختر السورة</option></select><button id="qPrev">› السابقة</button><input id="qP" type="number" min="1" max="604" value="1" aria-label="رقم الصفحة"><button id="qNext">التالية ‹</button></div><div id="qWrap"><div id="qPage" hidden></div><canvas id="bCv"></canvas></div></div>
 <style>
 #publicSite>section:not(#hub),#publicSite~footer{display:none!important}
 #board{display:none;position:fixed;inset:0;z-index:9990;overflow:auto;padding:10px;background:#eef1fb;color:#1d3557;text-align:center;font-family:Cairo,sans-serif}
@@ -1029,7 +1184,7 @@
 #bCv{width:100%;max-width:1200px;margin:auto;background:#fff;border-radius:20px;box-shadow:0 8px 24px #1d355733;touch-action:none;cursor:crosshair}
 #qNav,#qWrap{max-width:760px;width:100%;margin:auto}#qNav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}#qNav[hidden],#qPage[hidden]{display:none}#qP{width:80px;text-align:center;border-radius:12px;border:1px solid #c5cbe3}
 #qWrap{display:grid}#qWrap>*{grid-area:1/1;min-width:0}#qPage{align-self:start;min-height:420px;background:#fffaf0;border:3px double #b8943f;border-radius:20px;padding:18px;font:26px/2.5 'Amiri Quran','Amiri',serif;color:#14241c;text-align:justify;direction:rtl}#qPage h4{text-align:center;background:#f1e4c1;border-radius:10px}
-#qWrap.q{max-width:760px}#qWrap.q #bCv{background:transparent;box-shadow:none;max-width:none;align-self:start}
+#qWrap.q{max-width:1240px}#qNav{max-width:1240px}#qPage.bk{background:transparent;border:0;border-radius:0;padding:0;min-height:0;font:inherit;text-align:center;line-height:normal;color:inherit}#qPage.bk .qb-wrap{padding:6px 0}#qWrap.q #bCv{background:transparent;box-shadow:none;max-width:none;align-self:start}
 #vBox{max-width:760px;width:100%;margin:auto}#vBox[hidden]{display:none}#vBox>div:first-child{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}#vUrl{flex:1 1 200px;border-radius:12px;border:1px solid #c5cbe3;padding:8px}#vView iframe,#vView video{width:100%;aspect-ratio:16/9;border:0;border-radius:18px;margin-top:8px;background:#000}
 #mFun{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#board #mFun button{background:#ffe066}
 #fun{position:fixed;inset:0;z-index:9995;background:#1d3557ee;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;font-size:1.4rem;overflow:auto}#fun[hidden]{display:none}
@@ -1101,14 +1256,16 @@ let keep=[],req=0;const H0=H;
 const size=h=>{H=h;cv.height=h;ink.height=h;draw()};
 const fit=()=>{if(qOn)size(Math.round(W*$('qPage').offsetHeight/$('qPage').offsetWidth)||H0)};
 const get=u=>fetch('https://api.alquran.cloud/v1/'+u).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>j.data);
-async function page(n){n=Math.min(604,Math.max(1,n|0||1));const id=++req,el=$('qPage');$('qP').value=n;S=[];R=[];el.textContent='جارٍ تحميل الصفحة…';fit();
-try{const d=await get('page/'+n+'/quran-uthmani');if(id!==req)return;el.textContent='';d.ayahs.forEach(a=>{if(a.numberInSurah===1){const h=document.createElement('h4');h.textContent=a.surah.name;el.appendChild(h)}el.append(a.text+' ﴿'+a.numberInSurah.toLocaleString('ar-EG')+'﴾ ')})}
-catch(e){if(id!==req)return;el.textContent='تعذّر تحميل الصفحة. تأكد من الإنترنت ثم اضغط رقم الصفحة مرة أخرى.'}fit()}
+const spn=()=>innerWidth>=900?2:1;let curSp=1;
+const bmax=()=>Math.max(380,innerHeight-210);
+async function page(n){const QB=window.QalamBook,sp=spn();n=Math.min(604,Math.max(1,n|0||1));if(sp===2&&n%2===0)n--;const id=++req,el=$('qPage');$('qP').value=n;S=[];R=[];el.classList.remove('bk');el.textContent='جارٍ تحميل الصفحة…';fit();
+try{if(!QB)throw 0;const ds=await Promise.all((sp===2?[n,n+1]:[n]).map(k=>QB.load(k)));if(id!==req)return;curSp=sp;el.classList.add('bk');el.innerHTML='<div class="qb-wrap">'+QB.bookHTML(ds,'مصحف المدينة النبوية')+'</div>';QB.fit(el,bmax())}
+catch(e){if(id!==req)return;el.classList.remove('bk');el.textContent='تعذّر تحميل الصفحة. تأكد من الإنترنت ثم اضغط رقم الصفحة مرة أخرى.'}fit()}
 $('bQ').onclick=()=>{qOn=!qOn;$('bQ').classList.toggle('on',qOn);$('qNav').hidden=$('qPage').hidden=!qOn;$('qWrap').classList.toggle('q',qOn);
 if(!qOn&&tool==='sc')document.querySelector('[data-t=pen]').click();if(qOn){document.querySelector('[data-t=sc]').click();keep=S;guide='';page(+$('qP').value);if($('qS').length<2)get('surah').then(l=>l.forEach(s=>$('qS').add(new Option(s.number+' - '+s.name,s.number)))).catch(()=>{});$('qNav').scrollIntoView({behavior:'smooth'})}else{S=keep;R=[];size(H0)}};
-$('qPrev').onclick=()=>page(+$('qP').value-1);$('qNext').onclick=()=>page(+$('qP').value+1);$('qP').onchange=()=>page($('qP').value);$('qP').onclick=()=>{if($('qPage').textContent.startsWith('تعذّر'))page($('qP').value)};
+$('qPrev').onclick=()=>page(+$('qP').value-curSp);$('qNext').onclick=()=>page(+$('qP').value+curSp);$('qP').onchange=()=>page($('qP').value);$('qP').onclick=()=>{if($('qPage').textContent.startsWith('تعذّر'))page($('qP').value)};
 $('qS').onchange=()=>{if($('qS').value)get('ayah/'+$('qS').value+':1').then(a=>page(a.page)).catch(()=>{$('bMsg').textContent='تعذّر فتح السورة'})};
-addEventListener('resize',fit);
+addEventListener('resize',()=>{if(qOn&&$('qPage').classList.contains('bk')){if(spn()!==curSp)page(+$('qP').value);else{window.QalamBook.fit($('qPage'),bmax())}}fit()});
 $('bTr').addEventListener('click',()=>{},false);
 const stopV=()=>{$('vView').textContent=''};
 const show1=e=>{stopV();$('vMsg').textContent='';$('vView').appendChild(e)};
@@ -4992,6 +5149,7 @@ addEventListener('hashchange',route);route()})();</script>
       window.location.href = window.location.pathname + window.location.search;
     };
 
+    window.qalamOpenAdmin = () => { if (isAdminUnlocked) openAdminDashboard(); };
     function openAdminDashboard() {
       if (!isAdminUnlocked) return;
       document.getElementById('adminDashboardModal').classList.remove('hidden');
@@ -6197,11 +6355,28 @@ addEventListener('hashchange',route);route()})();</script>
 
     // (البيانات التجريبية الثابتة أُزيلت: المحتوى يأتي من Firestore فقط)
     const LH_SEED = { stories: [], mushafs: [], games: [] };
+    // العناصر الأصلية في «العب واختبر مستواك» (مجانية) — يمكن للمدير إخفاؤها أو تحديد من يراها عبر وثيقة تجاوز في games
+    // أغلفة افتراضية للقصص (صور من مجلد images) — يتقدّم عليها أي غلاف يضعه المدير في القصة
+    const LH_COVER_DEF = { lh_prophet_nuh: 'images/prophets/nuh.jpg', lh_prophet_musa: 'images/prophets/musa.jpg', lh_prophet_ibrahim: 'images/prophets/ibrahim.jpg' };
+    const lhCoverSrc = (x) => x.cover || LH_COVER_DEF[x.id] || '';
+    const lhCoverOk = (u) => isHttpUrl(u) || /^images\/[\w\-./]+$/.test(String(u || ''));
+    const LH_BUILTIN = [
+      { id: 'builtin_letters', builtin: 'kids', kind: 'builtin', titleAr: 'تعلّم الحروف والكلمات', titleEn: 'Learn letters & words', descAr: 'اسمع الحروف وتعلّم نطقها والعب لعبة الحروف', order: -20 },
+      { id: 'builtin_level', builtin: 'home', kind: 'builtin', titleAr: 'اختبر مستواك', titleEn: 'Test your level', descAr: 'اختبارات المستوى في القراءة والقرآن', order: -10 }];
+    const lhIsBuiltin = (id) => LH_BUILTIN.some(b => b.id === id);
+    const lhBuiltinList = () => LH_BUILTIN.map(b => { const o = (state.games || []).find(g => g.id === b.id); return Object.assign({}, b, o || {}, { builtin: b.builtin, kind: 'builtin' }); });
+    // إظهار/إخفاء حسب نوع الزائر: المدير يرى كل شيء، والمعلم/الطالب تُطبَّق عليه علامات الإخفاء
+    function lhAudOk(x) {
+      if (isAdminUnlocked) return true;
+      if (studentUser && portalRole === 'teacher') return !x.hideTeachers;
+      if (studentUser && portalRole === 'student') return !x.hideStudents;
+      return true;
+    }
     function lhItems(type, includeHidden) {
       let l = state[type] || [];
-      if (!includeHidden) l = l.filter(x => !x.hidden);
-      if (type === 'games') l = [...l, { id: 'builtin_letters', builtin: 'kids', kind: 'builtin', titleAr: 'تعلّم الحروف والكلمات', titleEn: 'Learn letters & words', descAr: 'اسمع الحروف وتعلّم نطقها والعب لعبة الحروف', order: -20 },
-        { id: 'builtin_level', builtin: 'home', kind: 'builtin', titleAr: 'اختبر مستواك', titleEn: 'Test your level', descAr: 'اختبارات المستوى في القراءة والقرآن', order: -10 }];
+      if (type === 'games') l = l.filter(x => !lhIsBuiltin(x.id));
+      if (!includeHidden) l = l.filter(x => !x.hidden && lhAudOk(x));
+      if (type === 'games') { let b = lhBuiltinList(); if (!includeHidden) b = b.filter(x => !x.hidden && lhAudOk(x)); l = [...l, ...b]; }
       return [...l].sort((a, b) => ((Number(a.order) || 0) - (Number(b.order) || 0)) || ((b.createdAtMs || 0) - (a.createdAtMs || 0)));
     }
     const lhFind = (type, id) => lhItems(type, true).find(x => x.id === id);
@@ -6252,7 +6427,7 @@ addEventListener('hashchange',route);route()})();</script>
         const T = x.__t, cta = { stories: 'read', mushafs: 'open', games: 'play' }[T];
         const emoji = T === 'games' ? (LH_GAME_ICON[x.kind] || '🎮') : LH_ICON[T];
         const tag = T === 'stories' ? (x.age ? x.age : lhT('story')) : lhT('k_' + (x.kind || 'api'));
-        const img = x.cover && isHttpUrl(x.cover) ? `<img src="${lhE(x.cover)}" alt="" loading="lazy" decoding="async" class="kb-img absolute inset-0 w-full h-full object-cover" />` : (T === 'mushafs' ? lhMushafCover() : lhCover(x, T)) || `<div class="kb-grad absolute inset-0 flex items-center justify-center" style="background-image:${lhGrad(x)}"><span class="kb-emoji text-7xl drop-shadow-lg">${lhE(x.icon || emoji)}</span></div>`;
+        const img = lhCoverOk(lhCoverSrc(x)) ? `<img src="${lhE(lhCoverSrc(x))}" alt="" loading="lazy" decoding="async" class="kb-img absolute inset-0 w-full h-full object-cover" />` : (T === 'mushafs' ? lhMushafCover() : lhCover(x, T)) || `<div class="kb-grad absolute inset-0 flex items-center justify-center" style="background-image:${lhGrad(x)}"><span class="kb-emoji text-7xl drop-shadow-lg">${lhE(x.icon || emoji)}</span></div>`;
         return `<button type="button" onclick="LH.open('${T}','${lhE(x.id)}')" class="group text-start bg-cream-light rounded-3xl overflow-hidden border border-gold/30 shadow-card hover:shadow-soft hover:-translate-y-1 transition-all flex flex-col">
           <div class="kb-wrap relative aspect-[4/3] bg-gradient-to-br from-forest to-forest-light flex items-center justify-center overflow-hidden">${img}
             <span class="absolute top-3 start-3 px-2.5 py-1 rounded-full bg-gold/95 text-forest-dark text-[11px] font-bold">${lhE(tag)}</span></div>
@@ -6288,7 +6463,7 @@ addEventListener('hashchange',route);route()})();</script>
       });
     };
     window.lhUserLabel = function () {
-      if (isAdminUnlocked) return lhAr() ? 'الإدارة' : 'Admin';
+      if (isAdminUnlocked) return lhAr() ? 'المالك' : 'Owner';
       if (!studentUser) return '';
       const n = String((portalUser && portalUser.name) || studentUser.displayName || String(studentUser.email || '').split('@')[0] || '').trim();
       return n || (lhAr() ? 'حسابي' : 'My account');
@@ -6300,15 +6475,17 @@ addEventListener('hashchange',route);route()})();</script>
       const isAdm = !!isAdminUnlocked, isT = !!(studentUser && portalRole === 'teacher'), isS = !!(studentUser && portalRole === 'student');
       const signed = isAdm || isT || isS;
       lb.classList.toggle('hidden', signed); ub.classList.toggle('hidden', !signed);
+      ub.style.boxShadow = isAdm ? '0 0 0 2px #C5A059' : '';
       if (!signed) { menu.classList.add('hidden'); return; }
       const nm = window.lhUserLabel();
       byId('hdrUserInit').textContent = (nm.charAt(0) || '•').toUpperCase();
       byId('hdrUserName').textContent = nm.split(/\s+/).slice(0, 2).join(' ');
       const ar = lhAr(), full = lhHasAccess();
       const it = 'flex items-center gap-2.5 w-full px-4 py-2.5 text-sm font-bold text-forest hover:bg-cream text-start transition-colors';
-      const role = isAdm ? (ar ? 'الإدارة' : 'Admin') : isT ? (ar ? 'معلم' : 'Teacher') : (ar ? 'طالب' : 'Student');
+      const role = isAdm ? (ar ? 'مسجّل الدخول كمالك للموقع' : 'Signed in as the site owner') : isT ? (ar ? 'معلم' : 'Teacher') : (ar ? 'طالب' : 'Student');
       menu.innerHTML = `<div class="px-4 py-3 border-b border-gold/20"><div class="text-sm font-bold text-forest truncate">${lhE(nm)}</div><div class="text-[11px] font-bold text-gold-dark">${role}${isS ? (full ? (ar ? ' • مشترك ✓' : ' • Subscribed ✓') : (ar ? ' • بانتظار التفعيل' : ' • Pending')) : ''}</div></div>
-        <button type="button" class="${it}" onclick="hdrGo()"><span>${isT || isAdm ? '🗂️' : '📅'}</span>${isT || isAdm ? (ar ? 'لوحتي — التقارير والحصص' : 'My dashboard') : (ar ? 'لوحتي — حصصي ومواعيدي' : 'My dashboard')}</button>
+        ${isAdm ? `<button type="button" class="${it}" onclick="hdrMenuClose();qalamOpenAdmin()">${ar ? 'لوحة الإدارة' : 'Admin dashboard'}</button>` : ''}
+        ${isAdm ? '' : `<button type="button" class="${it}" onclick="hdrGo()"><span>${isT ? '🗂️' : '📅'}</span>${isT ? (ar ? 'لوحتي — التقارير والحصص' : 'My dashboard') : (ar ? 'لوحتي — حصصي ومواعيدي' : 'My dashboard')}</button>`}
         ${isT || isAdm ? `<button type="button" class="${it}" onclick="hdrMenuClose();TP.open()"><span>🧑‍🏫</span>${ar ? 'منصة المعلم' : 'Teacher platform'}</button>` : ''}
         ${full ? '' : `<div class="flex items-center gap-2.5 px-4 py-2.5 text-xs font-bold text-charcoal/55"><span>🔒</span>${ar ? 'المكتبة كاملة تُفتح بعد تفعيل الاشتراك' : 'Full library unlocks with an active subscription'}</div>`}
         <button type="button" class="${it} !text-red-700 border-t border-gold/15" onclick="hdrLogout()"><span>↩</span>${ar ? 'تسجيل الخروج' : 'Sign out'}</button>`;
@@ -6316,7 +6493,7 @@ addEventListener('hashchange',route);route()})();</script>
     window.hdrMenuClose = function () { const m = byId('hdrUserMenu'); if (m) m.classList.add('hidden'); };
     window.hdrToggleMenu = function () { const m = byId('hdrUserMenu'); if (m) m.classList.toggle('hidden'); };
     window.hdrGo = function () { hdrMenuClose(); openStudentPortal(); };
-    window.hdrLogout = function () { hdrMenuClose(); if (typeof studentLogout === 'function') studentLogout(); };
+    window.hdrLogout = function () { hdrMenuClose(); if (isAdminUnlocked && typeof adminLogout === 'function') adminLogout(); else if (typeof studentLogout === 'function') studentLogout(); };
     document.addEventListener('click', (e) => { const m = byId('hdrUserMenu'); if (m && !m.classList.contains('hidden') && !e.target.closest('#hdrAuth')) m.classList.add('hidden'); });
     window.lhRefreshAccess = function () {
       window.LH_PLATFORM = lhHasAccess();
@@ -6587,6 +6764,7 @@ addEventListener('hashchange',route);route()})();</script>
       if (!window.LH_PLATFORM && !lhIsSample(type, id)) return LH.locked();
       if (x.builtin) { window.openFunHubLegacy(x.builtin === 'kids' ? 'kids' : 'tests'); return; }
       lhCur = { type, id }; LH.stop();
+      { const pn = byId('lhModal').firstElementChild; if (pn) pn.style.maxWidth = type === 'mushafs' && !x.kind || (type === 'mushafs' && x.kind === 'api') ? 'min(1240px, 98vw)' : ''; }
       byId('lhModalTitle').textContent = lhTitle(x);
       byId('lhModal').classList.remove('hidden'); document.body.style.overflow = 'hidden';
       byId('lhBody').scrollTop = 0;
@@ -6991,21 +7169,22 @@ addEventListener('hashchange',route);route()})();</script>
       };
       return lhFirst(prim, alt);
     }
+    const lhSpan = () => { const b = byId('lhBody'); return b && b.clientWidth >= 720 ? 2 : 1; };
+    const lhQMax = () => Math.max(420, window.innerHeight * 0.9 - 250);
     async function lhQuran(x) {
       LH_Q.x = x; LH_Q.all = false; LH_Q.idx = -1; const body = byId('lhBody');
       let start = 1; try { start = Number(localStorage.getItem('lh_q_page_' + x.id)) || 1; } catch (e) { /* ignore */ }
       LH._goto = (p) => lhQPage(p);
-      body.innerHTML = `<div class="flex flex-wrap items-center gap-2 mb-3">
-          <select id="qSurah" class="flex-1 min-w-[9rem] px-3 py-2.5 rounded-xl border border-gold/40 bg-white text-sm font-bold text-forest"></select>
+      body.innerHTML = `<div class="flex flex-wrap items-center justify-center gap-2 mb-3">
+          <select id="qSurah" class="flex-1 min-w-[9rem] max-w-xs px-3 py-2.5 rounded-xl border border-gold/40 bg-white text-sm font-bold text-forest"></select>
           <div class="flex items-center gap-1">
-            <button type="button" onclick="LH.qPage(-1)" class="${lhBtn} bg-white border border-gold/40 text-forest">‹</button>
+            <button type="button" onclick="LH.qPage(-1)" aria-label="${lhT('prev')}" class="${lhBtn} bg-white border border-gold/40 text-forest">›</button>
             <input id="qPageNo" type="number" min="1" max="604" value="${start}" onchange="LH.qGo(this.value)" class="w-16 px-2 py-2 rounded-xl border border-gold/40 text-center text-sm font-bold" />
-            <button type="button" onclick="LH.qPage(1)" class="${lhBtn} bg-white border border-gold/40 text-forest">›</button></div>
-          <button type="button" onclick="LH.qFont(-4)" class="${lhBtn} bg-white border border-gold/40 text-forest">A-</button>
-          <button type="button" onclick="LH.qFont(4)" class="${lhBtn} bg-white border border-gold/40 text-forest">A+</button>
+            <button type="button" onclick="LH.qPage(1)" aria-label="${lhT('next')}" class="${lhBtn} bg-white border border-gold/40 text-forest">‹</button></div>
           <button type="button" id="qAll" onclick="LH.qAll()" class="${lhBtn} bg-forest text-white">${lhT('playAll')}</button></div>
         <div id="qBox" class="text-center text-charcoal/60 py-10">...</div>`;
       lhQPage(start);
+      if (!LH_Q.rs) { LH_Q.rs = 1; window.addEventListener('resize', () => { const b = byId('qBox'); if (!b || !LH_Q.x || !LH_Q.ayahs.length) return; if (lhSpan() !== LH_Q.span) lhQPage(LH_Q.page); else window.QalamBook.fit(b, lhQMax()); }); }
       try {
         await lhSurahs();
         const sel = byId('qSurah'); if (!sel) return;
@@ -7014,51 +7193,46 @@ addEventListener('hashchange',route);route()})();</script>
         sel.onchange = async () => { try { lhQPage(await lhSurahPage(sel.value)); } catch (e) { showToast(lhT('loadErr'), 'error'); } };
       } catch (e) { console.warn(e); }
     }
+    // المصحف المفتوح: صفحتان متقابلتان (الفردية يمينًا) على الشاشات العريضة، وصفحة واحدة على الهاتف
     async function lhQPage(p, keepAll) {
       p = Math.min(604, Math.max(1, Math.round(Number(p) || 1))); const x = LH_Q.x, box = byId('qBox'); if (!box || !x) return;
+      const span = lhSpan(), first = span === 2 && p % 2 === 0 ? p - 1 : p, QB = window.QalamBook;
       const my = ++LH_Q.req; LH.stop();
       if (!keepAll) { LH_Q.all = false; const b = byId('qAll'); if (b) b.textContent = lhT('playAll'); }
-      LH_Q.idx = -1; const no = byId('qPageNo'); if (no) no.value = p;
+      LH_Q.idx = -1; const no = byId('qPageNo'); if (no) no.value = first;
       try {
-        const key = p + '|' + (x.translation || '');
-        if (!LH_Q.cache[key]) LH_Q.cache[key] = await lhFetchPage(p, x.translation || '');
+        if (!QB) throw new Error('QalamBook missing');
+        const nums = span === 2 ? [first, first + 1] : [first];
+        const ds = await Promise.all(nums.map(n => QB.load(n)));
+        const trs = x.translation ? await Promise.all(nums.map(n => lhFetchPage(n, x.translation).then(r => r.tr, () => null))) : null;
         if (my !== LH_Q.req || !byId('qBox')) return;
-        const ed = LH_Q.cache[key], ar = ed.ar, tr = ed.tr, rtl = /^(ur|ar|fa)\./.test(x.translation || '');
-        LH_Q.ayahs = ar; LH_Q.page = p;
-        let html = '';
-        ar.forEach((a, k) => {
-          const first = a.numberInSurah === 1, noBasmala = a.surah.number === 1 || a.surah.number === 9;
-          if (first) {
-            html += `<div class="my-3 mx-auto max-w-md rounded-xl border-2 border-gold py-1.5 text-center text-2xl text-forest bg-gold/10">${lhE(a.surah.name)}</div>`;
-            if (!noBasmala) html += '<div class="text-center text-2xl text-gold-dark mb-2">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
-          }
-          let txt = a.text; if (first && !noBasmala && txt.startsWith('بِسْمِ')) txt = txt.split(' ').slice(4).join(' ');
-          html += `<span class="lh-ayah rounded-lg px-0.5 cursor-pointer transition-colors" data-ay="${k}" onclick="LH.qPlay(${k})">${lhE(txt)} <span class="text-gold-dark" style="font-size:.7em">﴿${a.numberInSurah}﴾</span></span> `;
-        });
+        LH_Q.ayahs = ds.flatMap(d => d.V); LH_Q.page = first; LH_Q.span = span;
+        const rtl = /^(ur|ar|fa)\./.test(x.translation || '');
+        const trHtml = trs ? `<div dir="${rtl ? 'rtl' : 'ltr'}" class="mt-4 space-y-1 text-sm text-charcoal/75">${ds.map((d, i) => trs[i] && trs[i].length === d.V.length ? d.V.map((a, k) => `<p><b>${a.surah.number}:${a.numberInSurah}</b> ${lhE(trs[i][k].text)}</p>`).join('') : '').join('')}</div>` : '';
         box.className = '';
-        box.innerHTML = `<div class="lh-qpage font-quran text-forest rounded-2xl border-4 border-double border-gold bg-[#FFFDF6] p-4 sm:p-6" dir="rtl" style="font-size:${LH_Q.fs}px;line-height:2.4;text-align:justify;text-align-last:center">${html}</div>
-          <div class="text-center text-xs font-bold text-gold-dark mt-2">${lhT('page')} ${p} / 604 • ${lhAr() ? 'الجزء' : 'Juz'} ${ar[0].juz}</div>
-          ${tr ? `<div dir="${rtl ? 'rtl' : 'ltr'}" class="mt-3 space-y-1 text-sm text-charcoal/75">${ar.map((a, k) => `<p><b>${a.surah.number}:${a.numberInSurah}</b> ${lhE(tr[k].text)}</p>`).join('')}</div>` : ''}`;
-        const sel = byId('qSurah'); if (sel && sel.options.length) sel.value = ar[0].surah.number;
-        try { localStorage.setItem('lh_q_page_' + x.id, String(p)); } catch (e) { /* ignore */ }
-        LH._sync(p);
+        box.innerHTML = `<div class="qb-wrap">${QB.bookHTML(ds, lhTitle(x))}</div>
+          <div class="text-center text-xs font-bold text-gold-dark mt-3">${ds.map(d => lhT('page') + ' ' + d.p).reverse().join(' • ')} / 604 • ${lhAr() ? 'الجزء' : 'Juz'} ${ds[0].V[0].juz}</div>${trHtml}`;
+        box.onclick = (e) => { const w = e.target.closest('.lh-ayah'); if (w) LH.qPlay(+w.dataset.ay); };
+        QB.fit(box, lhQMax());
+        const sel = byId('qSurah'); if (sel && sel.options.length) sel.value = LH_Q.ayahs[0].surah.number;
+        try { localStorage.setItem('lh_q_page_' + x.id, String(first)); } catch (e) { /* ignore */ }
+        LH._sync(first);
         if (keepAll && LH_Q.all) LH.qPlay(0);
       } catch (e) { console.warn(e); if (my === LH_Q.req) box.innerHTML = `<div class="text-center py-10"><p class="text-red-600 font-bold mb-3">${lhT('loadErr')}</p><button type="button" onclick="LH.qGo(${p})" class="${lhBtn} bg-forest text-white">${lhT('retry')}</button></div>`; }
     }
-    LH.qPage = (d) => lhQPage(LH_Q.page + d);
+    LH.qPage = (d) => lhQPage(LH_Q.page + d * (LH_Q.span || 1));
     LH.qGo = (v) => lhQPage(v);
-    LH.qFont = (d) => { LH_Q.fs = Math.min(56, Math.max(20, LH_Q.fs + d)); const c = document.querySelector('.lh-qpage'); if (c) c.style.fontSize = LH_Q.fs + 'px'; };
     LH.qPlay = function (k) {
       LH.stop(); const a = LH_Q.ayahs[k]; if (!a) { LH_Q.all = false; const b = byId('qAll'); if (b) b.textContent = lhT('playAll'); return; }
       LH_Q.idx = k;
-      document.querySelectorAll('.lh-ayah').forEach(e => e.classList.remove('bg-gold/30'));
-      const row = document.querySelector(`.lh-ayah[data-ay="${k}"]`); if (row) { row.classList.add('bg-gold/30'); row.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      document.querySelectorAll('.lh-ayah').forEach(e => e.classList.remove('qb-on'));
+      const rows = document.querySelectorAll(`.lh-ayah[data-ay="${k}"]`), row = rows[0]; rows.forEach(e => e.classList.add('qb-on'));
       const rec = LH_Q.x.reciter || 'ar.alafasy';
       const au = lhAudio = new Audio(`https://cdn.islamic.network/quran/audio/128/${rec}/${a.number}.mp3`); let triedAlt = false;
       lhAudio.onended = () => {
         LHT.heard(a.surah.number, a.numberInSurah, a.surah.numberOfAyahs);
-        if (!LH_Q.all) { if (row) row.classList.remove('bg-gold/30'); return; }
-        if (k + 1 < LH_Q.ayahs.length) LH.qPlay(k + 1); else if (LH_Q.page < 604) lhQPage(LH_Q.page + 1, true);
+        if (!LH_Q.all) { rows.forEach(e => e.classList.remove('qb-on')); return; }
+        if (k + 1 < LH_Q.ayahs.length) LH.qPlay(k + 1); else if (LH_Q.page + (LH_Q.span || 1) <= 604) lhQPage(LH_Q.page + (LH_Q.span || 1), true);
       };
       lhAudio.onerror = () => {
         const dir = LH_EVERY[rec];
@@ -8039,7 +8213,7 @@ addEventListener('hashchange',route);route()})();</script>
         { k: 'quizText', l: 'أسئلة بعد القصة (اختياري)', t: 'area', rows: 6, full: 1, help: 'اكتب السؤال في سطر، وتحته الاختيارات كل واحد في سطر، وضع * قبل الإجابة الصحيحة. اترك سطرًا فارغًا بين كل سؤال والآخر.' }],
       mushafs: [
         { k: 'titleAr', l: 'اسم المصحف (عربي) *', t: 'text', req: 1 }, { k: 'titleEn', l: 'Title (English)', t: 'text', ltr: 1 },
-        { k: 'cover', l: 'رابط صورة الغلاف (اتركه فارغًا لتظهر واجهة المصحف المرسومة)', t: 'url', ltr: 1 }, { k: 'kind', l: 'نوع المصحف', t: 'sel', opts: [['api', 'مصحف المدينة صفحة بصفحة (نص + صوت تلقائي)'], ['images', 'صفحات مصوّرة (صور)'], ['pdf', 'ملف PDF']] },
+        { k: 'collection', l: 'اسم المجموعة (اختياري)', t: 'text' }, { k: 'cover', l: 'رابط صورة الغلاف (اتركه فارغًا لتظهر واجهة المصحف المرسومة)', t: 'url', ltr: 1 }, { k: 'kind', l: 'نوع المصحف', t: 'sel', opts: [['api', 'مصحف المدينة صفحة بصفحة (نص + صوت تلقائي)'], ['images', 'صفحات مصوّرة (صور)'], ['pdf', 'ملف PDF']] },
         { k: 'descAr', l: 'وصف مختصر', t: 'text', full: 1 },
         { k: 'certOn', l: 'إصدار شهادة تلقائيًا عند الإكمال؟', t: 'sel', opts: [['no', 'لا'], ['yes', 'نعم — شهادة بـ QR للتحقق']] },
         { k: 'minSec', l: 'أقل وقت تفاعل فعلي لاحتساب الإنجاز (ثانية)', t: 'num', def: 60 },
@@ -8061,7 +8235,7 @@ addEventListener('hashchange',route);route()})();</script>
     };
     const lhInp = 'px-3.5 py-2.5 rounded-xl border border-gold/40 text-sm bg-cream-light focus:bg-white focus:border-forest outline-none w-full';
     LH.admMount = () => lhAdminPaint();
-    LH.admTab = (k) => { lhAdm = k; lhAdminPaint(); };
+    LH.admTab = (k) => { lhAdm = k; LH_AF.coll = ''; LH_AF.vis = 'all'; LH_AF.q = ''; lhAdminPaint(); };
     function lhAdminPaint() {
       const m = byId('adminHubMount'); if (!m) return;
       const tabs = ['stories', 'mushafs', 'games', 'stats'].map(k => `<button type="button" onclick="LH.admTab('${k}')" class="px-4 py-2 rounded-xl text-sm font-bold ${k === lhAdm ? 'bg-forest text-white' : 'bg-cream text-forest hover:bg-cream-dark'}">${LH_ICON[k]} ${LH_L.ar[k]}</button>`).join('');
@@ -8081,29 +8255,85 @@ addEventListener('hashchange',route);route()})();</script>
             <span id="lhEditBanner" class="hidden px-3 py-1 rounded-full bg-gold/20 text-forest text-xs font-bold"></span></div>
           <form id="lhForm" onsubmit="LH.save(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3"><input type="hidden" id="lhEditId" />${fields}
             <div class="grid grid-cols-2 gap-3 sm:col-span-2"><div><label class="block text-xs font-bold text-forest mb-1" for="lhf_order">الترتيب (رقم أصغر يظهر أولًا)</label><input type="number" id="lhf_order" class="${lhInp}" /></div>
-              <label class="flex items-center gap-2 text-sm font-bold text-forest mt-5"><input type="checkbox" id="lhf_hidden" class="w-4 h-4" /> إخفاء من الموقع</label><label class="flex items-center gap-2 text-sm font-bold text-forest mt-2"><input type="checkbox" id="lhf_free" class="w-4 h-4" /> ⭐ عينة مجانية (تظهر للزوّار وغير المشتركين)</label></div>
+              <label class="flex items-center gap-2 text-sm font-bold text-forest mt-5"><input type="checkbox" id="lhf_hidden" class="w-4 h-4" /> إخفاء من الموقع (عن الجميع)</label><label class="flex items-center gap-2 text-sm font-bold text-forest mt-2"><input type="checkbox" id="lhf_hideStudents" class="w-4 h-4" /> إخفاء عن الطلبة</label><label class="flex items-center gap-2 text-sm font-bold text-forest mt-2"><input type="checkbox" id="lhf_hideTeachers" class="w-4 h-4" /> إخفاء عن المعلمين</label><label class="flex items-center gap-2 text-sm font-bold text-forest mt-2"><input type="checkbox" id="lhf_free" class="w-4 h-4" /> ⭐ عينة مجانية (تظهر للزوّار وغير المشتركين)</label></div>
             <div class="flex gap-2 sm:col-span-2"><button type="submit" id="lhSubmit" class="flex-1 py-2.5 rounded-xl bg-forest hover:bg-forest-light text-white font-bold text-sm">حفظ</button>
               <button type="button" onclick="LH.reset()" class="px-3 py-2.5 rounded-xl bg-cream hover:bg-cream-dark text-forest font-bold text-xs">إلغاء</button></div></form>
           <button type="button" onclick="LH.autoFree()" class="px-4 py-2 rounded-xl bg-forest/10 hover:bg-forest/20 text-forest text-xs font-bold">✨ فتح أول عنصرين من كل قسم لزوار الموقع</button>
           ${lhAdm === 'stories' ? '<button type="button" onclick="LH.importFamily()" class="px-4 py-2 rounded-xl bg-forest/10 hover:bg-forest/20 text-forest text-xs font-bold">⬇ إضافة قصص أمهات المؤمنين والخلفاء الراشدين</button>' : ''}
           ${lhAdm === 'stories' ? '<button type="button" onclick="LH.importProphets()" class="px-4 py-2 rounded-xl bg-gold/25 hover:bg-gold/40 text-forest-dark text-xs font-bold">⬇ إضافة قصص الأنبياء الـ25 الجاهزة (حوارية بالشخصيات والخلفيات)</button>' : ''}
           ${state[lhAdm].length ? '' : '<p class="text-[11px] text-gold-dark font-bold">الموقع يعرض الآن أمثلة تجريبية، وستختفي تلقائيًا بمجرد إضافة أول عنصر حقيقي.</p>'}
-        </div><div id="lhAdminList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4"></div>`;
+        </div>
+        <div id="lhAdminFilters" class="mt-4 bg-white rounded-2xl p-4 border border-gold/30 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center gap-2"><input id="lhAdmQ" type="search" value="${lhE(LH_AF.q || '')}" oninput="LH.af('q',this.value)" placeholder="ابحث بالاسم..." aria-label="بحث" class="flex-1 min-w-[10rem] px-3.5 py-2 rounded-xl border border-gold/40 text-sm bg-cream-light focus:bg-white focus:border-forest outline-none" /><span id="lhAdmCount" class="text-xs font-bold text-forest"></span></div>
+          <div id="lhAdminChips" class="space-y-2.5"></div><div id="lhAdminBulk"></div></div>
+        <div id="lhAdminList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4"></div>`;
       LH.vis(); lhAdminList();
     }
     LH.vis = function () {
       document.querySelectorAll('#lhForm [data-show]').forEach(e => { const c = byId('lhf_' + e.dataset.by); e.classList.toggle('hidden', !e.dataset.show.split(',').includes(c ? c.value : '')); });
     };
+    // ---------- لوحة الإدارة: فلاتر المجموعات + التحكم في ظهور كل عنصر للمعلمين والطلبة ----------
+    const LH_AF = { coll: '', vis: 'all', q: '', list: [], rows: [] };
+    const LH_VIS = { all: () => true, shown: x => !x.hidden && !x.hideStudents && !x.hideTeachers, hs: x => !x.hidden && !!x.hideStudents, ht: x => !x.hidden && !!x.hideTeachers, none: x => !!x.hidden, free: x => !!x.free };
+    const LH_VIS_L = [['all', 'الكل'], ['shown', 'ظاهر للجميع'], ['hs', 'مخفي عن الطلبة'], ['ht', 'مخفي عن المعلمين'], ['none', 'مخفي تمامًا'], ['free', 'مفتوح للزوار']];
+    const lhAdmItems = (t) => t !== 'games' ? [...(state[t] || [])] : [...(state.games || []).filter(x => !lhIsBuiltin(x.id)), ...lhBuiltinList()];
+    const lhAdmColl = (t, x) => x.builtin ? 'مجانية: تعلّم الحروف واختبر مستواك' : (lhCollOf(t, x) || 'بدون مجموعة');
+    LH.af = (k, v) => { LH_AF[k] = v; lhAdminList(); };
+    LH.afc = (i) => { LH_AF.coll = i < 0 ? '' : (LH_AF.list[i] || ''); lhAdminList(); };
+    LH.afReset = () => { LH_AF.coll = ''; LH_AF.vis = 'all'; LH_AF.q = ''; const q = byId('lhAdmQ'); if (q) q.value = ''; lhAdminList(); };
+    function lhPatchFor(x, patch) {
+      if (x.builtin) return Object.assign({ id: x.id, titleAr: x.titleAr, titleEn: x.titleEn, descAr: x.descAr, kind: 'builtin', builtin: x.builtin, order: x.order, free: true, hidden: !!x.hidden, hideStudents: !!x.hideStudents, hideTeachers: !!x.hideTeachers }, patch);
+      return Object.assign({}, x, patch);
+    }
+    LH.tog = async function (id, who) {
+      const x = lhAdmItems(lhAdm).find(v => v.id === id); if (!x) return;
+      try { await saveItem(lhAdm, lhAdm, lhPatchFor(x, { [who]: !x[who] })); } catch (e) { console.error(e); showToast('تعذر التحديث — تأكد من صلاحيات Firestore.', 'error'); }
+    };
+    LH.bulk = async function (op) {
+      const rows = LH_AF.rows.slice(); if (!rows.length) return;
+      const P = { showS: { hideStudents: false }, hideS: { hideStudents: true }, showT: { hideTeachers: false }, hideT: { hideTeachers: true }, showAll: { hidden: false, hideStudents: false, hideTeachers: false }, hideAll: { hidden: true } }[op];
+      const L = { showS: 'إظهار للطلبة', hideS: 'إخفاء عن الطلبة', showT: 'إظهار للمعلمين', hideT: 'إخفاء عن المعلمين', showAll: 'إظهار للجميع', hideAll: 'إخفاء تمامًا' }[op];
+      if (!P || !confirm(`${L} — سيُطبَّق على ${rows.length} عنصر (${LH_AF.coll || 'كل المجموعات'}). متابعة؟`)) return;
+      let n = 0;
+      try { for (const x of rows) { await saveItem(lhAdm, lhAdm, lhPatchFor(x, P)); n++; } showToast(`تم التحديث (${n}).`); }
+      catch (e) { console.error(e); showToast(`توقف التحديث بعد ${n} عنصر — تأكد من صلاحيات Firestore.`, 'error'); }
+    };
     function lhAdminList() {
       const l = byId('lhAdminList'); if (!l) return;
-      l.innerHTML = [...state[lhAdm]].sort((a, b) => ((Number(a.order) || 0) - (Number(b.order) || 0)) || ((b.createdAtMs || 0) - (a.createdAtMs || 0))).map(x => `
-        <div class="bg-white rounded-2xl p-4 border border-gold/30 shadow-sm flex flex-col justify-between gap-3 ${x.hidden ? 'opacity-60' : ''}">
+      const t = lhAdm, all = lhAdmItems(t), q = String(LH_AF.q || '').trim().toLowerCase(), collOf = x => lhAdmColl(t, x);
+      const cnt = {}; all.forEach(x => { const c = collOf(x); cnt[c] = (cnt[c] || 0) + 1; });
+      const PRI = ['أمهات المؤمنين', 'قصص الأنبياء', 'الخلفاء الراشدين'], rk = c => { const i = PRI.indexOf(c); return i >= 0 ? i : c === 'بدون مجموعة' ? 999 : 100; };
+      LH_AF.list = Object.keys(cnt).sort((a, b) => (rk(a) - rk(b)) || a.localeCompare(b, 'ar'));
+      if (LH_AF.coll && !cnt[LH_AF.coll]) LH_AF.coll = '';
+      let rows = all.filter(x => (!LH_AF.coll || collOf(x) === LH_AF.coll) && (LH_VIS[LH_AF.vis] || LH_VIS.all)(x) && (!q || (String(x.titleAr || '') + ' ' + String(x.titleEn || '') + ' ' + String(x.descAr || '')).toLowerCase().includes(q)));
+      rows.sort((a, b) => (LH_AF.coll ? 0 : (LH_AF.list.indexOf(collOf(a)) - LH_AF.list.indexOf(collOf(b)))) || ((Number(a.order) || 0) - (Number(b.order) || 0)) || ((b.createdAtMs || 0) - (a.createdAtMs || 0)));
+      LH_AF.rows = rows;
+      const chip = (on, js, txt) => `<button type="button" onclick="${js}" aria-pressed="${on}" class="px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${on ? 'bg-forest text-white border-forest' : 'bg-white text-forest border-gold/40 hover:bg-forest-50'}">${txt}</button>`;
+      const ch = byId('lhAdminChips');
+      if (ch) ch.innerHTML = `<div><div class="text-[11px] font-bold text-charcoal/60 mb-1.5">المجموعة</div><div class="flex flex-wrap gap-1.5">${chip(!LH_AF.coll, 'LH.afc(-1)', `الكل (${all.length})`)}${LH_AF.list.map((c, i) => chip(LH_AF.coll === c, `LH.afc(${i})`, `${lhE(c)} (${cnt[c]})`)).join('')}</div></div>
+        <div><div class="text-[11px] font-bold text-charcoal/60 mb-1.5">حالة الظهور</div><div class="flex flex-wrap gap-1.5">${LH_VIS_L.map(([k, n]) => chip(LH_AF.vis === k, `LH.af('vis','${k}')`, `${n} (${all.filter(LH_VIS[k]).length})`)).join('')}</div></div>`;
+      const cn = byId('lhAdmCount'); if (cn) cn.textContent = `المعروض ${rows.length} من ${all.length}`;
+      const bk = byId('lhAdminBulk'), bb = (op, txt, cls) => `<button type="button" onclick="LH.bulk('${op}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${cls}">${txt}</button>`;
+      if (bk) bk.innerHTML = rows.length ? `<div class="flex flex-wrap items-center gap-1.5 pt-3 border-t border-gold/20"><span class="text-[11px] font-bold text-charcoal/60 ms-1">تطبيق على النتائج الحالية (${rows.length}):</span>
+        ${bb('showS', 'إظهار للطلبة', 'bg-forest/10 text-forest hover:bg-forest/20')}${bb('hideS', 'إخفاء عن الطلبة', 'bg-red-50 text-red-700 hover:bg-red-100')}${bb('showT', 'إظهار للمعلمين', 'bg-forest/10 text-forest hover:bg-forest/20')}${bb('hideT', 'إخفاء عن المعلمين', 'bg-red-50 text-red-700 hover:bg-red-100')}${bb('showAll', 'إظهار للجميع', 'bg-gold/25 text-forest-dark hover:bg-gold/40')}${bb('hideAll', 'إخفاء تمامًا', 'bg-red-50 text-red-700 hover:bg-red-100')}
+        ${(LH_AF.coll || LH_AF.vis !== 'all' || q) ? '<button type="button" onclick="LH.afReset()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cream text-forest hover:bg-cream-dark">مسح الفلاتر</button>' : ''}</div>` : '';
+      const sw = (on, id, who, label) => `<button type="button" onclick="LH.tog('${lhE(id)}','${who}')" aria-pressed="${!on}" class="flex-1 px-2 py-1.5 rounded-xl text-[11px] font-bold border ${on ? 'bg-red-50 text-red-700 border-red-200' : 'bg-forest/10 text-forest border-forest/25'}">${label}: ${on ? 'مخفي' : 'ظاهر'}</button>`;
+      let html = '', cur = null;
+      rows.forEach(x => {
+        const c = collOf(x);
+        if (!LH_AF.coll && c !== cur) { cur = c; html += `<div class="col-span-full flex items-center gap-2 mt-2"><h5 class="font-extrabold text-forest text-sm">${lhE(c)}</h5><span class="px-2 py-0.5 rounded-full bg-gold/25 text-forest-dark text-[11px] font-bold">${cnt[c]}</span><span class="flex-1 h-px bg-gold/30"></span></div>`; }
+        const st = [x.hidden ? 'مخفي تمامًا' : '', !x.hidden && x.hideStudents ? 'مخفي عن الطلبة' : '', !x.hidden && x.hideTeachers ? 'مخفي عن المعلمين' : '', x.free ? 'مفتوح للزوار' : ''].filter(Boolean);
+        html += `<div class="bg-white rounded-2xl p-4 border border-gold/30 shadow-sm flex flex-col justify-between gap-3 ${x.hidden ? 'opacity-60' : ''}">
           <div><div class="font-bold text-forest text-sm">${lhE(x.titleAr)}</div>
-            <div class="text-xs text-gold-dark font-bold">${x.kind ? lhE(lhT('k_' + x.kind)) : lhE(lhT('story'))}${x.hidden ? ' • مخفي' : ''}${x.free ? ' • ⭐ عينة مفتوحة للزوار' : ''}</div></div>
+            <div class="text-xs text-gold-dark font-bold mt-0.5">${x.kind ? lhE(lhT('k_' + x.kind)) : lhE(lhT('story'))}${x.builtin ? ' • مدمجة' : ''}</div>
+            <div class="flex flex-wrap gap-1 mt-1.5">${st.map(s => `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${/مخفي/.test(s) ? 'bg-red-50 text-red-700' : 'bg-forest/10 text-forest'}">${s}</span>`).join('')}</div></div>
+          <div class="flex gap-1.5">${sw(!!x.hideStudents, x.id, 'hideStudents', 'الطلبة')}${sw(!!x.hideTeachers, x.id, 'hideTeachers', 'المعلمون')}${sw(!!x.hidden, x.id, 'hidden', 'الموقع')}</div>
           <div class="flex items-center gap-2 pt-2 border-t border-gold/15">
             <button type="button" onclick="LH.open('${lhAdm}','${lhE(x.id)}')" class="px-3 py-1.5 rounded-xl bg-gold/20 text-forest-dark text-xs font-bold">معاينة</button>
-            <button type="button" onclick="LH.edit('${lhE(x.id)}')" class="flex-1 py-1.5 rounded-xl bg-cream hover:bg-forest hover:text-white text-forest text-xs font-bold">تعديل</button>
-            <button type="button" onclick="LH.del('${lhE(x.id)}')" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold">حذف</button></div></div>`).join('');
+            ${x.builtin ? '<span class="flex-1"></span>' : `<button type="button" onclick="LH.edit('${lhE(x.id)}')" class="flex-1 py-1.5 rounded-xl bg-cream hover:bg-forest hover:text-white text-forest text-xs font-bold">تعديل</button>`}
+            ${x.builtin ? ((state.games || []).some(g => g.id === x.id) ? `<button type="button" onclick="LH.del('${lhE(x.id)}')" class="px-3 py-1.5 rounded-xl bg-cream text-forest text-xs font-bold">استعادة الافتراضي</button>` : '') : `<button type="button" onclick="LH.del('${lhE(x.id)}')" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold">حذف</button>`}</div></div>`;
+      });
+      l.innerHTML = html || '<div class="col-span-full text-center py-10 text-charcoal/60 text-sm">لا توجد عناصر مطابقة للفلاتر الحالية.</div>';
     }
     LH.reset = function () {
       const f = byId('lhForm'); if (!f) return; f.reset(); byId('lhEditId').value = ''; byId('lhEditBanner').classList.add('hidden'); byId('lhSubmit').textContent = 'حفظ'; LH.vis();
@@ -8123,7 +8353,7 @@ addEventListener('hashchange',route);route()})();</script>
       const x = state[lhAdm].find(v => v.id === id); if (!x) return;
       byId('lhEditId').value = x.id;
       LH_FIELDS[lhAdm].forEach(f => { byId('lhf_' + f.k).value = f.k === 'certOn' ? (x.certOn ? 'yes' : 'no') : (x[f.k] || (f.t === 'sel' ? f.opts[0][0] : '')); });
-      byId('lhf_order').value = x.order ?? ''; byId('lhf_hidden').checked = !!x.hidden; byId('lhf_free').checked = !!x.free;
+      byId('lhf_order').value = x.order ?? ''; byId('lhf_hidden').checked = !!x.hidden; byId('lhf_hideStudents').checked = !!x.hideStudents; byId('lhf_hideTeachers').checked = !!x.hideTeachers; byId('lhf_free').checked = !!x.free;
       const b = byId('lhEditBanner'); b.textContent = '✏️ جاري تعديل: ' + x.titleAr; b.classList.remove('hidden');
       byId('lhSubmit').textContent = 'حفظ التعديلات'; LH.vis(); highlightEditCard('lhFormCard');
     };
@@ -8133,7 +8363,7 @@ addEventListener('hashchange',route);route()})();</script>
     };
     LH.save = async function (e) {
       e.preventDefault(); const editId = byId('lhEditId').value, ex = editId ? state[lhAdm].find(v => v.id === editId) : null;
-      const d = { id: editId || ('lh_' + Date.now()), createdAtMs: ex ? (ex.createdAtMs || Date.now()) : Date.now(), order: Number(byId('lhf_order').value) || 0, hidden: byId('lhf_hidden').checked, free: byId('lhf_free').checked };
+      const d = { id: editId || ('lh_' + Date.now()), createdAtMs: ex ? (ex.createdAtMs || Date.now()) : Date.now(), order: Number(byId('lhf_order').value) || 0, hidden: byId('lhf_hidden').checked, hideStudents: byId('lhf_hideStudents').checked, hideTeachers: byId('lhf_hideTeachers').checked, free: byId('lhf_free').checked };
       LH_FIELDS[lhAdm].forEach(f => { d[f.k] = byId('lhf_' + f.k).value.trim(); if (f.t === 'num') d[f.k] = Number(d[f.k]) > 0 ? Math.min(100000, Number(d[f.k])) : f.def; });
       d.certOn = d.certOn === 'yes';
       const bad = (m) => { showToast(m, 'error'); return false; };
