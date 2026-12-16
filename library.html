@@ -6357,8 +6357,9 @@ addEventListener('hashchange',route);route()})();</script>
     const LH_SEED = { stories: [], mushafs: [], games: [] };
     // العناصر الأصلية في «العب واختبر مستواك» (مجانية) — يمكن للمدير إخفاؤها أو تحديد من يراها عبر وثيقة تجاوز في games
     // أغلفة افتراضية للقصص (صور من مجلد images) — يتقدّم عليها أي غلاف يضعه المدير في القصة
-    const LH_COVER_DEF = { lh_prophet_nuh: 'Image/x.prophet/nuh.jpg', lh_prophet_musa: 'Image/x.prophet/musa.jpg', lh_prophet_ibrahim: 'Image/x.prophet/ibrahim.jpg' };
-    const lhCoverSrc = (x) => x.cover || LH_COVER_DEF[x.id] || '';
+    const LH_COVER_DEF = { lh_prophet_nuh: 'Image/nuh.jpg', lh_prophet_musa: 'Image/musa.jpg', lh_prophet_ibrahim: 'Image/ibrahim.jpg' };
+    const lhCoverDef = (x) => '';
+    const lhCoverSrc = (x) => x.cover || lhCoverDef(x);
     const lhCoverOk = (u) => isHttpUrl(u) || /^(images|Image)\/[\w\-./]+$/.test(String(u || ''));
     const LH_BUILTIN = [
       { id: 'builtin_letters', builtin: 'kids', kind: 'builtin', titleAr: 'تعلّم الحروف والكلمات', titleEn: 'Learn letters & words', descAr: 'اسمع الحروف وتعلّم نطقها والعب لعبة الحروف', order: -20 },
@@ -6427,7 +6428,7 @@ addEventListener('hashchange',route);route()})();</script>
         const T = x.__t, cta = { stories: 'read', mushafs: 'open', games: 'play' }[T];
         const emoji = T === 'games' ? (LH_GAME_ICON[x.kind] || '🎮') : LH_ICON[T];
         const tag = T === 'stories' ? (x.age ? x.age : lhT('story')) : lhT('k_' + (x.kind || 'api'));
-        const img = lhCoverOk(lhCoverSrc(x)) ? `<img src="${lhE(lhCoverSrc(x))}" alt="" loading="lazy" decoding="async" class="kb-img absolute inset-0 w-full h-full object-cover" />` : (T === 'mushafs' ? lhMushafCover() : lhCover(x, T)) || `<div class="kb-grad absolute inset-0 flex items-center justify-center" style="background-image:${lhGrad(x)}"><span class="kb-emoji text-7xl drop-shadow-lg">${lhE(x.icon || emoji)}</span></div>`;
+        const img = lhCoverOk(lhCoverSrc(x)) ? `<img src="${lhE(lhCoverSrc(x))}" data-d="${lhE(lhCoverDef(x))}" onerror="if(this.dataset.d&&this.getAttribute('src')!==this.dataset.d){this.src=this.dataset.d}" alt="" loading="lazy" decoding="async" class="kb-img absolute inset-0 w-full h-full object-cover" />` : (T === 'mushafs' ? lhMushafCover() : lhCover(x, T)) || `<div class="kb-grad absolute inset-0 flex items-center justify-center" style="background-image:${lhGrad(x)}"><span class="kb-emoji text-7xl drop-shadow-lg">${lhE(x.icon || emoji)}</span></div>`;
         return `<button type="button" onclick="LH.open('${T}','${lhE(x.id)}')" class="group text-start bg-cream-light rounded-3xl overflow-hidden border border-gold/30 shadow-card hover:shadow-soft hover:-translate-y-1 transition-all flex flex-col">
           <div class="kb-wrap relative aspect-[4/3] bg-gradient-to-br from-forest to-forest-light flex items-center justify-center overflow-hidden">${img}
             <span class="absolute top-3 start-3 px-2.5 py-1 rounded-full bg-gold/95 text-forest-dark text-[11px] font-bold">${lhE(tag)}</span></div>
