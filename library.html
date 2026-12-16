@@ -6357,9 +6357,9 @@ addEventListener('hashchange',route);route()})();</script>
     const LH_SEED = { stories: [], mushafs: [], games: [] };
     // العناصر الأصلية في «العب واختبر مستواك» (مجانية) — يمكن للمدير إخفاؤها أو تحديد من يراها عبر وثيقة تجاوز في games
     // أغلفة افتراضية للقصص (صور من مجلد images) — يتقدّم عليها أي غلاف يضعه المدير في القصة
-    const LH_COVER_DEF = { lh_prophet_nuh: 'images/prophets/nuh.jpg', lh_prophet_musa: 'images/prophets/musa.jpg', lh_prophet_ibrahim: 'images/prophets/ibrahim.jpg' };
+    const LH_COVER_DEF = { lh_prophet_nuh: 'Image/x.prophet/nuh.jpg', lh_prophet_musa: 'Image/x.prophet/musa.jpg', lh_prophet_ibrahim: 'Image/x.prophet/ibrahim.jpg' };
     const lhCoverSrc = (x) => x.cover || LH_COVER_DEF[x.id] || '';
-    const lhCoverOk = (u) => isHttpUrl(u) || /^images\/[\w\-./]+$/.test(String(u || ''));
+    const lhCoverOk = (u) => isHttpUrl(u) || /^(images|Image)\/[\w\-./]+$/.test(String(u || ''));
     const LH_BUILTIN = [
       { id: 'builtin_letters', builtin: 'kids', kind: 'builtin', titleAr: 'تعلّم الحروف والكلمات', titleEn: 'Learn letters & words', descAr: 'اسمع الحروف وتعلّم نطقها والعب لعبة الحروف', order: -20 },
       { id: 'builtin_level', builtin: 'home', kind: 'builtin', titleAr: 'اختبر مستواك', titleEn: 'Test your level', descAr: 'اختبارات المستوى في القراءة والقرآن', order: -10 }];

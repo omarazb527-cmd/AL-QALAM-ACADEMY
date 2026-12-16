@@ -852,7 +852,7 @@ window.QalamBook = (function () {
           <h2 class="font-calligraphy text-3xl sm:text-4xl font-bold text-forest mb-3" data-i18n="about_title">نبذة عن أكاديمية القلم</h2>
         </div>
         <figure class="max-w-3xl mx-auto mb-10 rounded-3xl overflow-hidden border-2 border-gold/40 shadow-soft bg-cream-light">
-          <img src="images/teacher-student.jpg" alt="معلم يشرح لطالبة صغيرة في أكاديمية القلم" width="1000" height="563" loading="lazy" decoding="async" class="w-full h-auto block">
+          <img src="Image/teacher-student.jpg" alt="معلم يشرح لطالبة صغيرة في أكاديمية القلم" width="1000" height="563" loading="lazy" decoding="async" class="w-full h-auto block">
         </figure>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
           <article class="bg-white rounded-3xl p-7 sm:p-9 border border-gold/30 shadow-soft">
@@ -889,7 +889,7 @@ window.QalamBook = (function () {
           <span class="inline-block px-3.5 py-1 rounded-full bg-forest-50 text-forest text-xs font-bold tracking-wide mb-3 border border-forest/10" data-i18n="courses_badge">برامج الأكاديمية</span>
           <h2 class="font-calligraphy text-3xl sm:text-4xl font-bold text-forest mb-3" data-i18n="courses_title">المسارات والدورات التعليمية</h2>
           <p class="text-sm sm:text-base text-charcoal/75" data-i18n="courses_subtitle">مناهج مصممة بعناية لتناسب جميع الأعمار والمستويات من العرب والأعاجم</p>
-          <img src="images/kids-duo.jpg" alt="طالب وطالبة يستعدان للتعلم في أكاديمية القلم" width="450" height="338" loading="lazy" decoding="async" class="mx-auto mt-6 w-64 sm:w-72 h-auto rounded-3xl border-2 border-gold/40 shadow-soft">
+          <img src="Image/kids-duo.jpg" alt="طالب وطالبة يستعدان للتعلم في أكاديمية القلم" width="450" height="338" loading="lazy" decoding="async" class="mx-auto mt-6 w-64 sm:w-72 h-auto rounded-3xl border-2 border-gold/40 shadow-soft">
         </div>
 
         <div id="coursesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -1096,7 +1096,7 @@ window.QalamBook = (function () {
     <section id="register" class="py-16 lg:py-24 islamic-pattern border-t border-gold/25">
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="bg-white rounded-3xl shadow-soft border border-gold/30 overflow-hidden">
-          <img src="images/kids-table.jpg" alt="طفلان يتعلمان معًا على طاولة الدراسة" width="1000" height="750" loading="lazy" decoding="async" class="w-full h-48 sm:h-64 object-cover object-center block bg-cream-light">
+          <img src="Image/kids-table.jpg" alt="طفلان يتعلمان معًا على طاولة الدراسة" width="1000" height="750" loading="lazy" decoding="async" class="w-full h-48 sm:h-64 object-cover object-center block bg-cream-light">
           <div class="bg-forest px-6 py-8 sm:px-10 text-center text-white relative overflow-hidden">
             <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#C5A059 1.5px, transparent 1.5px); background-size: 20px 20px;"></div>
             <h2 class="relative z-10 font-calligraphy text-3xl sm:text-4xl font-bold mb-2" data-i18n="reg_title">سجّل بياناتك واحجز حصتك الآن</h2>
@@ -6330,9 +6330,9 @@ window.QalamBook = (function () {
     const LH_SEED = { stories: [], mushafs: [], games: [] };
     // العناصر الأصلية في «العب واختبر مستواك» (مجانية) — يمكن للمدير إخفاؤها أو تحديد من يراها عبر وثيقة تجاوز في games
     // أغلفة افتراضية للقصص (صور من مجلد images) — يتقدّم عليها أي غلاف يضعه المدير في القصة
-    const LH_COVER_DEF = { lh_prophet_nuh: 'images/prophets/nuh.jpg', lh_prophet_musa: 'images/prophets/musa.jpg', lh_prophet_ibrahim: 'images/prophets/ibrahim.jpg' };
+    const LH_COVER_DEF = { lh_prophet_nuh: 'Image/x.prophet/nuh.jpg', lh_prophet_musa: 'Image/x.prophet/musa.jpg', lh_prophet_ibrahim: 'Image/x.prophet/ibrahim.jpg' };
     const lhCoverSrc = (x) => x.cover || LH_COVER_DEF[x.id] || '';
-    const lhCoverOk = (u) => isHttpUrl(u) || /^images\/[\w\-./]+$/.test(String(u || ''));
+    const lhCoverOk = (u) => isHttpUrl(u) || /^(images|Image)\/[\w\-./]+$/.test(String(u || ''));
     const LH_BUILTIN = [
       { id: 'builtin_letters', builtin: 'kids', kind: 'builtin', titleAr: 'تعلّم الحروف والكلمات', titleEn: 'Learn letters & words', descAr: 'اسمع الحروف وتعلّم نطقها والعب لعبة الحروف', order: -20 },
       { id: 'builtin_level', builtin: 'home', kind: 'builtin', titleAr: 'اختبر مستواك', titleEn: 'Test your level', descAr: 'اختبارات المستوى في القراءة والقرآن', order: -10 }];
@@ -9938,7 +9938,7 @@ window.QalamBook = (function () {
   function platformStrip() {
     var sub = !!(window.lhHasAccess && window.lhHasAccess());
     return '<div class="mt-6 rounded-2xl border-2 border-gold/60 bg-white/80 p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-3 text-center sm:text-start">' +
-      '<img src="images/kids-table.jpg" alt="" class="w-20 h-16 rounded-xl object-cover border border-gold/40" loading="lazy" decoding="async">' +
+      '<img src="Image/kids-table.jpg" alt="" class="w-20 h-16 rounded-xl object-cover border border-gold/40" loading="lazy" decoding="async">' +
       '<div class="flex-1"><div class="font-extrabold text-forest">' + (sub ? T('المنصة التفاعلية والسبورة الذكية', 'The interactive platform & smart board') : T('تريد المزيد؟ المنصة التفاعلية كاملة للمشتركين', 'Want more? The full interactive platform is for subscribers')) + '</div>' +
       '<div class="text-xs text-charcoal/70 mt-0.5">' + (sub ? T('اشتراكك مفعّل، ادخل لكل القصص والمصاحف والألعاب.', 'Your subscription is active. Enter all stories, mushafs and games.') : T('قصص الأنبياء وأمهات المؤمنين والخلفاء الراشدين، المصحف التفاعلي، الألعاب، والسبورة الذكية.', 'Prophets\' stories, mushafs, games and the smart board.')) + '</div></div>' +
       '<button type="button" data-hub="platform" class="px-6 py-3 rounded-full bg-gold text-forest-dark font-extrabold whitespace-nowrap">' + (sub ? T('ادخل المنصة', 'Enter the platform') : T('اشترك الآن', 'Subscribe now')) + '</button></div>';
@@ -9946,12 +9946,12 @@ window.QalamBook = (function () {
   function hubHome() {
     if (!hubFull()) {
       var g = function (act, grad, icon, title, sub) { return '<button type="button" data-hub="' + act + '" class="hub-card" style="background:' + grad + '"><span class="hub-ico">' + icon + '</span><span class="hub-t">' + title + '</span><span class="hub-s">' + sub + '</span></button>'; };
-      return '<div class="text-center mb-6"><img src="images/boy.webp" alt="" width="96" height="128" class="mx-auto mb-1 h-28 w-auto object-contain" loading="lazy" decoding="async"><h2 class="font-calligraphy text-3xl sm:text-4xl font-bold text-forest mb-1">' + T('ساحة القلم', 'Al Qalam Arena') + '</h2><p class="text-charcoal/70 text-sm">' + T('جرّب معنا مجانًا، وللمزيد اشترك في الأكاديمية', 'Try it free, subscribe for the rest') + '</p></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
+      return '<div class="text-center mb-6"><img src="Image/boy.webp" alt="" width="96" height="128" class="mx-auto mb-1 h-28 w-auto object-contain" loading="lazy" decoding="async"><h2 class="font-calligraphy text-3xl sm:text-4xl font-bold text-forest mb-1">' + T('ساحة القلم', 'Al Qalam Arena') + '</h2><p class="text-charcoal/70 text-sm">' + T('جرّب معنا مجانًا، وللمزيد اشترك في الأكاديمية', 'Try it free, subscribe for the rest') + '</p></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
         g('kids', 'linear-gradient(135deg,#D9644A,#E9965F)', '🌟', T('تعلّم الحروف', 'Learn the letters'), T('العب بالحروف واجمع النجوم', 'Play with letters, collect stars')) +
         g('tests', 'linear-gradient(135deg,#143B2B,#2F7D6B)', '🎯', T('اختبر مستواك', 'Test your level'), T('تجويد وعلوم شرعية ولغة عربية', 'Tajweed, Islamic studies, Arabic')) + '</div>' + platformStrip();
     }
     var card = function (act, grad, icon, title, sub) { return '<button type="button" data-hub="' + act + '" class="hub-card" style="background:' + grad + '"><span class="hub-ico">' + icon + '</span><span class="hub-t">' + title + '</span><span class="hub-s">' + sub + '</span></button>'; };
-    return '<div class="text-center mb-6"><img src="images/boy.webp" alt="" width="96" height="128" class="mx-auto mb-1 h-28 w-auto object-contain" loading="lazy" decoding="async"><h2 class="font-calligraphy text-3xl sm:text-4xl font-bold text-forest mb-1">' + T('ساحة القلم', 'Al Qalam Arena') + '</h2><p class="text-charcoal/70 text-sm">' + T('اختر لعبة أو اختباراً قصيراً، ٣ دقائق وتعرف مستواك!', 'Pick a game or a short test. Three minutes and you know your level!') + '</p></div>' +
+    return '<div class="text-center mb-6"><img src="Image/boy.webp" alt="" width="96" height="128" class="mx-auto mb-1 h-28 w-auto object-contain" loading="lazy" decoding="async"><h2 class="font-calligraphy text-3xl sm:text-4xl font-bold text-forest mb-1">' + T('ساحة القلم', 'Al Qalam Arena') + '</h2><p class="text-charcoal/70 text-sm">' + T('اختر لعبة أو اختباراً قصيراً، ٣ دقائق وتعرف مستواك!', 'Pick a game or a short test. Three minutes and you know your level!') + '</p></div>' +
       '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
       card('kids', 'linear-gradient(135deg,#D9644A,#E9965F)', '🌟', T('ركن الصغار', 'Kids Corner'), T('العب بالحروف واجمع النجوم', 'Play with letters, collect stars')) +
       card('tajweed', 'linear-gradient(135deg,#143B2B,#2F7D6B)', TR.tajweed.icon, T('مستواك في التجويد', 'Your Tajweed level'), T(TR.tajweed.da, TR.tajweed.de)) +
